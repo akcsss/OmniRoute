@@ -409,6 +409,21 @@ function hasAgentGuardLiveTestExemption(options: {
   return options.forceLiveComboTest === true || options.agentGuardTrustedLiveTest === true;
 }
 
+/**
+ * Credential-selection allowances a combo target may carry: a transiently
+ * rate-limited provider, and the last target's same-model retry past the model
+ * lock its own first failure created.
+ */
+function comboTargetSelectionAllowances(target: {
+  allowRateLimitedConnection?: boolean;
+  allowModelLockedConnection?: boolean;
+}) {
+  return {
+    ...(target.allowRateLimitedConnection ? { allowRateLimitedConnections: true } : {}),
+    ...(target.allowModelLockedConnection ? { allowModelLockedConnections: true } : {}),
+  };
+}
+
 /** A combo target's traffic type: shadow targets meet the agent guard without recording state. */
 function trafficTypeOf(target: { trafficType?: "production" | "shadow" } | undefined) {
   return target?.trafficType;
@@ -1339,6 +1354,7 @@ async function handleAdmittedChat(
         m: string,
         target?: {
           allowRateLimitedConnection?: boolean;
+          allowModelLockedConnection?: boolean;
           connectionId?: string | null;
           executionKey?: string | null;
           stepId?: string | null;
@@ -1379,6 +1395,7 @@ async function handleAdmittedChat(
             comboExecutionKey: target?.executionKey || target?.stepId || null,
             skipUpstreamRetry: target?.failoverBeforeRetry ?? false,
             allowRateLimitedConnection: target?.allowRateLimitedConnection === true,
+            allowModelLockedConnection: target?.allowModelLockedConnection === true,
             preselectedCredentials: (() => {
               const key = getComboCredentialCacheKey(m, target);
               const credentials = comboPreselectedCredentials.get(key);
@@ -1670,6 +1687,7 @@ async function handleSingleModelChat(
     comboExecutionKey?: string | null;
     skipUpstreamRetry?: boolean;
     allowRateLimitedConnection?: boolean;
+    allowModelLockedConnection?: boolean;
     preselectedCredentials?: any;
     cachedSettings?: any;
     providerId?: string | null;
@@ -2109,9 +2127,7 @@ async function handleSingleModelChat(
             reserveOAuthSession: true,
             ...(hasForcedConnection && !isCombo ? { explicitConnectionPin: true } : {}),
             ...(agy.on ? { reserveAntigravityLease: true, routingRequestId: agy.requestId } : {}),
-            ...(runtimeOptions.allowRateLimitedConnection
-              ? { allowRateLimitedConnections: true }
-              : {}),
+            ...comboTargetSelectionAllowances(runtimeOptions),
             ...(forceLiveComboTest
               ? { allowSuppressedConnections: true, bypassQuotaPolicy: true }
               : {}),
