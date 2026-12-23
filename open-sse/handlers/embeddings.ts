@@ -94,6 +94,11 @@ interface HandleEmbeddingParams {
    * classification needs the node id; falls back to `provider` when absent.
    */
   connectionProvider?: string | null;
+  /**
+   * True when the connection belongs to a compatible node the operator added (a
+   * `provider_nodes` row), not to a built-in provider. Its 404s are not recorded.
+   */
+  isCompatibleNode?: boolean;
   requestedModel?: string | null;
   comboName?: string | null;
   /** Internal observer: preserve absent usage before the public zero-count fallback. */
@@ -919,11 +924,12 @@ async function handleUpstreamFailure(
     requestedModel: runtime.requestedModel,
     comboName: runtime.comboName,
   }).catch(() => {});
-  // A 404 here means this endpoint or model is not served for embeddings (e.g. an
-  // OpenAI-compatible chat provider with no /embeddings). The account is fine, and the
-  // model lockout key has no endpoint in it, so recording this would also take the same
-  // model — or, for a whole-connection cooldown, every model — out of chat routing.
-  if (runtime.connectionId && response.status !== 404) {
+  // A 404 from a compatible node usually means it has no /embeddings. The account is fine,
+  // and the model lockout key has no endpoint in it, so recording this would also take the
+  // same model, or for a whole-connection cooldown every model, out of chat routing.
+  // A built-in provider's 404 is recorded: another account may have access to the model.
+  const isNodeWithoutEndpoint = response.status === 404 && runtime.isCompatibleNode === true;
+  if (runtime.connectionId && !isNodeWithoutEndpoint) {
     try {
       await markAccountUnavailable(
         runtime.connectionId,

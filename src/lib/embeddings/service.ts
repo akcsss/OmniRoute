@@ -265,14 +265,20 @@ export async function createEmbeddingResponse(
     getEmbeddingProvider(provider) ||
     null;
   let credentialsProviderId = provider;
+  // Set only when a provider_nodes row supplies the connection, whatever its id looks like.
+  let isCompatibleNode = false;
   // A local custom node matched by prefix: classify its failures by node id, the way the
   // remote-node fallback below does, so the per-model rules for compatible providers apply.
+  // A synced-endpoint route already picked a built-in provider's connection, so a node that
+  // happens to use that provider's id as its prefix must not take over its failures.
   if (
     !options.resolvedProvider &&
+    !syncedEndpointRoute &&
     providerConfig &&
     providerConfig === dynamicProviders.find((dp) => dp.id === provider)
   ) {
     credentialsProviderId = dynamicNodeIdByPrefix.get(provider) ?? provider;
+    isCompatibleNode = true;
   }
   const keyConnections = options.allowedConnections ?? null;
 
@@ -379,6 +385,7 @@ export async function createEmbeddingResponse(
           models: [],
         };
         credentialsProviderId = matchingNode.id || provider;
+        isCompatibleNode = true;
         log.info(
           "EMBED",
           `Resolved custom embedding provider: ${provider} -> ${providerConfig.baseUrl}`
@@ -603,6 +610,7 @@ export async function createEmbeddingResponse(
         connectionIdForProxy ||
         null,
       connectionProvider: credentialsProviderId,
+      isCompatibleNode,
     });
 
   const result = connectionIdForProxy
@@ -628,13 +636,16 @@ export async function createEmbeddingResponse(
   // 401 revoked, 403 forbidden, 429 rate limit, 5xx server errors) so the next
   // embedding request skips this account. Mirrors chat.ts behavior.
   // Skip for 400 (bad request) — the account is fine, the request was wrong.
-  // Skip for 404 too: the embeddings endpoint or model is not served here (e.g. a
-  // compatible chat provider with no /embeddings). Another account of the same
-  // provider would 404 the same way, and the model lockout key carries no endpoint,
-  // so recording it would also take this model (or the connection) out of chat.
+  // Skip a 404 only when it comes from a compatible node: such a node often serves chat
+  // with no /embeddings, and the model lockout key carries no endpoint, so recording it
+  // would also take this model (or the connection) out of chat.
+  // A built-in provider's 404 is recorded: one account may lack access to a model that
+  // another account of the same provider can use, and the next request has to move on.
   // Best-effort: don't block the error response on the DB write.
-  const HARD_ERROR_STATUSES = new Set([401, 402, 403, 429, 500, 502, 503, 504]);
+  const HARD_ERROR_STATUSES = new Set([401, 402, 403, 404, 429, 500, 502, 503, 504]);
+  const isNodeWithoutEndpoint = result.status === 404 && isCompatibleNode;
   if (
+    !isNodeWithoutEndpoint &&
     credentials &&
     "connectionId" in credentials &&
     typeof credentials.connectionId === "string" &&
