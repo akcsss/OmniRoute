@@ -25,14 +25,13 @@ OmniRoute **yhdistää** määritetyt yhteydet yhdeksi päätepisteeksi. Sinun o
 
 Näillä palveluntarjoajilla on toistuva, avaimeton tai rajoittamaton vapaan pääsyn polku tarkastetussa luettelossa. "Uncapped" tarkoittaa, että ei ole julkaistu tunnuksen ylärajaa; korko-, samanaikaisuus-, tili-, alue- ja käytäntörajoitukset voivat edelleen olla voimassa:
 
-| Palveluntarjoaja  | Mallit                                                                                | Kiintiö                                                                                                                                                | Kuinka muodostaa yhteys                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| **Kiro AI**       | Claude Sonnet 4.5, Haiku 4.5, DeepSeek V3.2 ja muut                                   | Tarkastettu luettelo arvioi 25 000 tunnuksen jaetun kuukausittaisen poolin                                                                             | OAuth/account virtaus; ToS merkitsi `avoid` :ksi luettelossa                                      |
-| **Pölytyksiä**    | Nykyinen avaimeton mallisarja; Jotkut aiemmat mallit lopetetaan tai vaaditaan avaimet | Avaimeton; ei julkaistua token capa                                                                                                                    | Ei palveluntarjoajan tunnuksia avaimettomille malleille                                           |
-| **Logfare**       | kimi-k3, deepseek-v4-pro, glm-5.2, gpt-5.6-luna, minimax-m3 ja paljon muuta           | Ilmainen API avain (ei hintarajoituksia, ei korttia);** jokainen pyyntö kirjataan** tutkimusta varten (poista käytöstä osoitteessa logfare.ai/consent) | Pikanäppäin osoitteessa logfare.ai/register; ToS/privacy logfare.ai/tos ssä ja logfare.ai/privacy |
-| **Cloudflare AI** | Workers AI -luettelo                                                                  | Auditoitu pooliarvio ~ 23M tokens/month julkaistuista käyttöyksiköistä (luettelo tarkastettu 23.11.2026)                                               | Cloudflare -tili ja API -kirjautumistiedot                                                        |
-| **Gemini**        | Gemini Flash -perhe                                                                   | Vaihtelevat project/model nopeuden rajat; otsikkoon ei sisälly kiinteää kuukausittaista tunnusrahaa                                                    | Google AI Studio API avain; tarkista projektin aktiivisuusrajat                                   |
-| **Groq**          | Llama, GPT-OSS- ja Qwen malleissa                                                     | Auditoitu pooliarvio ~ 24M tokens/month (4 mallikohtaista korkkia, luettelo tarkastettu 23.11.2026)                                                    | Groq API avain; hintarajoituksia sovelletaan                                                      |
+| Palveluntarjoaja  | Mallit                                                                                | Kiintiö                                                                                                  | Kuinka muodostaa yhteys                                         |
+| ----------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Kiro AI**       | Claude Sonnet 4.5, Haiku 4.5, DeepSeek V3.2 ja muut                                   | Tarkastettu luettelo arvioi 25 000 tunnuksen jaetun kuukausittaisen poolin                               | OAuth/account virtaus; ToS merkitsi `avoid` :ksi luettelossa    |
+| **Pölytyksiä**    | Nykyinen avaimeton mallisarja; Jotkut aiemmat mallit lopetetaan tai vaaditaan avaimet | Avaimeton; ei julkaistua token capa                                                                      | Ei palveluntarjoajan tunnuksia avaimettomille malleille         |
+| **Cloudflare AI** | Workers AI -luettelo                                                                  | Auditoitu pooliarvio ~ 23M tokens/month julkaistuista käyttöyksiköistä (luettelo tarkastettu 23.11.2026) | Cloudflare -tili ja API -kirjautumistiedot                      |
+| **Gemini**        | Gemini Flash -perhe                                                                   | Vaihtelevat project/model nopeuden rajat; otsikkoon ei sisälly kiinteää kuukausittaista tunnusrahaa      | Google AI Studio API avain; tarkista projektin aktiivisuusrajat |
+| **Groq**          | Llama, GPT-OSS- ja Qwen malleissa                                                     | Auditoitu pooliarvio ~ 24M tokens/month (4 mallikohtaista korkkia, luettelo tarkastettu 23.11.2026)      | Groq API avain; hintarajoituksia sovelletaan                    |
 
 ### Rekisteröitymisapurahat ja palveluntarjoajakohtaiset hyvitykset
 
@@ -41,13 +40,13 @@ Nämä palveluntarjoajat tarjoavat liittymisapurahoja tai tarjoushyvityksiä kel
 | Palveluntarjoaja | Ilmaiset krediitit                                                      | Mallit                    | Miten saada                                                     |
 | ---------------- | ----------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------- |
 | **Cerebras**     | Kertaluonteinen 5 dollarin tarjoushyvitys; vanhenee 30 päivän kuluttua  | Nykyinen päättelyluettelo | Tili ja voimassa oleva maksutapa                                |
-| **DeepSeek**     | 5 miljoonaa ilmaista tokenia                                            | DeepSeek V4               | Rekisteröidy osoitteessa platform.deepseek.com                  |
+| **DeepSeek**     | 5M ilmaisia tokeneja                                                    | DeepSeek V4               | Rekisteröidy osoitteessa platform.deepseek.com                  |
 | **LongCat**      | 10 miljoonan token kertaluonteinen apuraha                              | LongCat 2.0               | API avain + KYC; jako-jako apurahan jälkeen                     |
 | **Vertex AI**    | 300 dollarin kirjautumishyvitys edusti ~ 300M tokeneja budjettimallissa | Gemini ja kumppanimallit  | Google Cloud-tili; laskutus- ja kelpoisuussäännöt ovat voimassa |
 
 ### Muu rajoitettu pääsy
 
-Näillä palveluntarjoajilla on** ilmaiset tasot** erityisillä rajoituksilla:
+Näillä palveluntarjoajilla on** ilmaiset tasot** tietyillä rajoituksilla:
 
 | Palveluntarjoaja               | Ilmainen raja                                                                                  | Mallit                              | Paras |
 | ------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------- | ----- |

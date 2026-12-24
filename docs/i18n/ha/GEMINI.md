@@ -5,7 +5,7 @@
 ---
 
 > **Madogara guda ɗaya ta gaskiya:** duk ƙa’idojin aikin don mataimakan AI suna cikin
-> [`AGENTS.md`](AGENTS.md). Karanta shi gaba ɗaya kafin yin kowane canji — yana ɗauke da Dokoki Masu Tsauri guda 23,
+> [`AGENTS.md`](../../../AGENTS.md). Karanta shi gaba ɗaya kafin yin kowane canji — yana ɗauke da Dokoki Masu Tsauri guda 23,
 > matakan tabbatar da inganci, ƙa’idojin lamba, ƙa’idojin sanya fayiloli / tsaftar tushen ma’ajiyar,
 > taswirar ma’ajiyar da bayanan samun damar haɓakawa na gida waɗanda a baya suke cikin wannan fayil.
 

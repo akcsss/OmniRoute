@@ -495,6 +495,8 @@ Aiheeseen liittyviä keskusteluja: [#7126](https://github.com/cheaper-inference/
 
 > Nimetty uudelleen kielellä #7274 koodista vain Codex `codexSessionAffinityTtlMs`. Vanha avain hyväksytään edelleen vain luku -aliakseksi; uusien asetusten pitäisi käyttää `sessionAffinityTtlMs`. Affiniteetti koskee nyt** mikä tahansa** palveluntarjoaja, kun TTL on `0` yläpuolella, ei vain Codex — katso [`docs/architecture/RESILIENCE_GUIDE.md`](../architecture/RESILIENCE_GUIDE.md) → -istunnon affiniteetti.
 
+> **Qoder ja muut palveluntarjoajat.** Asetus on maailmanlaajuinen ja PIN-koodi säilytetään tarjoajakohtaisesti, joten `0` yläpuolella oleva TTL säilyttää myös yhden Qoder -tilin yhden istunnon aikana. OmniRoute ottaa istuntoavaimen istunnon otsikosta (`x-session-id`, `x-codex-session-id`, `x-omniroute-session`, `x-claude-code-session-id`), rungosta (`metadata.session_id`, `conversation_id`, `session_id`, `prompt_cache_key`) tai muuten ensimmäisen käyttäjäviestin hashista. Kun TTL on `0` (oletus), yhdistelmä voi lähettää jokaisen käännöksen eri Qoder -tilille, ja käännös, joka siirtyy toiselle tilille, menettää ensimmäisen välimuistin. PAT -siirrossa OmniRoute aloittaa uuden `qodercli` -prosessin jokaiselle pyynnölle, joten affiniteetti säilyttää tilin, mutta ei Qoder -asiakasistuntoa. Katso [Qoder Providers Guide -oppaasta](../getting-started/PROVIDERS-GUIDE.md#qoder-choose-the-credential-transport).
+
 **Mikä rikkoutuu, kun se pysyy 0:ssa**
 
 Monikäänteisen Codex keskustelun jokaisen käännöksen reitittää itsenäisesti aktiivinen yhdistelmästrategia ja se voi laskeutua** eri tili vuoroa kohden** . Tämä katkaisee ylävirran istunnon / kehotteen välimuistin jatkuvuuden. OmniRoute tarkastelee vain Codex -istunnon otsikoita (`x-codex-session-id` / `x-session-id` / `x-omniroute-session`) ja runkokenttiä, kuten `prompt_cache_key` / `session_id` kun TTL on suurempi kuin `0` (`extractSessionAffinityKey` in `src/sse/services/auth.ts`).
@@ -563,7 +565,7 @@ FETCH_BODY_TIMEOUT_MS=0
 | `sessionAffinityTtlMs`   | `0` (pois päältä)      | **Ei** — pysyy valinnaisena (kuormituksen tasapainotus vs. jatkuvuus; katso keskustelu #5718)                     |
 | `STREAM_IDLE_TIMEOUT_MS` | `600000` (10 min)      | **Ei** — pysyy 10 minuuttia yleisessä liikenteessä; pitkät Codex operaattorit nostavat tai poistavat sen käytöstä |
 
-Kumman tahansa oletusarvon kääntäminen maailmanlaajuisesti muuttaisi ilmentymän jokaisen asiakkaan käyttäytymistä, ei vain Codex. Dokumentoi nupit; jätä oletusasetukset rauhaan, kunnes operaattorin nimenomaisessa päätöksessä sanotaan toisin.
+Jommankumman oletusarvon kääntäminen maailmanlaajuisesti muuttaisi ilmentymän jokaisen asiakkaan käyttäytymistä, ei vain Codex. Dokumentoi nupit; jätä oletusasetukset rauhaan, kunnes operaattorin nimenomaisessa päätöksessä toisin sanotaan.
 
 ### Tyhjäkäynnin leikkausten diagnosointi
 
@@ -573,7 +575,7 @@ Kun joutokäynnillä oleva vahtikoira laukaisee, OmniRoute kirjaa seuraavan muot
 [STREAM] Idle timeout: no data from codex for 600000ms (model: cx/gpt-5.5)
 ```
 
-Grep for `Idle timeout: no data from` (tai koodi `stream_idle_timeout` / virheen nimi `StreamIdleTimeoutError`). Tarjoajasegmentti on mikä tahansa kyseisessä pyynnössä käytetty OmniRoute (`codex`, toinen palveluntarjoajan tunnus tai `provider`, jos tuntematon) — se ei aina ole kirjaimellinen merkkijono `codex`.
+Grep for `Idle timeout: no data from` (tai koodi `stream_idle_timeout` / virheen nimi `StreamIdleTimeoutError`). Tarjoajasegmentti on mikä tahansa kyseisessä pyynnössä käytetty OmniRoute (`codex`, toinen tarjoajan tunnus tai `provider`, jos tuntematon) — se ei aina ole kirjaimellinen merkkijono `codex`.
 
 ---
 

@@ -229,34 +229,34 @@ Liittyvät ympäristömuuttujat:
 docker compose up -d --scale redis=0
 ```
 
-## Tuotannon Compose
+## Tuotanto Säveltää
 
-Jos haluat käyttää erillistä tuotantovedosta kehitysympäristön rinnalla, käytä tiedostoa `docker-compose.prod.yml`.
+Käytä `docker-compose.prod.yml` eristetyn tuotannon tilannekuvan saamiseksi kehittäjän rinnalla.
 
-| Tieto                         | Arvo                                                                                   |
-| ----------------------------- | -------------------------------------------------------------------------------------- |
-| Tiedosto                      | `docker-compose.prod.yml`                                                              |
-| Hallintapaneelin oletusportti | `PROD_DASHBOARD_PORT=20130` (yhdistetty sisäiseen `${DASHBOARD_PORT:-20128}`-porttiin) |
-| API:n oletusportti            | `PROD_API_PORT=20131`                                                                  |
-| Levykuva                      | `omniroute:prod` (koostettu `runner-cli`-kohteesta)                                    |
-| Redis-säilö                   | `omniroute-redis-prod` (`redis:8.6.2`, erillinen `redis-prod-data`-taltio)             |
-| Datataltio                    | `omniroute-prod-data` (nimetty, säilyy uudelleenkoostamisten välillä)                  |
-| Terveystarkistukset           | `node healthcheck.mjs` + `redis-cli ping`; `depends_on` odottaa Redisin olevan terve   |
+| Yksityiskohta           | Arvo                                                                                |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| Tiedosto                | `docker-compose.prod.yml`                                                           |
+| Kojelaudan oletusportti | `PROD_DASHBOARD_PORT=20130` (kartoitettu sisäiseen `${DASHBOARD_PORT:-20128}`:hen)  |
+| Oletus API portti       | `PROD_API_PORT=20131`                                                               |
+| Kuva                    | `omniroute:prod` (rakennettu `runner-cli` kohteesta)                                |
+| Redis kontti            | `omniroute-redis-prod` (`redis:8.8.5`, omistettu `redis-prod-data` tilavuus)        |
+| Tietojen määrä          | `omniroute-prod-data` (nimeltään, säilyi läpi uusintojen)                           |
+| Terveystarkastukset     | `node healthcheck.mjs` + `redis-cli ping`, `depends_on` aidatulla Redis terveydellä |
 
-Käyttö:
+Käyttöohjeet:
 
 ```bash
-# Koosta ja käynnistä tuotantopino
+# Build & start the production stack
 docker compose -f docker-compose.prod.yml up -d --build
 
-# Seuraa lokeja
+# Stream logs
 docker compose -f docker-compose.prod.yml logs -f
 
-# Pysäytä ja poista pino (säilytä taltiot)
+# Tear down (keep volumes)
 docker compose -f docker-compose.prod.yml down
 ```
 
-Tuotantopino toimii rinnakkain kehitysympäristön compose-pinon kanssa (eri säilöjen nimet, portit ja taltiot), joten voit jatkaa paikallista kehitystä tuotantoympäristön pysyessä käynnissä.
+Tuotantopino toimii rinnakkain kehitystyön kanssa (eri säilön nimet, portit ja volyymit), joten voit jatkaa iterointia paikallisesti tuotannon jatkuessa.
 
 ## Dockerfile-vaiheet
 
@@ -440,7 +440,7 @@ volumes:
   omniroute-data:
 ```
 
-Caddy asettaa normaalit edelleenlähetysotsikot ylävirran säilöön. OmniRoute käyttää `NEXT_PUBLIC_BASE_URL` OAuth takaisinkutsujen ja luotujen julkisten linkkien kanonisena julkisena alkuperänä; todennettu kojelautakirjoitus käyttää samaa alkuperää olevia pyyntöjä sekä istuntoon sidottua CSRF suojausta. Ota `OMNIROUTE_TRUST_PROXY` käyttöön vain edistyneissä käyttöönotoissa, joissa haluat tarkoituksella OmniRoute johtavan julkisen alkuperän luotetuista edelleenlähetetyistä otsikoista nimenomaisen määrityksen sijaan.
+Caddy asettaa normaalit edelleenlähetysotsikot ylävirran säilöön. OmniRoute käyttää `NEXT_PUBLIC_BASE_URL` OAuth takaisinkutsujen ja luotujen julkisten linkkien kanonisena julkisena alkuperänä; todennettu kojelautakirjoitus käyttää samaa alkuperää olevia pyyntöjä sekä istuntoon sidottua CSRF suojausta. Ota `OMNIROUTE_TRUST_PROXY` käyttöön vain kehittyneissä käyttöönotoissa, joissa haluat tarkoituksella OmniRoute johtavan julkisen alkuperän luotetuista edelleenlähetetyistä otsikoista nimenomaisen määrityksen sijaan.
 
 ## Cloudflare Quick Tunnel
 
@@ -459,14 +459,14 @@ Päätepisteiden tunnelipaneelit (Cloudflare, Tailscale, ngrok) voidaan näyttä
 
 ## Kuvatunnisteet
 
-| Kuva                         | Tag      | Koko    | Kuvaus                                             |
-| ---------------------------- | -------- | ------- | -------------------------------------------------- |
-| `cheaperinference/omniroute` | `latest` | ~ 250MB | Korkein** julkaistu** vakaa SemVer (ei git `main`) |
-| `cheaperinference/omniroute` | `3.8.54` | ~ 250MB | Kiinnitä tämän luokan tunniste GitOps              |
+| Kuva                         | Tag      | Koko             | Kuvaus                                             |
+| ---------------------------- | -------- | ---------------- | -------------------------------------------------- |
+| `cheaperinference/omniroute` | `latest` | ~ 530 MB pakattu | Korkein** julkaistu** vakaa SemVer (ei git `main`) |
+| `cheaperinference/omniroute` | `3.8.54` | ~ 530 MB pakattu | Kiinnitä tämän luokan tunniste GitOps              |
 
 Samat kuvat julkaistaan kolmeen arkistoon samoilla arkkitehtuurikohtaisilla tiivisteillä: `cheaperinference/omniroute` (Docker Hub, Cheaper Inference -organisaatio 3.8.53 alkaen), `ghcr.io/cheaper-inference/omniroute` ja vanha `diegosouzapw/omniroute`, joka säilyttää vetohistoriansa ja vastaanottaa silti jokaisen julkaisun. Nykyiset `diegosouzapw/omniroute` asennukset päivittyvät jatkuvasti; kuvan nimen vaihtaminen on valinnaista. Alla oleva `:next` / `:next-web` esijulkaisukanava julkaistaan vain `diegosouzapw/omniroute` lle ja GHCR.
 
-Monen alustan manifesti: `linux/amd64` + `linux/arm64` natiivi (Apple Silicon, AWS Graviton, Raspberry Pi). Docker valitsee sopivan arkkitehtuurin automaattisesti; ohita `--platform linux/amd64` jos sinun täytyy pakottaa AMD64 -emulointi ARM isäntään.
+Monen alustan manifesti: `linux/amd64` + `linux/arm64` natiivi (Apple Silicon, AWS Graviton, Raspberry Pi). Docker valitsee sopivan arkkitehtuurin automaattisesti; ohita `--platform linux/amd64` jos sinun on pakotettava AMD64 -emulointi ARM -isäntään.
 
 ### Julkaisukanavat
 
@@ -516,14 +516,14 @@ docker compose up -d
 
 #### Turvallisuus ja palautus
 
-`next` on kelluva esijulkaisukanava. Se voi muuttua millä tahansa painalluksella aktiiviselle vapautushaaralle ja on** ei tueta tuotantokäyttöä** . Kiinnitä kuvakooste arvioidessasi tiettyä rakennetta:
+`next` on kelluva esijulkaisukanava. Se voi muuttua millä tahansa painalluksella aktiiviselle vapautushaaralle ja on** ei tueta tuotantokäyttöä** . Kiinnitä kuvakooste arvioidessasi tiettyä koontiversiota:
 
 ```bash
 docker pull diegosouzapw/omniroute:next
 docker image inspect diegosouzapw/omniroute:next --format '{{index .RepoDigests 0}}'
 ```
 
-Varmuuskopioi OmniRoute datavolyymi tai sidottuun tietohakemistoon ennen testausta. Peruuta palauttamalla aiemmin käytetty vakaa versio tai tiivistä ja luo säilö uudelleen:
+Varmuuskopioi ennen testausta OmniRoute datavolyymi tai sidottuun tietohakemistoon. Peruuta palauttamalla aiemmin käytetty vakaa versio tai tiivistä ja luo säilö uudelleen:
 
 ```bash
 docker pull cheaperinference/omniroute:<stable-version>

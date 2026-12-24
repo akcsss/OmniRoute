@@ -4,9 +4,9 @@
 
 ---
 
-> Model Context Protocol-server met 110 tools voor routering, cache, compressie, geheugen, skills, proxy, pool, Radar en contextbronbewerkingen.
+> Model Context Protocol-server met 129 tools voor routering, cache, compressie, geheugen, vaardigheden, proxy, pool, radar en contextbronbewerkingen.
 >
-> Gezaghebbende bron: `open-sse/mcp-server/server.ts` berekent **110 unieke tools** met `countUniqueMcpTools()`: 45 canonieke definities (inclusief de zes CCR-levenscyclustools, het agent-skills-trio, `omniroute_radar_catalog` en `omniroute_x_search`), plus geheugen (3), skills (4), GitHub-skills (3), pool (6), gamificatie (8), plug-ins (8), Notion (6), Obsidian (22), lokaal corpus (3) en twee compressietools die alleen voor RTK beschikbaar zijn.
+> Bron van waarheid: `open-sse/mcp-server/server.ts` telt verschillende gereedschapsnamen met `countUniqueMcpTools()`. Het voegt zich bij de canonieke definities in `schemas/tools.ts` met de modules geheugen, vaardigheden, agentvaardigheden, GitHub vaardigheden, pool, gamification, plug-in, Notion, Obsidian, lokaal corpus, compressie en Rosebud. Een tool gedefinieerd in meer dan één module telt één keer mee. Voor het huidige nummer voert u `npm run facts -- --key=code.mcpTools` uit vanuit een bronafhandeling.
 
 ## Installatie
 
@@ -50,6 +50,8 @@ De MCP server stelt drie transporten beschikbaar, allemaal ondersteund door deze
 Het actieve HTTP transport (`sse` of `streamable-http`) wordt geselecteerd door de `mcpTransport` instelling. Door van transport te wisselen, worden bestaande sessies op het andere transport afgesloten.
 
 ### Toegang op afstand (omzeilen van scope)
+
+Voor de [Rosebud-middelen en gametools](../providers/ROSEBUD.md) zijn een managementreferentie en een lokale of LAN -beller vereist. Er zijn ook API sleutelverbindingsbeperkingen van toepassing.
 
 `/api/mcp/*` bevindt zich in de LOCAL_ONLY laag (`src/server/authz/routeGuard.ts`). De routebewaker herkent loopback- en vertrouwde privé-LAN-peers. Andere clients kunnen de transporten bereiken wanneer de geconfigureerde `/api/mcp/` bypass is ingeschakeld en zij een `Authorization: Bearer <api-key>` presenteren met `mcp:connect`, `manage` of `admin`. Een geauthenticeerde dashboardsessie kan ook aan deze omzeiling voldoen.
 
@@ -236,35 +238,26 @@ Gedefinieerd in `open-sse/mcp-server/tools/agentSkillTools.ts`. Ondersteund door
 
 Zie [AGENT-SKILLS.md](./AGENT-SKILLS.md) voor de volledige catalogus en hoe externe agents deze gebruiken.
 
-## Gerelateerde frameworks (v3.8.0)
+## Gerelateerde raamwerken (v3.8.0)
 
-De bovenstaande inventaris van MCP-tools (110 unieke tools, berekend door `countUniqueMcpTools()`) is bewust
-beperkt tot runtimebewerkingen voor routering, cache, compressie, geheugen, skills, proxy's en contextbronnen. Twee aangrenzende
-frameworks worden in v3.8.0 samen met de MCP-server geleverd en worden afzonderlijk gedocumenteerd:
+De MCP toolinventaris hierboven (geteld door `countUniqueMcpTools()`) is opzettelijk gericht op runtime routing/cache/compression/memory/skills/proxy/context-source bewerkingen. Twee aangrenzende raamwerken worden naast de MCP server geleverd in v3.8.0 en worden afzonderlijk gedocumenteerd:
 
-### Cloud Agents
+### Cloudagenten
 
-Cloud Agents zijn AI-programmeeragents buiten het proces (codex-cloud, cursor-cloud, devin, jules) die met
-OmniRoute zijn verbonden via hetzelfde verbindingsmodel dat voor LLM-providers wordt gebruikt. Ze worden beschikbaar gesteld via
-hun eigen REST-interface (`/api/v1/agents/*`) en maken **geen** deel uit van de MCP-toolcatalogus
-— het aanroepen van een Cloud Agent verbruikt geen MCP-scope.
+Cloud Agents zijn out-of-process AI codeeragenten (codex-cloud, cursor-cloud, devin, jules) die zijn aangesloten op OmniRoute via hetzelfde verbindingsmodel dat wordt gebruikt voor LLM providers. Ze worden blootgesteld via hun eigen REST oppervlak (`/api/v1/agents/*`) en zijn dat ook** niet** onderdeel van de MCP -toolcatalogus — die een Cloud Agent aanroept, verbruikt geen MCP scope.
 
 - Implementatie: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Levenscyclus: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
 - Documentatie: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Guardrails
+### Vangrails
 
-Guardrails zijn filters vóór/na uitvoering (vision-bridge, pii-masker, prompt-injection)
-die binnen de chatpipeline worden toegepast. Ze worden uitgevoerd voordat de MCP-tool-/routeringslaag wordt bereikt
-en sturen gestructureerde overtredingen naar de auditpipeline; ze worden niet aangeroepen als MCP-tools.
+Vangrails zijn pre/post-execution filters (vision-bridge, pii-masker, prompt-injectie) toegepast in de chatpijplijn. Ze worden uitgevoerd voordat de MCP tool/route laag wordt bereikt en zenden gestructureerde schendingen uit naar de auditpijplijn; ze worden niet aangeroepen als MCP tools.
 
 - Implementatie: `src/lib/guardrails/`.
 - Documentatie: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Controleer bij het debuggen van een MCP-aanroep die geblokkeerd lijkt zowel het MCP-auditlogboek
-(`scope_denied:*`-vermeldingen) als het auditspoor van de guardrails — een verzoek kan door
-een guardrail worden geweigerd **voordat** het ooit de MCP-scopetoepassingslaag bereikt.
+Bij het debuggen van een MCP -oproep die geblokkeerd lijkt, controleer dan zowel het MCP -auditlog (`scope_denied:*` vermeldingen) als het guardrails-audittraject. — een verzoek kan worden afgewezen door een guardrail** voor** het bereikt ooit de MCP scope-handhavingslaag.
 
 ---
 
@@ -430,30 +423,30 @@ Registers voor MCP-tools, prompts en resources kunnen beschrijvingen tijdens reg
 
 ---
 
-## Reductie van toolcardinaliteit (F4.3)
+## Gereedschapkardinaliteitsreductie (F4.3)
 
-Beschrijvingcompressie verkleint de metadata van elke tool; **reductie van toolcardinaliteit** gaat nog een stap verder door te verminderen _hoeveel_ tools überhaupt worden aangekondigd. Door minder tools in het `tools/list`-manifest te publiceren, dalen de tokenkosten per aanvraag die het model van de client voor de toolcatalogus betaalt ("laag 5"-compressie). De implementatie is een zuiver, statusloos filter in `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), dat is geïntegreerd in de registratielus in `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Beschrijvingscompressie verkleint de metagegevens van elke tool;** gereedschapskardinaliteitsreductie** gaat nog een stap verder door het verminderen van het aantal aangekondigde tools. Door minder tools in het `tools/list` manifest te adverteren, worden de tokenkosten per verzoek verlaagd die het model van de klant betaalt voor de toolcatalogus ("laag 5"-compressie). De implementatie is een puur, staatloos filter in `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), aangesloten op de registratielus in `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Opt-in, standaard uitgeschakeld.** Het filter wordt alleen uitgevoerd wanneer ten minste één van twee omgevingsvariabelen is ingesteld; als geen van beide is ingesteld, worden alle 110 tools ongewijzigd aangekondigd.
+**Opt-in, standaard uitgeschakeld.** Het filter wordt alleen uitgevoerd als ten minste één van de twee omgevingsvariabelen is ingesteld; bij geen van beide sets worden alle 129 tools ongewijzigd aangekondigd.
 
-| Variabele        | Modus                                                                                                            |
+| Variabel         | Modus                                                                                                            |
 | :--------------- | :--------------------------------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Blokkeerlijst — door komma's gescheiden toolnamen die altijd uit `tools/list` worden verwijderd                  |
-| `MCP_TOOL_ALLOW` | Toestaanlijst — door komma's gescheiden toolnamen; alleen deze blijven behouden, al het overige wordt verwijderd |
+| `MCP_TOOL_DENY`  | Zet — door komma's gescheiden gereedschapsnamen op de zwarte lijst die altijd uit `tools/list` worden verwijderd |
+| `MCP_TOOL_ALLOW` | Toelatingslijst — door komma's gescheiden gereedschapsnamen; alleen deze overleven, al het andere valt weg       |
 
-`deny` heeft voorrang op `allow`. Namen worden door komma's gescheiden, witruimte eromheen wordt verwijderd en lege vermeldingen worden genegeerd. Voorbeelden:
+`deny` heeft voorrang op `allow`. Namen worden door komma's gescheiden, ingekort en lege vermeldingen worden genegeerd. Voorbeelden:
 
 ```bash
-# Twee tools uit de catalogus verwijderen
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Alleen de routerings- en quotatools aankondigen (toestaanlijstmodus)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Hoe gefilterde tools worden verwijderd:** de registratie slaagt altijd; een tool die door het profiel wordt afgewezen, wordt vervolgens via `.disable()` uitgeschakeld op de MCP SDK-handle, zodat deze nooit in `tools/list` verschijnt, terwijl de bedrading intact blijft (netjes in- en uitschakelen, zonder herregistratie). De profielparser is `readMcpToolProfileFromEnv(process.env)`, die `null` retourneert (geen filtering) wanneer beide variabelen leeg zijn.
+**Hoe gefilterde tools worden verwijderd:** aanmelden lukt altijd; een tool die het profiel afwijst is dan `.disable()` d op de MCP SDK handle, dus het verschijnt nooit in `tools/list` maar de bedrading blijft intact (schone enable/disable, geen herregistratie). De profielparser is `readMcpToolProfileFromEnv(process.env)`, die `null` retourneert (geen filtering) wanneer beide vars leeg zijn.
 
-De uitgebreidere `ToolProfile`-structuur achter `reduceToolManifest` ondersteunt ook filtering op basis van bereikdoorsneden (`allowScopes`, met wildcardovereenkomsten in de stijl van `read:*`) en een deterministische `maxTools`-limiet, maar voor die twee instellingen is tijdens de registratie het volledige manifest nodig en ze worden momenteel **niet** via de omgevingsvariabelen beschikbaar gesteld (een hook op `tools/list`-niveau wordt als vervolgactie bijgehouden). `estimateManifestTokens()` is beschikbaar om de tokenkosten van het manifest vóór en na de reductie te vergelijken.
+De rijkere `ToolProfile` vorm achter `reduceToolManifest` ondersteunt ook scope-intersection-filtering (`allowScopes`, met `read:*` -style wildcard-matching) en een deterministische `maxTools` cap, maar die twee knoppen hebben het volledige manifest nodig tijdens de registratie en zijn** niet** blootgesteld via de omgevingsvariabelen van vandaag (een `tools/list` -level hook is een gevolgde follow-up). `estimateManifestTokens()` is beschikbaar om de manifeste tokenkosten voor en na de reductie te vergelijken.
 
 ---
 

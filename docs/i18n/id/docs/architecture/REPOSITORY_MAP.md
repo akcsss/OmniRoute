@@ -488,10 +488,9 @@ Inventaris dan kebijakan gerbang: [QUALITY_GATES.md](QUALITY_GATES.md).
 | `quality/quality-baseline.json`          | Garis dasar ratchet multi-metrik (cakupan, peringatan, duplikasi,…)                                                                           |
 | `quality/*-baseline.json`                | Garis dasar yang dibekukan untuk masing-masing gerbang (kompleksitas, duplikasi, ukuran file, irisan pemeriksaan ketik, penemuan pengujian,…) |
 | `quality/*-allowlist.json`               | Daftar gerbang yang diizinkan (dependensi, lisensi, atribusi AI, tes saudara yang terlupakan,…)                                               |
-| `quality/eslint-suppressions.json`       | Penindasan ESLint beku diterapkan oleh `npm run lint`                                                                                         |
+| `quality/eslint-suppressions.json`       | Penekanan ESLint beku diterapkan oleh `npm run lint`                                                                                          |
 | `quality/gate-manifest.json`             | Manifes gerbang diperiksa oleh `scripts/quality/gate-manifest.mjs`                                                                            |
 | `quality/vitest-exclusions.json`         | Inventaris karantina untuk `vitest.quarantine.config.ts`                                                                                      |
-| `quality/skill-templates/`               | Templat SKILL.md kanonik diperiksa oleh `scripts/quality/check-skill-contract.mjs`                                                            |
 | `quality/release-acceptance.schema.json` | Skema bukti penerimaan rilis — lihat [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                                             |
 | `release/`                               | Rekonsiliasi changelog dan manifes asli wreq-js, inventaris lisensi, dan pemberitahuan                                                        |
 

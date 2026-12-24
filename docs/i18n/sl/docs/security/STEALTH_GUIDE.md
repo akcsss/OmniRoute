@@ -93,12 +93,12 @@ SHA256(SALT + msg[4] + msg[7] + msg[20] + version)[:3]
 
 ### `claudeCodeCCH.ts` (razpršitev vsebine odjemalca)
 
-Preverjanje integritete na strani strežnika uradna koda Claude, ki jo CLI izračuna prek Bun/Zig., ponovna implementacija OmniRoute z `xxhash-wasm`:
+Preverjanje integritete na strani strežnika, uradna koda Claude, ki jo CLI izračuna prek Bun/Zig., ponovna implementacija OmniRoute z `xxhash-wasm`:
 
 1. Serializirajte telo z nadomestnim znakom `cch=00000;`
 2. Zgradite zgoščeni pogled z dvema zamenjavama navadnega besedila v tem vrstnem redu (`hashView()`):
    - vsako ujemanje `/"model":"[^"]*"/g` postane `"model":""` — ujemanje se ustavi pri prvem `"`, tako da se vrednost z ubežnim narekovajem (`"model":"a\"b"`) izprazni le do tega narekovaja, kot to stori odjemalec
-   - vsako ujemanje `/"max_tokens":\d+,|,?"max_tokens":\d+/g` se odstrani — samo številske vrednosti, na kateri koli globini
+   - vsako ujemanje `/"max_tokens":\d+,|,?"max_tokens":\d+/g` se odstrani samo — številske vrednosti, na kateri koli globini
 3. `xxhash64(view_bytes, seed) & 0xFFFFF`
 4. Šestnajstiški 5-mestni mali črki z ničelno podlago
 5. Zamenjajte `cch=00000;` z izračunanim žetonom
@@ -121,13 +121,13 @@ Uporabljeno za: bloke `system`, vse `messages[].content` in `tools[].description
 
 ### `claudeCodeCompatible.ts` — `anthropic-compatible-cc-*` ponudniki
 
-Za releje Anthropic tretjih oseb, ki sprejemajo samo promet "resnične kode Claude ":
+Za releje Anthropic tretjih oseb, ki sprejemajo samo promet "prave kode Claude ":
 
-- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.280 (external, sdk-cli)"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.112.1"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.3.0"`
+- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.347 (external, sdk-cli)"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.128.0"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.12.1"`
 - `anthropic-beta = "claude-code-20250219,interleaved-thinking-2025-05-14,effort-2025-11-24"` privzeto
-- Preklop za posamezno povezavo »Omogoči redact-thinking beta« doda `redact-thinking-2026-02-12`, ko CC Compatible upstream posebej zahteva redact-thinking tokove
+- Preklop za posamezno povezavo »Omogoči redact-thinking beta« doda `redact-thinking-2026-02-12`, ko CC združljiv navzgor izrecno zahteva redact-thinking tokove
 - Preklop »Omogoči prikaz povzetega razmišljanja« za posamezno povezavo shrani `providerSpecificData.requestDefaults.summarizeThinking` in doda `display: "summarized"` zahtevam združljivega razmišljanja CC, ki še niso nastavile načina prikaza
 - `CONTEXT_1M_BETA_HEADER = "context-1m-2025-08-07"` (družina Opus/Sonnet 4.x)
 - Privzeta pot: `/v1/messages?beta=true`
@@ -198,6 +198,30 @@ Stične točke:
 - `src/lib/oauth/providers/antigravity.ts` — poverilnica vodovod
 - Prvotno poročilo o incidentu: Razprava [#1183](https://github.com/cheaper-inference/OmniRoute/discussions/1183)
 
+### Izbirna prikolica Go TLS za profil `cli`
+
+Zastavica funkcije `ANTIGRAVITY_GO_TLS_TRANSPORT_ENABLED` (privzeto `false`) pošilja izhodne zahteve HTTP profila odjemalca `cli` ponudnikov `antigravity` in `agy` prek majhnega pomočnika Go, tako da rokovanje TLS in uokvirjanje HTTP/1.1 prihajata iz standardne knjižnice Go, tako kot za sam Antigravity CLI. Drugi profili strank in drugi ponudniki je nikoli ne uporabljajo. Poslano je bilo v #21477 kot opt-in transport (pregled podpore: #22565) in ne spremeni zgornjih opomb o tveganju računa.
+
+**Podprta okolja**
+
+- Pomočnik je ločena binarna datoteka, zgrajena iz `open-sse/native/antigravity-go-tls/` z Go 1.22 ali novejšim, za platformo gostitelja gradnje, ko je to Linux, macOS ali Windows na x64 ali arm64. `npm run build` ga zgradi, ko je `go` na PATH, in ga prekopira v samostojni sveženj; brez Go se gradnja zapiše `Antigravity Go TLS sidecar skipped` in se nadaljuje. Pri preverjanju vira ga `npm run build:native:antigravity-go-tls` zgradi na mestu.
+- Ob zagonu OmniRoute poišče `open-sse/native/antigravity-go-tls/build/antigravity-go-tls` (`antigravity-go-tls.exe` na Windows) pod korenom aplikacije: koren projekta, nastavljen v `next.config.mjs`, ali imenik `server.js` v samostojni gradnji.
+- Slike, zgrajene iz repozitorija `Dockerfile` ne vsebujejo pomočnika, ker stopnja gradnje nima verige orodij Go. Tam zastava nima učinka.
+
+**Znane omejitve**
+
+- Pomočnik se zažene šele, ko se strežnik zažene, zato je za vklop zastavice potreben ponovni zagon.
+- Če dvojiška datoteka manjka, ni pripravljena v 5 sekundah ali se zapre pozneje, zahteve uporabljajo standardno pot `fetch`. OmniRoute ne zažene znova pomočnika, dokler se strežnik znova ne zažene.
+- Zahteva uporablja tudi standardno pot `fetch`, ko gre prek posredniškega posrednika ali posrednika, katerega shema ni `http`, `https`, `socks5` ali `socks5h`, ko je njeno telo tok ali `FormData` ali ko potrebuje pripenjanje po meri ali DNS.
+- Zahteva se vrne na standardno pot `fetch`, če nikoli ni dosegla pomočnika ali ko pomočnik sporoči napako, ki kaže, da ni bilo nič poslano navzgor: povezava zavrnjena, gostitelj ni bil najden, zavrnjeno potrdilo TLS, neuporabna nastavitev proxyja ali metapodatki zahteve, ki jih ne more prebrati. Zahteva, ki jo je klicatelj preklical, cilj, ki ga je blokiral izhodni stražar, in preusmeritev, ki zahteve ne dovoli, namesto tega ne uspeta. Po kateri koli drugi napaki, vključno s časovnimi omejitvami, se znova poskusijo le zahteve `GET`, `HEAD` in `OPTIONS` ; vsaka druga zahteva, kot je chat `POST`, ne uspe, namesto da bi bila poslana dvakrat.
+- Pomočnik posluša samo na `127.0.0.1`, na vratih, ki jih dodeli OS, in sprejema samo zahteve, ki prenašajo žeton, ki mu ga OmniRoute posreduje ob zagonu.
+
+Stične točke:
+
+- `open-sse/utils/antigravityGoFetch.ts` — katere zahteve uporabljajo pomočnika, in nadomestna pravila
+- `open-sse/utils/antigravityGoTlsStartup.ts` — binarno iskanje in zagon
+- `scripts/build/build-antigravity-go-tls.mjs` — neobvezna zgradba
+
 ---
 
 ## Register prstnih odtisov CLI — `open-sse/config/cliFingerprints.ts`
@@ -267,14 +291,16 @@ Vse končne točke MITM zahtevajo preverjanje pristnosti za upravljanje (`requir
 
 | Spremenljivka       | Privzeto                                      |
 | ------------------- | --------------------------------------------- |
-| `CLAUDE_USER_AGENT` | `claude-cli/2.1.280 (external, cli)`          |
-| `CODEX_USER_AGENT`  | `codex-cli/0.155.0 (Windows 10.0.26200; x64)` |
-| `GITHUB_USER_AGENT` | `GitHubCopilotChat/0.54.0`                    |
-| `KIRO_USER_AGENT`   | `AWS-SDK-JS/3.0.0 kiro-ide/1.0.0`             |
+| `CLAUDE_USER_AGENT` | `claude-cli/2.1.347 (external, cli)`          |
+| `CODEX_USER_AGENT`  | `codex-cli/0.177.4 (Windows 10.0.26200; x64)` |
+| `GITHUB_USER_AGENT` | `GitHubCopilotChat/1.0.126`                   |
+| `KIRO_USER_AGENT`   | _(nenastavljeno; glejte spodnjo opombo)_      |
 | `QODER_USER_AGENT`  | `Qoder-Cli`                                   |
-| `CURSOR_USER_AGENT` | `Cursor/3.4`                                  |
+| `CURSOR_USER_AGENT` | `Cursor/3.34.23`                              |
 
 Porabi `open-sse/executors/base.ts::buildHeaders()` prek dinamičnega iskanja.** Obrnite se na te, ko ponudniki izdajo nove različice CLI** — stale UA nizi se začnejo zavračati kot zastareli odjemalci.
+
+Kiro zgradi svojo identiteto v `open-sse/shared/kiroIdentity.ts` (`KiroIDE-<version>-<machineId>`, machineId zgoščena vrednost identifikatorja računa) in uporabi `KIRO_USER_AGENT` v `open-sse/executors/kiro.ts` le, če poimenuje različico Kiro IDE ki je novejša od pin-a. Če želite slediti nadstropju različice Kiro, namesto tega nastavite `KIRO_IDE_VERSION`.
 
 ## Preklopniki načina združljivosti CLI-ja (`.env.example`, razdelek 13)
 

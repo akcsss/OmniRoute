@@ -493,6 +493,8 @@ Mkparịta ụka ndị emetụtara: [#7126](https://github.com/cheaper-inference
 
 > A kpọgharịrị aha ya na #7274 site na Codex-naanị `codexSessionAffinityTtlMs`. A ka na-anabata igodo ihe nketa ka ọ bụrụ utu aha-agụ naanị; nhazi ọhụrụ kwesịrị iji `sessionAffinityTtlMs`. Mmekọrịta ugbu a na-emetụta** nke ọ bụla** onye na-eweta ozugbo TTL dị n'elu `0`, ọ bụghị naanị Codex — hụ [`docs/architecture/RESILIENCE_GUIDE.md`](../architecture/RESILIENCE_GUIDE.md) → Mmekọrịta Oge.
 
+> **Qoder na ndị na-enye ndị ọzọ.** Ntọala ahụ bụ zuru ụwa ọnụ na a na-edobe pin n'otu onye na-eweta ya, yabụ TTL dị n'elu `0` na-edokwa otu akaụntụ Qoder maka otu nnọkọ. OmniRoute na-ewere igodo nnọkọ site na nkụnye eji isi mee (`x-session-id`, `x-codex-session-id`, `x-omniroute-session`, `x-claude-code-session-id`), site na ahụ (`metadata.session_id`, `conversation_id`, `session_id`, `prompt_cache_key`), ma ọ bụ ihe ọzọ site na hash nke ozi onye ọrụ mbụ. Site na TTL na `0` (nke ndabara), combo nwere ike izipu ntụgharị ọ bụla gaa na akaụntụ Qoder dị iche, ntụgharị na-aga na akaụntụ ọzọ na-atụfu cache ozugbo nke nke mbụ. Na njem PAT OmniRoute na-amalite usoro `qodercli` ọhụrụ maka arịrịọ ọ bụla, yabụ mmekọrịta na-edobe akaụntụ ahụ mana ọ bụghị nnọkọ ndị ahịa Qoder. Hụ [Qoder na ntuziaka ndị na-enye onyinye](../getting-started/PROVIDERS-GUIDE.md#qoder-choose-the-credential-transport).
+
 **Kedu ihe na-agbaji ma ọ nọrọ na 0**
 
 Ntụgharị ọ bụla nke mkparịta ụka Codex nwere ọtụtụ ntụgharị na-emeri onwe ya site na atụmatụ combo na-arụ ọrụ ma nwee ike ịdaba na a** akaụntụ dị iche iche kwa ntụgharị** . Nke ahụ na-agbaji nnọkọ elu / cache ozugbo. OmniRoute na-enyocha Codex nnọkọ nkụnye eji isi mee (`x-codex-session-id` / `x-session-id` / `x-omniroute-session`) na mpaghara ahụ dị ka `prompt_cache_key` / `session_id` mgbe TTL karịrị `0` (`extractSessionAffinityKey` na `src/sse/services/auth.ts`).
@@ -507,17 +509,17 @@ Tọọ TTL** n'elu ogologo elekere mgbidi a na-atụ anya nke ọrụ ahụ** (
 | N'abalị / ~ 12h            | `43200` (12h)             | `43200000`             |
 | Ụbọchị zuru ezu            | `86400` (24h, kacha)      | `86400000`             |
 
-Nbanye bụ ụma: imebi mmekọrịta na-akwado ibu-nhazi n'ofe akaụntụ; na-enyere ya aka ịga n'ihu maka otu nnọkọ ogologo oge. Ntuziaka a na-eme** ọ bụghị** gbanwee ndị na-arụ ọrụ — ndabara na-arụ ogologo ọrụ Codex ga-abanyerịrị.
+Nwepu bụ ụma: imebi mmekọrịta na-akwado ịdozi ibu n'ofe akaụntụ; na-enyere ya aka ịga n'ihu maka otu nnọkọ ogologo oge. Ntuziaka a na-eme** ọ bụghị** gbanwee ndị ọrụ — ndabara na-arụ ọrụ ogologo Codex ga-abanyerịrị.
 
 ### 2. iyi na-abaghị uru oge nkwụsị — egbula jụụ echiche tụgharịa
 
-**Ebube:** `STREAM_IDLE_TIMEOUT_MS = 600000` (10 nkeji). Ọ na-eketa site na `REQUEST_TIMEOUT_MS` mgbe edobereghị ya; ntọala nkekọrịtara bụkwa 600000. Lee [`docs/guides/SETUP_GUIDE.md`](SETUP_GUIDE.md) → Timeouts.
+**Ebube:** `STREAM_IDLE_TIMEOUT_MS = 600000` (10 nkeji). Ọ na-eketa site na `REQUEST_TIMEOUT_MS` mgbe edobereghị ya; ntọala nke ekekọrịtara bụkwa 600000. Lee [`docs/guides/SETUP_GUIDE.md`](SETUP_GUIDE.md) → Oge.
 
 **Kedu ihe na-agbaji na ndabara**
 
-Ntụgharị echiche Codex / ngwa ọrụ na-agbachi nkịtị ihe karịrị nkeji iri** ọ dịghị ezigbo upstream chunk** bụ ike-emechi site na SSE na-adịghị arụ ọrụ nchedog (`open-sse/utils/stream.ts`). Onye ahịa na-ahụkarị njikọ efu dobe — dakọtara "kwụsị na-akpaghị aka na-enweghị ọkwa ọ bụla."
+Ntụgharị uche Codex / ngwa ọrụ na-agbachi nkịtị ihe karịrị nkeji iri** ọ dịghị ezigbo upstream chunk** bụ ike-emechi site na SSE na-adịghị arụ ọrụ nchedog (`open-sse/utils/stream.ts`). Onye ahịa na-ahụkarị njikọ efu dobe — dakọtara "kwụsịrị na-akpaghị aka na-enweghị ọkwa ọ bụla."
 
-Nkọwa dị mkpa: OmniRoute's synthetic SSE** nkụchi obi anaghị atọgharị** elekere na-abaghị uru. Naanị ezigbo mkpọ anụ ahụ na-emelite `lastChunkTime`. Ụdị dị jụụ nke ka na-eche echiche na-adị ka nke a kwụsịrị n'elu elu site n'echiche onye nche.
+Nkọwa dị mkpa: OmniRoute's synthetic SSE** nkụchi obi anaghị atọgharị** elekere na-abaghị uru. Naanị ezigbo mkpọ anụ ahụ na-emelite `lastChunkTime`. Ụdị dị jụụ nke ka na-eche echiche yiri nke a kwụsịrị n'elu elu site n'echiche onye nche.
 
 Undici arụghị ọrụ emetụtara: `FETCH_BODY_TIMEOUT_MS` (na-adabakwa n'otu usoro nkeji nkeji iri ahụ; `0` na-ewepụ ya). Maka nkwanye ugwu, `FETCH_TIMEOUT_MS` na-ekpuchi naanị ntọala njikọ / isi nke mbụ — ozugbo iyi ahụ na-arụ ọrụ, `STREAM_IDLE_TIMEOUT_MS` na `FETCH_BODY_TIMEOUT_MS` na-achịkwa ụlọ ahịa.
 
@@ -571,7 +573,7 @@ Mgbe onye nche na-abaghị uru gbara ọkụ, OmniRoute na-edekọ ahịrị d�
 [STREAM] Idle timeout: no data from codex for 600000ms (model: cx/gpt-5.5)
 ```
 
-Grep maka `Idle timeout: no data from` (ma ọ bụ koodu `stream_idle_timeout` / aha njehie `StreamIdleTimeoutError`). Akụkụ ndị na-enye ọrụ bụ OmniRoute ọ bụla ejiri mee ihe maka arịrịọ ahụ (`codex`, id onye na-eweta ọrụ ọzọ, ma ọ bụ `provider` ma ọ bụrụ na amabeghị) — ọ bụghị mgbe niile ka ọ bụ eriri nkịtị `codex`.
+Grep maka `Idle timeout: no data from` (ma ọ bụ koodu `stream_idle_timeout` / aha njehie `StreamIdleTimeoutError`). Akụkụ ndị na-eweta bụ OmniRoute ọ bụla ejiri mee ihe maka arịrịọ ahụ (`codex`, id onye na-eweta ọrụ ọzọ, ma ọ bụ `provider` ma ọ bụrụ na amabeghị) — ọ bụghị mgbe niile ka ọ bụ eriri nkịtị `codex`.
 
 ---
 

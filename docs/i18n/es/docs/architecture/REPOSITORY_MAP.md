@@ -478,22 +478,21 @@ Inventario y políticas de puertas: [QUALITY_GATES.md](QUALITY_GATES.md).
 
 ## Configuración versionada `config/` — y estado de la puerta
 
-| Camino                                   | Objetivo                                                                                                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `i18n.json` / `i18n-schema.json`         | Configuraciones regionales admitidas (fuente del recuento de configuraciones regionales) y su esquema                                                              |
-| `payloadRules.json`                      | Reglas de carga útil ascendente (`open-sse/services/payloadRules.ts`)                                                                                              |
-| `cli-tools-manifest.json`                | Manifiesto de herramientas CLI integrables (`bin/cli/cli-manifest.mjs`)                                                                                            |
-| `alibaba-free-tier-allowlist.json`       | Lista de permitidos de modelos de nivel libre Alibaba                                                                                                              |
-| `ci/toolchain.json`                      | Versiones de la cadena de herramientas CI                                                                                                                          |
-| `quality/quality-baseline.json`          | Línea base de trinquete multimétrico (cobertura, advertencias, duplicaciones,…)                                                                                    |
-| `quality/*-baseline.json`                | Líneas de base congeladas para puertas individuales (complejidad, duplicación, tamaño de archivo, porciones de verificación de tipos, descubrimiento de pruebas,…) |
-| `quality/*-allowlist.json`               | Listas de puertas permitidas (dependencias, licencias, atribución AI, pruebas de hermanos olvidados,…)                                                             |
-| `quality/eslint-suppressions.json`       | Supresiones ESLint congeladas aplicadas por `npm run lint`                                                                                                         |
-| `quality/gate-manifest.json`             | Manifiesto de puerta verificado por `scripts/quality/gate-manifest.mjs`                                                                                            |
-| `quality/vitest-exclusions.json`         | Inventario de cuarentena para `vitest.quarantine.config.ts`                                                                                                        |
-| `quality/skill-templates/`               | Plantillas canónicas SKILL.md verificadas por `scripts/quality/check-skill-contract.mjs`                                                                           |
-| `quality/release-acceptance.schema.json` | Esquema de evidencia de aceptación de liberación — ver [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                                                |
-| `release/`                               | Conciliaciones del registro de cambios y el manifiesto nativo de wreq-js, inventario de licencias y avisos                                                         |
+| Camino                                   | Objetivo                                                                                                                                                        |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `i18n.json` / `i18n-schema.json`         | Configuraciones regionales admitidas (fuente del recuento de configuraciones regionales) y su esquema                                                           |
+| `payloadRules.json`                      | Reglas de carga útil ascendente (`open-sse/services/payloadRules.ts`)                                                                                           |
+| `cli-tools-manifest.json`                | Manifiesto de herramientas CLI integrables (`bin/cli/cli-manifest.mjs`)                                                                                         |
+| `alibaba-free-tier-allowlist.json`       | Lista de permitidos de modelos de nivel libre Alibaba                                                                                                           |
+| `ci/toolchain.json`                      | Versiones de la cadena de herramientas CI                                                                                                                       |
+| `quality/quality-baseline.json`          | Línea base de trinquete multimétrico (cobertura, advertencias, duplicaciones,…)                                                                                 |
+| `quality/*-baseline.json`                | Líneas de base congeladas para puertas individuales (complejidad, duplicación, tamaño de archivo, cortes de verificación de tipos, descubrimiento de pruebas,…) |
+| `quality/*-allowlist.json`               | Listas de puertas permitidas (dependencias, licencias, atribución AI, pruebas de hermanos olvidados,…)                                                          |
+| `quality/eslint-suppressions.json`       | Supresiones ESLint congeladas aplicadas por `npm run lint`                                                                                                      |
+| `quality/gate-manifest.json`             | Manifiesto de puerta verificado por `scripts/quality/gate-manifest.mjs`                                                                                         |
+| `quality/vitest-exclusions.json`         | Inventario de cuarentena para `vitest.quarantine.config.ts`                                                                                                     |
+| `quality/release-acceptance.schema.json` | Esquema de evidencia de aceptación de liberación — ver [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                                             |
+| `release/`                               | Conciliaciones de registros de cambios y avisos, inventario de licencias y manifiesto nativo de wreq-js                                                         |
 
 ## fragmentos del registro de cambios de `changelog.d/` —
 

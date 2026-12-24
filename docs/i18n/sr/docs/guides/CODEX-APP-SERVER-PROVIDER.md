@@ -50,21 +50,43 @@ docker compose --profile base --profile codex-app-server up -d
 
 1. На контролној табли додајте везу за**OpenAI Codex (Апп-Сервер)** . Није потребан API кључ или токен (то је провајдер без аутентификације — аутх поседује сидецар).
 2. Ако је Codex CLI приколице** још није пријављен** , провера здравља везе извештава _"покреће се, али нисте пријављени"_ (није црвена грешка при аутентификацији). Користите** Пријавите се са ChatGPT** : ово покреће стандардни Codex уређај-ОАутх у вашем претраживачу, а затим уписује `~/.codex/auth.json` у дељени волумен преко** Примени аутх** (иста једна пријава служи и `codex` и `codex-app-server` провајдерима).
-3. Једном када се пријавите, провера здравља постаје зелена (верификује оба `/readyz`** и** `account/read` — уп _анд_ аутхентицатед) и претвара рад.
+3. Покрените тест везе након пријављивања. Захтева да `/readyz` врати HTTP 200 и OmniRouteWebSocket транспорт буде доступан. Испитује `account/read` и пријављује захтев за пријаву ако се зна да је CLI одјављен. Неуверљива провера налога и даље може да напусти тест зеленом.
 
 Контролна табла никада не уништава здрав постојећи `~/.codex/auth.json` — већ пише само када датотека нема или је њен токен застарео (увек се прави резервна копија).
 
-## 4. Сценарији постављања
+### Коришћење налога и кредити
 
-- **Оператор са већ аутентификованим Codex CLI-јем** — монтирајте директоријум
-  `~/.codex` са хоста у пратећи контејнер (`codex-appserver-home`) и прескочите
-  корак пријављивања.
-- **Јавни корисник без локално инсталираног codex-а** — није битно: пратећи
-  контејнер садржи CLI. Корисник се аутентификује само преко контролне табле.
-- **Самостални OmniRoute на физичком серверу (без пратећег контејнера, codex на
-  хосту)** — усмерите `OMNIROUTE_CODEX_APPSERVER_WS` на сопствени
-  `codex app-server` и уверите се да је codex на хосту пријављен; ако бинарна
-  датотека недостаје, приказује се напомена „codex није инсталиран“.
+Отвори** Ограничења за коришћење → добављача** да видите прозоре коришћења налога за пријављен Codex Апп Сервер, плаћено стање кредита и кредите за ресетовање банке када их обезбеди Codex. Ово такође функционише за Codex везе које су експлицитно конфигурисане да користе транспорт сервера апликација. Пријавите се на контролну таблу, а затим изаберите и потврдите банковни кредит у бирачу кредита да бисте ресетовали ограничења коришћења налога сервера апликација. API клијентима је потребан менаџерски акредитив да би навели или искористили банковне кредите. Верзије сервера апликација или налози који изостављају детаље о ресетовању кредита могу да приказују број без понуде ресетовања.
+
+Потврђено ресетовање подразумевано не брише OmniRoute ову локалну квоту за хлађење везе: хлађење траје до краја. Укључите ознаку `CODEX_APP_SERVER_RESET_RELEASES_COOLDOWN` функције да бисте је обрисали и закључавање модела породице Codex квоте, чим ново читање истог демона и налога пријави да је уобичајена употреба поново дозвољена.
+
+### Персистент моде
+
+Пошаљите `persistent_mode: true` (или `reasoning.effort: "persistent"`) на `POST /v1/responses` да пустите ред да ради до 24 сата. Сервер апликација мора да покреће Codex CLI 0.178.0 или новији, да буде пријављен и да наведе `persistent` међу подржаним напорима модела. У супротном, захтев не успе са `persistent_*` кодом грешке пре него што скретање почне.
+
+На захтев који није за стримовање, додајте `background: true` да бисте вратили ИД одговора док ред траје. Користите тај ИД да прочитате статус, откажете скретање или управљате њиме. Погледајте [Позадину и сталне одговоре](../reference/API_REFERENCE.md#background-and-persistent-responses).
+
+## 4. Сценарији примене
+
+- **Оператор са већ потврђеним Codex CLI** — mount your host `~/.codex` into the sidecar (`codex-appserver-home`) and skip the sign-in step.
+- **Јавни корисник, кодекс није инсталиран локално** — небитно: бочна приколица има CLI. The user only authenticates through the dashboard.
+- **голи метал OmniRoute (без приколице, кодекс домаћина)** — point `OMNIROUTE_CODEX_APPSERVER_WS` at your own `codex app-server` and ensure the host codex is signed in; the "codex not installed" hint appears if the binary is missing.
+
+### Опоравак када новији модел поквари
+
+Прво идентификујте транспорт на погођеној вези. Локални Codex CLI конфигурисан да шаље захтеве OmniRoute у је а** клијент** ; проверите његову верзију на машини на којој је покрећете. The `codex-app-server` provider (or a `codex` connection using the app-server transport) instead uses the CLI behind the configured app-server URL. Проверите то време извршавања, а не други `codex` на вашој радној станици или у контејнеру OmniRoute апликације. Обична `codex` веза која користи HTTP или одговоре WebSocket не користи хост CLI за упстреам захтеве.
+
+- **Испоручена приколица Цомпосе:** from the Compose project directory, check the CLI installed in the sidecar:
+
+  ```bash
+  docker compose --profile base --profile codex-app-server exec -T codex-app-server codex --version
+  ```
+
+- **Ваш сопствени сервер апликација:** run `codex --version` on its host under the same user and environment that launches the service. If its launch command uses an explicit executable path, run that executable with `--version` instead.
+
+If you confirm the runtime is outdated, update it through its existing installation method. The shipped sidecar inherits the exact `@openai/codex` pin from the [Dockerfile](../../Dockerfile), so rebuilding the same source keeps the same CLI version. Recreate the sidecar from a compatible image that already contains the newer CLI, or rebuild from source with a newer pin before recreating it. For a host installation, restart the app-server service after updating the executable. Recheck the version, test the same OmniRoute connection, and retry the same model.
+
+A green connection test confirms readiness, not necessarily sign-in or model access. Ако исти модел и даље не успе, проверите да ли је CLI пријављен и да је модел доступан за ту везу и налог пре него што претпоставите да је CLI застарео.
 
 ## 5. Резиденцијални / UDP излазни саобраћај (додатак оператора, не испоручује се)
 

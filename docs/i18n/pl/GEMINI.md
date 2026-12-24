@@ -5,7 +5,7 @@
 ---
 
 > **Jedyne źródło prawdy:** wszystkie reguły projektu dla asystentów AI znajdują się w pliku
-> [`AGENTS.md`](AGENTS.md). Przeczytaj go w całości przed wprowadzeniem jakiejkolwiek zmiany — zawiera 23 Reguły Bezwzględne,
+> [`AGENTS.md`](../../../AGENTS.md). Przeczytaj go w całości przed wprowadzeniem jakiejkolwiek zmiany — zawiera 23 Reguły Bezwzględne,
 > bramki jakości, konwencje kodu, reguły dotyczące umieszczania plików / utrzymania porządku w katalogu głównym repozytorium, mapę repozytorium
 > oraz informacje o dostępie do lokalnego środowiska programistycznego, które wcześniej znajdowały się w tym pliku.
 

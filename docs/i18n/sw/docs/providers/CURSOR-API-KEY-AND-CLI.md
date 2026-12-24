@@ -4,40 +4,20 @@
 
 ---
 
-Njia mbili za kuweka Cursor nyuma ya OmniRoute bila kipindi cha IDE:
+Njia mbili za kuweka Cursor nyuma ya OmniRoute bila kikao IDE :
 
-1. **Mtoa huduma wa `cursor-api`** (kadi ya "Cursor API", jina mbadala `cua`): mtoa huduma wa ufunguo wa API
-   anayehifadhi ufunguo wa API wa mtumiaji wa Cursor (`crsr_…`, unaozalishwa kwenye
-   `https://cursor.com/dashboard/api`). Kisha kiteja chochote cha OmniRoute kinaweza kufikia
-   modeli za Cursor kupitia `/v1/chat/completions` kama `cursor-api/<model>` au
-   `cua/<model>`, pamoja na safu za kawaida za kikomo, urejeaji mbadala na uwekaji kumbukumbu. Mtoa huduma wa IDE
-   (`cursor`, kipindi cha OAuth/IDE) habadilishwi.
-2. **Upitishaji wa moja kwa moja wa Cursor CLI**: elekeza Cursor CLI (`agent`) kwenye OmniRoute ili
-   kila RPC inayofanywa na CLI ithibitishwe kwa ufunguo wa API wa OmniRoute, ipelekwe
-   kwa Cursor kwa kutumia kitambulisho cha muunganisho wa `cursor-api`, na irekodiwe kwenye
-   ukurasa wa Kumbukumbu.
+1. **`cursor-api`** (kadi "Cursor API", alias `cua`): mtoaji huduma wa ufunguo wa API ambaye anashikilia kitufe cha Cursor cha mtumiaji API (`crsr_…`, kilichotolewa `https://cursor.com/dashboard/api`). Mteja yeyote OmniRoute basi hufikia miundo Cursor kupitia `/v1/chat/completions` kama `cursor-api/<model>` au `cua/<model>`, na safu za kawaida za upendeleo, kurudi nyuma na ukataji miti. Mtoa huduma wa IDE (`cursor`, OAuth/IDE kikao) hajabadilishwa.
+2. **Cursor CLI njia ya kupita** : elekeza Cursor CLI (`agent`) kwa OmniRoute ili kila RPC inayofanywa na CLI ithibitishwe kwa ufunguo wa OmniRoute API, kutumwa kwa Cursor na kitambulisho cha muunganisho wa `cursor-api`, na kurekodiwa katika ukurasa wa Kumbukumbu.
 
-## Kwa nini ufunguo unabadilishana
+## Kwa nini ufunguo unabadilishwa
 
-`api2.cursor.sh` hukataa ufunguo ghafi wa `crsr_…` kama tokeni ya Bearer (401). Cursor
-CLI kwanza hutuma ufunguo kwa POST kwenye `/auth/exchange_user_api_key` na kupokea JWT ya
-kipindi inayokwisha baada ya saa moja; `refreshToken` inayorejeshwa ina
-`exp` ileile, kwa hivyo kuonyesha upya kunamaanisha kubadilishana ufunguo tena.
-`open-sse/services/cursorApiKeyAuth.ts` hufanya ubadilishanaji huo, huhifadhi kwa muda tokeni moja ya
-kipindi kwa kila ufunguo, hubadilishana tena dakika tano kabla ya muda kuisha na huondoa tokeni
-iliyohifadhiwa kwa muda Cursor inapojibu 401. `CursorExecutor` huiita mara tu kabla ya kufungua
-mtiririko wa huduma ya juu kwa miunganisho ya `cursor-api`.
+`api2.cursor.sh` inakataa ufunguo mbichi `crsr_…` kama ishara ya Bearer (401). Cursor CLI kwanza POSTs ufunguo wa `/auth/exchange_user_api_key` na inapokea JWT ya kipindi ambacho muda wake unaisha baada ya saa moja; `refreshToken` iliyorudishwa hubeba `exp` sawa, kwa hivyo kuburudisha kunamaanisha kubadilishana tena ufunguo. `open-sse/services/cursorApiKeyAuth.ts` hufanya ubadilishanaji huo, huhifadhi tokeni moja ya kikao kwa kila ufunguo, hubadilishana tena dakika tano kabla ya kuisha na hudondosha tokeni iliyohifadhiwa wakati Cursor inajibu 401. `CursorExecutor` huiita sawa kabla ya kufungua mkondo wa juu kwa miunganisho `cursor-api`.
 
-## Mtoa huduma wa `cursor-api`
+## Mtoa huduma `cursor-api`
 
-Sajili: `open-sse/config/providers/registry/cursor/index.ts`
-(`cursor_apiProvider`, `authType: "apikey"`, `format`, `baseUrl` na
-`models` sawa na za `cursor`). Kadi ya katalogi:
-`src/shared/constants/providers/apikey/specialty-media.ts`. Ramani ya kitekelezaji:
-`open-sse/executors/index.ts` (`"cursor-api"` / `cua` →
-`new CursorExecutor("cursor-api")`).
+Usajili: `open-sse/config/providers/registry/cursor/index.ts` (`cursor_apiProvider`, `authType: "apikey"`, `format` sawa , `baseUrl` na `models` kama `cursor`). Kadi ya katalogi: `src/shared/constants/providers/apikey/specialty-media.ts`. Ramani ya mtekelezaji: `open-sse/executors/index.ts` (`"cursor-api"` / `cua` → `new CursorExecutor("cursor-api")`).
 
-Dashibodi: Watoa Huduma → Cursor API → Ongeza ufunguo wa API.
+Dashibodi: Watoa huduma → Cursor API → Ongeza kitufe cha API.
 
 REST:
 
@@ -56,56 +36,44 @@ curl -sS http://localhost:20128/v1/chat/completions \
   -d '{"model":"cursor-api/auto","messages":[{"role":"user","content":"say PONG"}]}'
 ```
 
-Maelezo:
+Vidokezo:
 
-- Orodha ya modeli za `cursor-api` hutoka kwenye sajili tuli ya Cursor (orodha
-  ileile ambayo mtoa huduma wa IDE hutumia kama chaguo mbadala); usakinishaji wa `cursor-agent`
-  hauhitajiki kwenye seva mwenyeji ya OmniRoute.
-- `POST /api/providers/{id}/refresh-cursor` ni ya mtoa huduma wa IDE wa `cursor`
-  pekee; miunganisho ya `cursor-api` haina kipindi cha IDE cha kuhuisha.
+- Uorodheshaji wa kielelezo wa `cursor-api` unatoka kwa sajili tuli Cursor (orodha sawa na mtoa huduma IDE anarudi kwa); hakuna usakinishaji wa `cursor-agent` unaohitajika kwenye mwenyeji wa OmniRoute.
+- `POST /api/providers/{id}/refresh-cursor` ni kwa mtoaji `cursor` IDE pekee; miunganisho `cursor-api` haina kipindi cha IDE cha kusasisha.
 
-## Vitambulisho asili vya modeli na kiwango cha jitihada
+## Mfano wa asili IDs na juhudi
 
-Kwa `cursor` / `cu` na `cursor-api` / `cua`, kirekebishaji shirikishi cha kiwango cha jitihada cha Claude
-huacha kitambulisho cha modeli kilichoombwa bila kubadilishwa. Cursor inaweza kutangaza kiambishi kama
-`-low` kama sehemu ya kitambulisho halisi cha modeli, badala ya kuwa jina mbadala la kiwango cha jitihada la OmniRoute.
-Kitekelezaji cha Cursor huhifadhi ulinganifu kamili na katalogi hai; kunapokuwa hakuna
-ulinganifu, kitatuzi chake kilichopo cha modeli hushughulikia urejeaji mbadala wa kiambishi hadi kwenye kigezo.
+Kwa `cursor` / `cu` na `cursor-api` / `cua`, kiboreshaji cha kawaida cha Claude-effort huacha kielelezo ID kilichoombwa kikiwa sawa. Cursor inaweza kutangaza kiambishi tamati kama vile `-low` kama sehemu ya kielelezo halisi ID, badala ya kama pak juhudi OmniRoute. Mtekelezaji wa Cursor huhifadhi ulinganifu halisi wa katalogi; wakati hakuna mechi, kisuluhishi chake cha muundo kilichopo kinamiliki urejeshaji wa kiambishi-kwa-kigezo.
 
-Hili halibadilishi urekebishaji wa kiwango cha jitihada kwa njia za moja kwa moja za Claude, zinazoendana na Claude,
-au Vertex. Upatikanaji bado unategemea katalogi na ruhusa za akaunti ya Cursor
-iliyochaguliwa.
+Hii haibadilishi urekebishaji wa juhudi kwa Claude, njia zinazooana na Claude, au Vertex. Upatikanaji bado unategemea katalogi na haki ya akaunti ya Cursor iliyochaguliwa.
 
-## Upitishaji wa Cursor CLI
+## Matumizi ya ishara na tokeni zilizohifadhiwa
 
-Njia: `src/app/api/cursor-cli/[...path]/route.ts` →
-`open-sse/handlers/cursorCliProxy.ts`. Kiambishi awali `/api/cursor-cli/`
-kimesajiliwa katika `src/shared/constants/publicApiRoutes.ts` kwa sababu kishughulikiaji
-hutekeleza uthibitishaji wake chenyewe:
+Cursor huripoti hesabu kamili za tokeni, kache iliyosomwa na akiba huandika tu katika sasisho la `turn_ended` ambalo hufunga zamu, na sasisho hilo linajumlisha matumizi yote. Sehemu ambayo inasitisha `tool_calls` na kuanza tena kwenye mkondo uleule haina sasisho kama hilo, kwa hivyo OmniRoute inakadiria matumizi yake: `usage.estimated` ni `true`, kidokezo kinahesabiwa kutoka kwa ombi, na `prompt_tokens_details.cached_tokens` ni kidokezo cha sehemu iliyotangulia, iliyofungwa kwa haraka ya sehemu hii (sehemu ya kwanza ya ripoti ya tokens). Sehemu ya mwisho ya zamu iliyorejeshwa inakadiriwa kwa njia ile ile: inapuuza jumla ya uendeshaji wa Cursor na kuripoti haraka yake (`buildCursorUsage` in `open-sse/executors/cursor.ts`). Utekelezaji wa jumla ukiondoa kile ambacho sehemu za awali ziliripoti ni salio la bili, si saizi ya kidokezo cha sehemu hiyo, na wateja wanaongeza muktadha wao kutoka `prompt_tokens`. Chukulia `cached_tokens` kwenye sehemu yenye `estimated: true` kama makadirio, si kama takwimu ya Cursor mwenyewe.
 
-| Njia                                                                                                                           | Uthibitishaji unaotarajiwa kutoka kwa CLI | Kile ambacho OmniRoute hufanya                                                                                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/exchange_user_api_key`                                                                                             | `Bearer <OmniRoute API key>`              | Huthibitisha ufunguo, huunda JWT ya HS256 ya saa 1 (iliyotiwa saini kwa `JWT_SECRET`) na kuirejesha                                                                                            |
-| kila njia nyingine (`/aiserver.v1.*`, `/agent.v1.AgentService/RunSSE`, `/aiserver.v1.BidiService/BidiAppend`, `/v1/traces`, …) | `Bearer <that JWT>`                       | Huthibitisha mtoaji/hadhira/muda wa kuisha, huchagua muunganisho amilifu wa `cursor-api`, hubadilisha kichwa cha Authorization kwa tokeni ya Cursor iliyobadilishwa na kutiririsha jibu kurudi |
+## Cursor CLI njia ya kupita
 
-CLI husimbua `exp` kutoka kwenye tokeni yoyote inayopokea, kwa hivyo kuipa tokeni
-isiyo na muundo unaoonekana huifanya ibadilishane tena kabla ya takriban kila ombi; JWT iliyoundwa
-huepusha hilo. Jibu la 401 kutoka OmniRoute huifanya CLI ibadilishane tena.
+Njia: `src/app/api/cursor-cli/[...path]/route.ts` → `open-sse/handlers/cursorCliProxy.ts`. Kiambishi awali `/api/cursor-cli/` kimesajiliwa katika `src/shared/constants/publicApiRoutes.ts` kwa sababu kidhibiti kinatekeleza uthibitishaji wake mwenyewe:
 
-### Usanidi
+| Njia                                                                                                                           | Uthibitishaji unatarajiwa kutoka kwa CLI | OmniRoute hufanya nini                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/exchange_user_api_key`                                                                                             | `Bearer <OmniRoute API key>`             | Huthibitisha ufunguo, hutengeneza 1h HS256 JWT (iliyotiwa saini na `JWT_SECRET`) na kuirejesha                                                                                         |
+| kila njia nyingine (`/aiserver.v1.*`, `/agent.v1.AgentService/RunSSE`, `/aiserver.v1.BidiService/BidiAppend`, `/v1/traces`, …) | `Bearer <that JWT>`                      | Huthibitisha issuer/audience/expiry, huchagua muunganisho unaotumika `cursor-api`, hubadilisha kichwa cha Uidhinishaji kwa tokeni ya Cursor iliyobadilishwa na kutiririsha jibu nyuma. |
 
-1. Unda ufunguo wa API wa OmniRoute (Dashibodi → Funguo za API) na muunganisho wa
-   `cursor-api`.
-2. Iambie CLI itumie HTTP/1.1 kwa mtiririko wa ajenti. Katika
-   `~/.cursor/cli-config.json`:
+`/aiserver.v1.*`, `/agent.v1.*` na `/v1/traces` pekee ndizo zinazotumwa. Njia nyingine yoyote inajibu 404 na haitumiwi kwa Cursor. Muunganisho umechukuliwa kutoka kwa miunganisho ya `cursor-api` ufunguo wa OmniRoute API unaruhusiwa kutumia (orodha yake `allowedConnections`, kama ya gumzo); ufunguo bila orodha hiyo unaweza kutumia yoyote kati yao.
+
+CLI huamua `exp` kutoka kwa ishara yoyote inayopokea, kwa hivyo kuipatia ishara isiyo wazi huifanya kubadilishana tena kabla ya karibu kila ombi; JWT minted inaepuka hiyo. A 401 kutoka OmniRoute hufanya ubadilishaji wa CLI tena.
+
+### Sanidi
+
+1. Unda kitufe cha OmniRoute API (Vifunguo vya Dashibodi → API ) na muunganisho wa `cursor-api`.
+2. Iambie CLI itumie HTTP/1.1 kwa mtiririko wa wakala. Katika `~/.cursor/cli-config.json`:
 
    ```json
    { "network": { "useHttp1ForAgent": true } }
    ```
 
-   Bila hili, CLI hufungua zamu ya ajenti kupitia HTTP/2 kuelekea kipangishi cha ajenti
-   kilichosanidiwa kando, na ni RPC za sehemu ya udhibiti pekee ndizo hupitia
-   kituo cha mwisho.
+   Bila hii CLI hufungua wakala kugeuza HTTP/2 hadi kwa wakala aliyesanidiwa tofauti na ni RPCs tu ya ndege inayopitia sehemu ya mwisho.
 
 3. Endesha CLI dhidi ya OmniRoute:
 
@@ -115,19 +83,19 @@ huepusha hilo. Jibu la 401 kutoka OmniRoute huifanya CLI ibadilishane tena.
    agent -p --trust "Reply with exactly OK"
    ```
 
-Kila hatua huingia katika Kumbukumbu kama mtoa huduma `cursor-api`, aina ya ombi `cursor-cli`,
-njia `/api/cursor-cli/<rpc>`, ikihusishwa na ufunguo wa API wa OmniRoute na
-muunganisho ulioihudumia.
+Kila hop hutua katika Kumbukumbu kama mtoaji `cursor-api`, aina ya ombi `cursor-cli`, path `/api/cursor-cli/<rpc>`, inayohusishwa na kitufe cha OmniRoute API na muunganisho ulioihudumia.
 
-### Hali za kutofaulu
+### Njia za kushindwa
 
-| Hali                                                              | Jibu kwa CLI                                                  |
-| ----------------------------------------------------------------- | ------------------------------------------------------------- |
-| Ufunguo wa OmniRoute usiojulikana na `REQUIRE_API_KEY=true`       | 401 `unauthenticated` wakati wa ubadilishanaji                |
-| `REQUIRE_API_KEY=false`                                           | kipindi kisichotambulisha mtumiaji (huakisi tabia ya `/v1/*`) |
-| JWT ya kipindi iliyokwisha muda / ya kigeni / iliyochezewa        | 401, CLI hubadilishana tena                                   |
-| Ufunguo wa API wa OmniRoute umebatilishwa baada ya ubadilishanaji | 401 kwenye RPC inayofuata                                     |
-| Hakuna muunganisho amilifu wa `cursor-api`                        | 503 `unavailable`                                             |
-| Cursor inakataa ufunguo wa muunganisho                            | 401 `unauthenticated`, kipindi kilichohifadhiwa huondolewa    |
-| Huduma ya juu haifikiki                                           | 502 `unavailable` (ujumbe uliosafishwa)                       |
-| `JWT_SECRET` haijawekwa                                           | 503 wakati wa ubadilishanaji                                  |
+| Hali                                                            | Majibu ya CLI                                            |
+| --------------------------------------------------------------- | -------------------------------------------------------- |
+| Kitufe OmniRoute kisichojulikana na `REQUIRE_API_KEY=true`      | 401 `unauthenticated` kwa kubadilishana                  |
+| `REQUIRE_API_KEY=false`                                         | kikao kisichojulikana (vioo vya tabia `/v1/*` )          |
+| Kipindi kilichopitwa na wakati / kigeni / kilichobadilishwa JWT | 401, CLI hubadilishana tena                              |
+| ufunguo wa OmniRoute API umebatilishwa baada ya kubadilishana   | 401 kwenye RPC inayofuata                                |
+| Hakuna muunganisho amilifu `cursor-api`                         | 503 `unavailable`                                        |
+| Ufunguo unaruhusu miunganisho mingine pekee                     | 403 `permission_denied`                                  |
+| Njia iliyo nje ya viambishi awali vilivyotumwa                  | 404 `unimplemented`                                      |
+| Cursor inakataa ufunguo wa muunganisho                          | 401 `unauthenticated`, kipindi kilichohifadhiwa kimeacha |
+| Juu haifikiki                                                   | 502 `unavailable` (ujumbe uliosafishwa)                  |
+| `JWT_SECRET` haijawekwa                                         | 503 kwa kubadilishana                                    |

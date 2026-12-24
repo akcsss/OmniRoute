@@ -102,15 +102,15 @@ hz 10                                # default; 100 for latency‑sensitive
 activedefrag yes                     # auto‑defragment when fragmentation >10%
 ```
 
-**Kompromiss attiecībā uz `maxmemory-policy allkeys-lru`:** Auth kešatmiņas ieraksti var tikt izlikti ar atmiņas spiedienu. Tas ir droši. — `setCachedApiKey` vienmēr tiek atkārtoti aizpildīts, kad tiek palaists garām, un SQLite atkāpšanās variants ir autoritatīvs. Ātruma ierobežotāja Lua skripts izveido mazus taustiņus, kas pēc konstrukcijas ir īslaicīgi.
+**Kompromiss attiecībā uz `maxmemory-policy allkeys-lru`:** Auth kešatmiņas ieraksti var tikt izlikti zem atmiņas spiediena. Tas ir droši. — `setCachedApiKey` vienmēr tiek atkārtoti aizpildīts, kad tiek palaists garām, un SQLite atkāpšanās variants ir autoritatīvs. Ātruma ierobežotāja Lua skripts izveido mazus taustiņus, kas pēc konstrukcijas ir īslaicīgi.
 
 ### 3. Docker Rakstīšanas iestatījumi
 
-Prod sastādīt (`docker-compose.prod.yml`) izmanto `redis:8.6.2-alpine`. Pievienot:
+Prod sastādīt (`docker-compose.prod.yml`) izmanto `redis:8.8.5-alpine`. Pievienot:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -189,7 +189,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite atkāpšanās                                        |
 | `src/lib/quota/redisQuotaStore.ts` | Atsevišķs Redis klients izvēles kvotu veikalam                              |
 | `src/lib/quota/storeFactory.ts`    | Pārslēdzas starp `sqlite` un `redis` kvotas draiveriem                      |
-| `docker-compose.prod.yml`          | Prod Redis konteiners (attēls `redis:8.6.2-alpine`)                         |
+| `docker-compose.prod.yml`          | Prod Redis konteiners (attēls `redis:8.8.5-alpine`)                         |
 | `.env.example`                     | Redis env vars dokumentācija                                                |
 | `src/app/api/local/redis/`         | API maršruti izstrādātāju konteineru orķestrēšanai                          |
 | `bin/cli/commands/redis.mjs`       | CLI komandas dev konteinera orķestrēšanai                                   |

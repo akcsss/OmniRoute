@@ -4,9 +4,9 @@
 
 ---
 
-> Model Context Protocol uwar garken tare da kayan aikin 110 a duk faɗin hanyar tuƙi, cache, matsawa, ƙwaƙwalwa, ƙwarewa, wakili, tafkin, Radar, da ayyukan tushen mahallin.
+> Model Context Protocol uwar garken tare da kayan aikin 129 a duk faɗin hanya, cache, matsawa, ƙwaƙwalwa, ƙwarewa, wakili, tafkin, Radar, da ayyukan tushen mahallin.
 >
-> Tushen gaskiya: `open-sse/mcp-server/server.ts` lissafta** 110 na musamman kayan aiki** tare da `countUniqueMcpTools()`: 45 ma'anoni na canonical (ciki har da kayan aikin rayuwa CCR shida, gwanin wakili uku, `omniroute_radar_catalog`, da `omniroute_x_search`), da ƙwaƙwalwar ajiya (3), basira (4), ƙwarewar GitHub (3), tafkin (6), gamification (8), plugins (8), Notion (6), Obsidian (22), na gida corpus (3), da kayan aiki na RTK guda biyu.
+> Tushen gaskiya: `open-sse/mcp-server/server.ts` yana ƙirga sunayen kayan aiki daban-daban tare da `countUniqueMcpTools()`. Yana haɗuwa da ma'anar canonical a cikin `schemas/tools.ts` tare da ƙwaƙwalwar ajiya, ƙwarewa, ƙwarewar wakili, ƙwarewar GitHub, tafkin, gamification, plugin, Notion, Obsidian, corpus na gida, matsawa da kayayyaki na Rosebud. Kayan aiki da aka ayyana a cikin juzu'i fiye da ɗaya yana ƙirga sau ɗaya. Don lambar yanzu, gudanar da `npm run facts -- --key=code.mcpTools` daga wurin biya na tushe.
 
 ## Shigarwa
 
@@ -43,13 +43,15 @@ Sabar MCP tana fallasa abubuwan jigilar kayayyaki guda uku, duk masana'antar `cr
 
 | Sufuri            | Ina                                               | Lokacin amfani                                               |
 | :---------------- | :------------------------------------------------ | :----------------------------------------------------------- |
-| `stdio`           | `open-sse/mcp-server/server.ts`                   | haɗin gwiwar IDE ( Desktop Claude, Cursor, da sauransu)      |
+| `stdio`           | `open-sse/mcp-server/server.ts`                   | haɗakar IDE ( Desktop Claude, Cursor, da sauransu)           |
 | `sse`             | `POST/GET /api/mcp/sse` ta hanyar `httpTransport` | Browser/agent abokan ciniki waɗanda ke buƙatar rafi na taron |
 | `streamable-http` | `POST/GET/DELETE /api/mcp/stream`                 | Abokan ciniki HTTP da yawa (jigon `mcp-session-id` )         |
 
 An zaɓi jigilar HTTP mai aiki (`sse` ko `streamable-http`) ta saitin `mcpTransport`. Canjawar sufuri yana rufe zaman da ake da shi akan ɗayan jigilar kaya.
 
 ### Samun nisa (sarrafa hanyar wucewa)
+
+[Kaddarar Rosebud da kayan aikin wasan](../providers/ROSEBUD.md) suna buƙatar shaidar gudanarwa da mai kiran gida ko LAN. Hakanan ana amfani da ƙuntatawa na maɓalli API.
 
 `/api/mcp/*` yana cikin matakin LOCAL_ONLY (`src/server/authz/routeGuard.ts`). Mai gadin hanya yana gane madauki da amintattun takwarorinsu-LAN masu zaman kansu. Sauran abokan ciniki na iya isa abubuwan jigilar kaya lokacin da aka kunna keɓancewar hanyar `/api/mcp/` kuma suna gabatar da `Authorization: Bearer <api-key>` tare da `mcp:connect`, `manage` ko `admin`. Ingantaccen zaman dashboard shima zai iya gamsar da wannan wucewar.
 
@@ -77,7 +79,7 @@ Bayan tantancewa, duk wata bukata ta `/api/mcp/*` — abubuwan jigilar kayayyaki
 
 - **`Origin` kai** → a yarda. Abokan ciniki na OmniRoute CLI, SDK da IDE ba sa aika ɗaya.
 - **An halatta `Origin`** → `localhost`, `127.0.0.1` ko `[::1]` akan kowace tashar jiragen ruwa, ko asalin jama'a na OmniRoute: `OMNIROUTE_PUBLIC_BASE_URL` / `NEXT_PUBLIC_BASE_URL` / `NEXT_PUBLIC_APP_URL`, amintaccen asalin wakili na baya (`OMNIROUTE_TRUST_PROXY`, kawai lokacin da ba a saita tushen URL ba), ko mai masaukin loopback/LAN IP kai tsaye. Kan kai na `Host` shi kadai bai taba yin aminta da asali ba.
-- **Duk wani `Origin`, gami da `null`** → `403` tare da jikin kuskuren JSON-RPC: `id: null`, `error.code: -32000`, `error.data.code: "INVALID_ORIGIN"`. Har yanzu ana karɓar zaman dashboard wanda ke gabatar da ingantaccen alamar CSRF, kamar yadda sauran dashboard ɗin ke rubutawa.
+- **Duk wani `Origin`, gami da `null`** → `403` tare da jikin kuskuren JSON-RPC: `id: null`, `error.code: -32000`, `error.data.code: "INVALID_ORIGIN"`. Har yanzu ana karɓar zaman dashboard wanda ke gabatar da ingantacciyar alamar CSRF, kamar yadda sauran dashboard ɗin ke rubutawa.
 
 Abokin ciniki MCP mai bincike yana aiki a bayan wakili na baya yana buƙatar `OMNIROUTE_PUBLIC_BASE_URL`; babu izinin-jerin wasu asali. CORS preflight (`OPTIONS`) ba a bincika asalinsa ba; bukatar da ta biyo baya ita ce.
 
@@ -237,7 +239,7 @@ Dubi [AGENT-SKILLS.md](./AGENT-SKILLS.md) don cikakken kasida da yadda wakilai n
 
 ## Tsarukan da ke da alaƙa (v3.8.0)
 
-Ƙirar kayan aikin MCP da ke sama (kayan aiki na musamman 110, wanda `countUniqueMcpTools()` ya ƙididdige shi) da gangan an keɓe shi don ayyukan routing/cache/compression/memory/skills/proxy/context-source na lokaci. Jigilar gine-gine guda biyu kusa da sabar MCP a v3.8.0 kuma an rubuta su daban:
+Kayan kayan aikin MCP da ke sama (ƙidaya ta `countUniqueMcpTools()`) an keɓe shi da gangan don gudanar da ayyukan routing/cache/compression/memory/skills/proxy/context-source. Jigilar gine-gine guda biyu kusa da sabar MCP a v3.8.0 kuma an rubuta su daban:
 
 ### Cloud Agents
 
@@ -424,7 +426,7 @@ MCP kayan aiki, gaggawa, da albarkatun albarkatun suna iya damfara kwatance a lo
 
 Matsa bayanin yana raguwa kowane metadata na kayan aiki;** kayan aiki-kardinality rage** ya wuce mataki daya ta hanyar rage _nawa_ kayan aikin da aka sanar kwata-kwata. Tallan kayan aikin ƙanƙanta a cikin bayanin `tools/list` yana rage ƙimar buƙatun kowane ƙima na abokin ciniki yana biyan kundin kayan aiki (matsi "Layer 5"). Aiwatar da tsaftataccen tacewa mara jiha a cikin `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), wanda aka haɗa cikin madaukin rajista a cikin `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Ficewa, kashe ta tsohuwa.** Tace tana gudana ne kawai lokacin da aka saita aƙalla ɗaya daga cikin masu canjin yanayi biyu; ba tare da saiti ba, duk kayan aikin 110 an sanar da su ba canzawa.
+**Ficewa, kashe ta tsohuwa.** Tace tana gudana ne kawai lokacin da aka saita aƙalla ɗaya daga cikin masu canjin yanayi biyu; ba tare da saiti ba, duk kayan aikin 129 an sanar da su ba canzawa.
 
 | Mai canzawa      | Yanayin                                                                                     |
 | :--------------- | :------------------------------------------------------------------------------------------ |
@@ -441,7 +443,7 @@ MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Yadda ake cire kayan aikin tacewa:** rajista kullum yana yin nasara; kayan aikin da bayanin martaba ya ƙi sai `.disable()` d akan hannun MCP SDK, don haka ba zai taɓa bayyana a `tools/list` ba amma wiring ɗin ya tsaya daidai (tsabta enable/disable, babu sake yin rajista). Fassarar bayanan martaba shine `readMcpToolProfileFromEnv(process.env)`, wanda ke dawo da `null` (babu tacewa) lokacin da duka vars ba su da komai.
+**Yadda ake cire kayan aikin tacewa:** rajista koyaushe yana yin nasara; kayan aikin da bayanin martaba ya ƙi sai `.disable()` d akan hannun MCP SDK, don haka ba zai taɓa bayyana a `tools/list` ba amma wiring ɗin ya tsaya daidai (tsabta enable/disable, babu sake yin rajista). Fassarar bayanan martaba shine `readMcpToolProfileFromEnv(process.env)`, wanda ke dawo da `null` (babu tacewa) lokacin da duka vars ba su da komai.
 
 Siffar `ToolProfile` mafi arziƙi a bayan `reduceToolManifest` kuma tana goyan bayan tace-intersection (`allowScopes`, tare da `read:*` -style matching wildcard) da madaidaicin `maxTools` cap, amma waɗannan kulli guda biyu suna buƙatar cikakken bayyanar a lokacin rajista kuma suna** ba** fallasa ta hanyar sauye-sauyen yanayi a yau (ƙugiya `tools/list` -level shine bibiyar sa ido). `estimateManifestTokens()` yana samuwa don kwatanta farashi mai bayyanawa kafin da bayan raguwa.
 

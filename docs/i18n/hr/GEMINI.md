@@ -5,7 +5,7 @@
 ---
 
 > **Jedini izvor istine:** sva pravila projekta za AI asistente nalaze se u
-> [`AGENTS.md`](AGENTS.md). Pročitajte ga u cijelosti prije bilo kakve promjene — sadrži 23 čvrsta pravila,
+> [`AGENTS.md`](../../../AGENTS.md). Pročitajte ga u cijelosti prije bilo kakve promjene — sadrži 23 čvrsta pravila,
 > kvalitativne prolaze, konvencije koda, pravila za smještaj datoteka / higijenu korijena repozitorija, mapu repozitorija
 > i bilješke o lokalnom razvojnom pristupu koje su se nekad nalazile u ovoj datoteci.
 

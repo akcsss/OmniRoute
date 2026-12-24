@@ -4,9 +4,9 @@
 
 ---
 
-> Model Context Protocol -palvelin 110 työkalulla, jotka kattavat reitityksen, välimuistin, pakkauksen, muistin, taitojen, välityspalvelimen, poolin, Radarin ja kontekstilähteen toiminnot.
+> Mallikontekstiprotokollapalvelin, jossa on 129 työkalua reititys-, välimuisti-, pakkaus-, muisti-, taito-, välityspalvelin-, pooli-, tutka- ja kontekstilähdetoimintoihin.
 >
-> Totuuden lähde: `open-sse/mcp-server/server.ts` laskee **110 ainutlaatuista työkalua** `countUniqueMcpTools()`-funktiolla: 45 kanonista määritelmää (mukaan lukien kuusi CCR-elinkaarityökalua, agentti-taidot-kolmikko, `omniroute_radar_catalog` ja `omniroute_x_search`), sekä muisti (3), taidot (4), GitHub-taidot (3), pooli (6), pelillistäminen (8), laajennukset (8), Notion (6), Obsidian (22), paikallinen korpus (3) ja kaksi vain RTK:lle tarkoitettua pakkaustyökalua.
+> Totuuden lähde: `open-sse/mcp-server/server.ts` laskee eri työkalujen nimet `countUniqueMcpTools()` llä. Se yhdistää `schemas/tools.ts` :n kanoniset määritelmät muisti-, taidot, agenttitaidot, GitHub -taidot, pooli, pelillistäminen, laajennus, Notion, Obsidian, paikallinen korpus, pakkaus ja Rosebud-moduulit. Useampaan kuin yhteen moduuliin määritetty työkalu lasketaan kerran. Suorita nykyiselle numerolle `npm run facts -- --key=code.mcpTools` lähdekassasta.
 
 ## Asennus
 
@@ -50,6 +50,8 @@ MCP -palvelin paljastaa kolme siirtoa, jotka kaikki ovat saman `createMcpServer(
 Aktiivinen HTTP -siirto (`sse` tai `streamable-http`) valitaan `mcpTransport` asetuksella. Kuljetusten vaihtaminen sulkee olemassa olevat istunnot toisessa siirrossa.
 
 ### Etäkäyttö (hallinnan laajuuden ohitus)
+
+[Rosebud-resurssit ja pelityökalut](../providers/ROSEBUD.md) vaativat hallintatunnuksen ja paikallisen tai LAN soittajan. API -avainliitäntärajoitukset ovat myös voimassa.
 
 `/api/mcp/*` on LOCAL_ONLY tasossa (`src/server/authz/routeGuard.ts`). Reitin vartija tunnistaa silmukan ja luotettavat yksityisen lähiverkon kumppanit. Muut asiakkaat voivat tavoittaa siirrot, kun määritetty `/api/mcp/` -ohitus on käytössä ja he esittävät `Authorization: Bearer <api-key>` `mcp:connect` llä, `manage` llä tai `admin`. Todennettu kojelautaistunto voi myös täyttää tämän ohituksen.
 
@@ -235,18 +237,13 @@ Määritelty tiedostossa `open-sse/mcp-server/tools/agentSkillTools.ts`. Taustal
 
 Katso [AGENT-SKILLS.md](./AGENT-SKILLS.md) koko luettelosta ja siitä, miten ulkoiset agentit käyttävät sitä.
 
-## Liittyvät viitekehykset (v3.8.0)
+## Related Frameworks (v3.8.0)
 
-Yllä oleva MCP-työkaluluettelo (110 yksilöllistä työkalua, laskettu `countUniqueMcpTools()`-funktiolla) on tarkoituksellisesti
-rajattu ajonaikaisiin reititys-/välimuisti-/pakkaus-/muisti-/taito-/välityspalvelin-/kontekstilähde-toimintoihin. Kaksi vierekkäistä
-viitekehystä toimitetaan MCP-palvelimen mukana versiossa v3.8.0 ja ne on dokumentoitu erikseen:
+Yllä oleva MCP -työkaluvarasto (laskettuna `countUniqueMcpTools()` llä) on tarkoituksellisesti rajattu ajonaikaisiin routing/cache/compression/memory/skills/proxy/context-source toimintoihin. Kaksi vierekkäistä kehystä toimitetaan MCP palvelimen rinnalla v3.8.0:ssa ja ne dokumentoidaan erikseen:
 
 ### Pilviagentit
 
-Pilviagentit ovat prosessin ulkopuolisia tekoälykoodausagentteja (codex-cloud, cursor-cloud, devin, jules), jotka on kytketty
-OmniRouteen samalla yhteysmallilla, jota käytetään LLM-palveluntarjoajille. Ne paljastetaan
-oman REST-rajapintansa (`/api/v1/agents/*`) kautta, eivätkä ne **ole** osa MCP-työkaluluetteloa
-— pilviagentin kutsuminen ei kuluta MCP-laajuutta.
+Pilviagentit ovat prosessin ulkopuolella olevia AI koodausagentteja (codex-pilvi, kursoripilvi, devin, jules), jotka on kytketty OmniRoute saman yhteysmallin kautta, jota käytetään LLM palveluntarjoajille. Ne paljastuvat oman REST -pinnansa (`/api/v1/agents/*`) kautta ja ovat** ei** Osa MCP -työkaluluettelosta — joka kutsuu pilviagenttia, ei kuluta MCP aluetta.
 
 - Toteutus: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Elinkaari: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
@@ -254,16 +251,12 @@ oman REST-rajapintansa (`/api/v1/agents/*`) kautta, eivätkä ne **ole** osa MCP
 
 ### Suojakaiteet
 
-Suojakaiteet ovat ennen/jälkeen suoritettavia suodattimia (vision-bridge, pii-masker, prompt-injection),
-joita sovelletaan keskusteluputkessa. Ne suoritetaan ennen kuin MCP-työkalu-/reitityskerros saavutetaan
-ja ne lähettävät jäsenneltyjä rikkomuksia auditointiputkeen; niitä ei kutsuta MCP-työkaluina.
+Suojakaiteet ovat pre/post-execution suodattimia (vision-silta, pii-masker, pikainjektio), joita käytetään chat-putken sisällä. Ne suoritetaan ennen kuin MCP tool/route -kerros saavutetaan ja lähettävät strukturoituja rikkomuksia auditointiputkeen; niitä ei vedota MCP työkaluina.
 
 - Toteutus: `src/lib/guardrails/`.
 - Dokumentaatio: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Kun debuggaat MCP-kutsua, joka näyttää olevan estetty, tarkista sekä MCP:n auditointiloki
-(`scope_denied:*` -merkinnät) että suojakaiteiden auditointijälki – pyyntö voidaan hylätä
-suojakaiteen toimesta **ennen** kuin se edes saavuttaa MCP:n laajuuden valvontakerroksen.
+Kun teet virheenkorjauksen MCP -kutsussa, joka näyttää estyneeltä, tarkista sekä MCP -tarkastusloki (`scope_denied:*` merkinnät) että suojakaiteiden auditointiketju — suojakaide saattaa hylätä pyynnön.** ennen** se saavuttaa koskaan MCP -soveltuvuustason.
 
 ---
 
@@ -429,30 +422,30 @@ MCP-työkalujen, kehotteiden ja resurssirekisterit voivat pakata kuvauksia rekis
 
 ---
 
-## Työkalujen kardinaliteetin vähentäminen (F4.3)
+## Työkalun kardinaalisuuden vähennys (F4.3)
 
-Kuvausten pakkaus pienentää kunkin työkalun metatietoja; **työkalujen kardinaliteetin vähentäminen** menee askeleen pidemmälle vähentämällä _kuinka monta_ työkalua ylipäätään ilmoitetaan. Harvempien työkalujen mainostaminen `tools/list`-manifestissa vähentää pyyntökohtaista token-kustannusta, jonka asiakkaan malli maksaa työkalukatalogista ("kerroksen 5" pakkaus). Toteutus on puhdas, tilaton suodatin tiedostossa `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), joka on kytketty rekisteröintilooppiin funktiossa `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Kuvauksen pakkaus kutistaa jokaisen työkalun metatiedot;** työkalu-kardinaalisuuden vähentäminen** menee askeleen pidemmälle vähentämällä _kuinka monta_ työkalua ylipäänsä julkistetaan. Vähemmän työkalujen mainostaminen `tools/list` -luettelossa alentaa pyyntökohtaisia kustannuksia, jotka asiakkaan malli maksaa työkaluluettelosta ("kerroksen 5" pakkaus). Toteutus on puhdas, tilaton suodatin `open-sse/mcp-server/toolCardinality.ts` ssä (`reduceToolManifest`), joka on kytketty rekisteröintisilmukkaan `createMcpServer()` ssä (`open-sse/mcp-server/server.ts`).
 
-**Valinnainen, oletuksena pois päältä.** Suodatin käynnistyy vain, jos vähintään toinen kahdesta ympäristömuuttujasta on asetettu; jos kumpikaan ei ole asetettu, kaikki 110 työkalua ilmoitetaan muuttumattomina.
+**Ota käyttöön, oletuksena pois päältä.** Suodatin toimii vain, kun vähintään yksi kahdesta ympäristömuuttujasta on asetettu; kun kumpaakaan ei ole asetettu, kaikki 129 työkalua ilmoitetaan ennallaan.
 
-| Muuttuja         | Tila                                                                                            |
-| :--------------- | :---------------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Musta lista — pilkulla eroteltuja työkalunimiä, jotka poistetaan aina `tools/list`-listasta     |
-| `MCP_TOOL_ALLOW` | Sallittujen lista — pilkulla eroteltuja työkalunimiä; vain nämä säilyvät, kaikki muu poistetaan |
+| Muuttuva         | tila                                                                                                  |
+| :--------------- | :---------------------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Lisää mustalle listalle — pilkuilla erotetut työkalujen nimet, jotka poistetaan aina `tools/list` stä |
+| `MCP_TOOL_ALLOW` | Salli-luettelo — pilkuilla erotetut työkalujen nimet; vain nämä selviävät, kaikki muu jätetään pois   |
 
-`deny` on etusijalla `allow`-listaan nähden. Nimet erotellaan pilkulla, ne trimmataan, ja tyhjät merkinnät ohitetaan. Esimerkkejä:
+`deny` on etusijalla `allow`:hen nähden. Nimet erotetaan pilkuilla, leikataan ja tyhjät merkinnät ohitetaan. Esimerkkejä:
 
 ```bash
-# Poista kaksi työkalua katalogista
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Ilmoita vain reititys- ja kiintiötyökalut (sallittujen lista -tila)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Miten suodatetut työkalut poistetaan:** rekisteröinti onnistuu aina; profiilin hylkäämä työkalu `.disable()`-oidaan MCP SDK -käsittelijässä, joten se ei koskaan ilmesty `tools/list`-listaan, mutta johdotus pysyy ehjänä (siisti käyttöön/pois käytöstä -kytkentä, ei uudelleenrekisteröintiä). Profiilijäsennin on `readMcpToolProfileFromEnv(process.env)`, joka palauttaa `null` (ei suodatusta), kun molemmat muuttujat ovat tyhjiä.
+**Näin suodatetut työkalut poistetaan:** rekisteröinti onnistuu aina; työkalu, jonka profiili hylkää, on sitten `.disable()` d MCP SDK -kahvassa, joten se ei koskaan näy `tools/list` ssä, mutta johdotus pysyy ehjänä (puhdas enable/disable, ei uudelleenrekisteröintiä). Profiilin jäsentäjä on `readMcpToolProfileFromEnv(process.env)`, joka palauttaa `null` (ei suodatusta), kun molemmat muuttujat ovat tyhjiä.
 
-Rikkaampi `ToolProfile`-muoto `reduceToolManifest`-funktion takana tukee myös laajuuden leikkaussuodatusta (`allowScopes`, `read:*`-tyyppisellä jokerimerkkivastineella) ja determinististä `maxTools`-rajaa, mutta nämä kaksi säätönuppia tarvitsevat täyden manifestin rekisteröintiaikana, eivätkä ne ole **nyt** saatavilla ympäristömuuttujien kautta ( `tools/list`-tason koukku on seurannassa oleva jatkotoimi). `estimateManifestTokens()` on käytettävissä vertaamaan manifestin token-kustannuksia ennen ja jälkeen vähennyksen.
+`reduceToolManifest` takana oleva rikkaampi `ToolProfile` -muoto tukee myös laajuus-leikkaussuodatusta (`allowScopes`, jossa `read:*` -style jokerimerkkisovitus) ja determinististä `maxTools` capa, mutta nämä kaksi nuppia tarvitsevat täyden luettelon rekisteröintihetkellä ja ovat** ei** alttiina ympäristömuuttujien kautta nykyään ( `tools/list` -level -koukku on jäljitetty seuranta). `estimateManifestTokens()` on käytettävissä luettelon tunnuksen kustannusten vertaamiseen ennen vähennystä ja sen jälkeen.
 
 ---
 

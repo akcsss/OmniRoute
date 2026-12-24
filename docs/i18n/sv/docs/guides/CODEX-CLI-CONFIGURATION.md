@@ -479,7 +479,7 @@ Två OmniRoute standardinställningar kan tyst sabotera flertimmars Codex CLI se
 | Sessionen fortsätter att byta konto / prompt-cache-kontinuitet går förlorad mellan varven | Sessionsaffinitet TTL är `0` (inaktiverad)                                     | `sessionAffinityTtlMs`   |
 | Anslutningen dör halvvägs utan någon kundvändande prompt                                  | Strömmens inaktiva vakthund avfyrades efter 10 minuter utan någon uppströmsbit | `STREAM_IDLE_TIMEOUT_MS` |
 
-Relaterade diskussioner: [#7126](https://github.com/cheaper-inference/OmniRoute/discussions/7126) (lång uppgift släpps), [#5718](https://github.com/cheaper-inference/OmniRoute/discussions/5718) (varför affinitet är standardinaktiverad). Spårning: [#7287](https://github.com/cheaper-inference/OmniRoute/issues/7287).
+Relaterade diskussioner: [#7126](https://github.com/cheaper-inference/OmniRoute/discussions/7126) (långa uppgifter släpps), [#5718](https://github.com/cheaper-inference/OmniRoute/discussions/5718) (varför affinitet förinställs som standard). Spårning: [#7287](https://github.com/cheaper-inference/OmniRoute/issues/7287).
 
 ### 1. Sessionsaffinitet — fäst en konversation till ett konto
 
@@ -491,6 +491,8 @@ Relaterade diskussioner: [#7126](https://github.com/cheaper-inference/OmniRoute/
 - Eller PATCH inställningar med `sessionAffinityTtlMs` in** millisekunder** (Zod range `0`–`86_400_000`, dvs upp till 24 timmar)
 
 > Omdöpt i #7274 från Codex-only `codexSessionAffinityTtlMs`. Den äldre nyckeln accepteras fortfarande som ett skrivskyddat alias; nya konfigurationer bör använda `sessionAffinityTtlMs`. Affinitet gäller nu** några** leverantör när TTL är över `0`, inte bara Codex — se [`docs/architecture/RESILIENCE_GUIDE.md`](../architecture/RESILIENCE_GUIDE.md) → Sessionsaffinitet.
+
+> **Qoder och andra leverantörer.** Inställningen är global och stiftet hålls per leverantör, så en TTL över `0` håller också ett Qoder konto för en session. OmniRoute tar sessionsnyckeln från en sessionshuvud (`x-session-id`, `x-codex-session-id`, `x-omniroute-session`, `x-claude-code-session-id`), från kroppen (`metadata.session_id`, `conversation_id`, `session_id`, `prompt_cache_key`), eller från en hash av det första användarmeddelandet. Med TTL på `0` (standard) kan en kombination skicka varje tur till ett annat Qoder konto, och en tur som flyttas till ett annat konto förlorar promptcachen för det första. På PAT -transporten startar OmniRoute en ny `qodercli` -process för varje begäran, så affinitet behåller kontot men inte en Qoder klientsession. Se [Qoder i leverantörsguiden](../getting-started/PROVIDERS-GUIDE.md#qoder-choose-the-credential-transport).
 
 **Vad går sönder när den stannar på 0**
 
@@ -508,7 +510,7 @@ Ställ in TTL** över den förväntade väggklockans längd för uppgiften** (UI
 
 Valet är avsiktligt: att inaktivera affinitet gynnar belastningsbalansering mellan konton; att möjliggöra det gynnar kontinuitet för en lång agentsession. Det gör den här guiden** inte** ändra standard — operatörer som kör långa Codex uppgifter måste välja in.
 
-### 2. Stream inaktiv timeout — dödar inte tysta resonemang
+### 2. Stream inaktiv timeout — dödar inte tysta resonemangsvängar
 
 **Standard:** `STREAM_IDLE_TIMEOUT_MS = 600000` (10 minuter). Den ärver från `REQUEST_TIMEOUT_MS` när den inte är inställd; den delade baslinjen är också 600000. Se [`docs/guides/SETUP_GUIDE.md`](SETUP_GUIDE.md) → Timeouts.
 
@@ -560,7 +562,7 @@ FETCH_BODY_TIMEOUT_MS=0
 | `sessionAffinityTtlMs`   | `0` (av)          | **Inga** — förblir opt-in (lastbalansering kontra kontinuitet; se diskussion #5718)                  |
 | `STREAM_IDLE_TIMEOUT_MS` | `600000` (10 min) | **Inga** — återstår 10 minuter för allmän trafik; långa Codex operatorer höjer eller inaktiverar den |
 
-Att vända på antingen standard globalt skulle ändra beteendet för varje klient i en instans, inte bara Codex. Dokumentera knopparna; lämna standardinställningarna i fred tills ett uttryckligt operatörsbeslut säger något annat.
+Att vända antingen standard globalt skulle ändra beteendet för varje klient i en instans, inte bara Codex. Dokumentera knopparna; lämna standardinställningarna i fred tills ett uttryckligt operatörsbeslut säger något annat.
 
 ### Diagnostisera tomgångsskärningar
 
@@ -570,7 +572,7 @@ När den lediga vakthunden skjuter loggar OmniRoute en linje formad som:
 [STREAM] Idle timeout: no data from codex for 600000ms (model: cx/gpt-5.5)
 ```
 
-Grep för `Idle timeout: no data from` (eller koden `stream_idle_timeout` / felnamn `StreamIdleTimeoutError`). Providersegmentet är vilken OmniRoute som helst som används för den begäran (`codex`, en annan provider-id eller `provider` om okänd) — det är inte alltid den bokstavliga strängen `codex`.
+Grep för `Idle timeout: no data from` (eller koden `stream_idle_timeout` / felnamn `StreamIdleTimeoutError`). Providersegmentet är vilken OmniRoute som helst som används för den begäran (`codex`, en annan leverantörs-id eller `provider` om okänd) — det är inte alltid den bokstavliga strängen `codex`.
 
 ---
 

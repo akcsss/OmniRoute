@@ -5,7 +5,7 @@
 ---
 
 > **Vienīgais patiesais avots:** visi projekta noteikumi MI asistentiem atrodas
-> [`AGENTS.md`](AGENTS.md). Pirms jebkādu izmaiņu veikšanas izlasiet to pilnībā — tajā ir 23
+> [`AGENTS.md`](../../../AGENTS.md). Pirms jebkādu izmaiņu veikšanas izlasiet to pilnībā — tajā ir 23
 > stingrie noteikumi, kvalitātes pārbaudes, koda konvencijas, failu izvietošanas / repozitorija
 > saknes tīrības noteikumi, repozitorija karte un vietējās izstrādes piekļuves piezīmes, kas
 > iepriekš atradās šajā failā.

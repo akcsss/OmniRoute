@@ -4,64 +4,72 @@
 
 ---
 
-Relay (Vercel, Deno, Cloudflare) hukatisha muunganisho wa upstream kwenye backend isiyotumia seva ili OmniRoute iweze kutuma trafiki kutoka eneo thabiti huku ikiweka ufunguo wa API wa mtoa huduma upande wa seva. Hati hii inaelezea hali mbili za hitilafu ambazo waendeshaji hukumbana nazo katika uzalishaji na njia za urejeshaji ambazo OmniRoute hutoa kwa kila hali.
+Relays (Vercel, Deno, Cloudflare) husitisha muunganisho wa mkondo wa juu kwenye sehemu ya nyuma isiyo na seva ili OmniRoute iweze kutoka katika eneo thabiti huku ikiweka mtoa huduma API upande wa ufunguo wa seva. Hati hii inashughulikia uthibitishaji wa kitambulisho cha ndani, utambuzi wa changamoto Cloudflare moja kwa moja, na njia za uokoaji.
 
-## Jinsi uthibitishaji wa relay unavyohifadhiwa
+## Angalia safu mlalo iliyochaguliwa kwanza
 
-Unaposambaza relay kutoka **Mipangilio → Proxy Pool → Sambaza Relay**, mtiririko wa usambazaji huhifadhi tokeni ya uthibitishaji ya relay katika uga wa JSON wa `notes` wa proksi:
+Katika** Mipangilio → Dimbwi la Wakala** , pata sehemu ya mwisho inayotumiwa na kazi yako na ubofye** Mtihani** (`POST /api/settings/proxy/test` na `proxyId`). `proxyId` inapotolewa, uchunguzi hutatua seva pangishi, aina, na vitambulisho vya upande wa seva vilivyohifadhiwa pamoja kutoka kwa hifadhidata badala ya kuruhusu sehemu zinazotolewa na mpigaji kupitisha lengwa.
 
-- Ikiwa `STORAGE_ENCRYPTION_KEY` imewekwa, tokeni huandikwa kama `relayAuthEnc`
-  (ikiwa imesimbwa kwa AES wakati imehifadhiwa).
-- Vinginevyo, huandikwa kama maandishi wazi ya `relayAuth`.
+| Kutafuta                           | Maana / `authStatus`                                                                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Uthibitishaji haupo au umefichwa   | Thamani tupu au imeundwa upya (`***`) — `authStatus: "missing"` kabla ya kuwasiliana na relay.                                                                 |
+| Haiwezi kusimbua ndani ya nchi     | `relayAuthEnc` iliyohifadhiwa haiwezi kusimbwa kwa `STORAGE_ENCRYPTION_KEY` — `authStatus: "undecryptable"` kabla ya kuwasiliana na relay.                     |
+| Relay imekataa kitambulisho chake  | Cloudflare Worker alikataa changamoto ya moja kwa moja, isiyolengwa (`x-omniroute-relay-check`) na `401` — `authStatus: "rejected"`.                           |
+| Relay ilikubali kitambulisho chake | Mfanyakazi wa Cloudflare alipitisha changamoto ya moja kwa moja (`204`) — `authStatus: "accepted"` (401/403 ilitoka kwa sera ya upangishaji au mkondo wa juu). |
+| Asili isiyojulikana ya 401 au 403  | Hakuna uthibitisho wa changamoto uliorudishwa (km Mfanyakazi mzee, Deno, Vercel) — `authStatus: "unknown"`.                                                    |
 
-Wakati wa ombi, `extractRelayAuth(notes)` hurejesha aina yoyote iliyopo, hivyo relay huendelea kufanya kazi baada ya kuwashwa upya.
+Cloudflare Workers iliyosasishwa hufunga siri ya relay kupitia Worker `secret_text` inayofunga `OMNIROUTE_RELAY_AUTH` badala ya kupachika tokeni ndani ya chombo cha hati kilichopakiwa, na kujibu uchunguzi wa `GET` usiolengwa wa moja kwa moja ukibeba `x-omniroute-relay-check`.
 
-## Hali ya hitilafu ya 1 — tokeni isiyoweza kusimbuliwa baada ya kubadilisha ufunguo
+## Jinsi uthibitishaji wa relay huhifadhiwa
 
-**Dalili:** relay zilizokuwa zikifanya kazi hapo awali sasa zinarejesha hitilafu za upstream za `401`/uthibitishaji baada ya kubadilishwa kwa `STORAGE_ENCRYPTION_KEY` katika mazingira au kidhibiti siri. Data iliyohifadhiwa ya `relayAuthEnc` haiwezi tena kusimbuliwa, hivyo `extractRelayAuth` hurejesha mfuatano tupu na relay haitumi uthibitishaji wowote.
+Unapopeleka relay kutoka** Mipangilio → Dimbwi la Wakala → Tekeleza Upeo** , mtiririko wa kupeleka huhifadhi tokeni ya uthibitishaji wa relay katika uga wa proksi `notes` JSON :
 
-**Urejeshaji — rekebisha papo hapo (bila kusambaza upya):**
+- Ikiwa `STORAGE_ENCRYPTION_KEY` imewekwa, ishara imeandikwa kama `relayAuthEnc` (AES-iliyosimbwa kwa mapumziko).
+- Vinginevyo imeandikwa kama maandishi wazi `relayAuth`.
 
-1. Fungua **Mipangilio → Proxy Pool**.
-2. Safu za relay ambazo uthibitishaji wake haupo huonyesha beji ya njano ya `uthibitishaji haupo` na kitufe cha **Rekebisha**.
-3. Bofya **Rekebisha**. OmniRoute huita
-   `POST /api/settings/proxies/[id]/repair-relay`, ambayo:
-   - husimbua `relayAuthEnc` kwa kutumia ufunguo wa **sasa**,
-   - huandika tena `relayAuth` ya maandishi wazi kwenye `notes`,
-   - hurejesha `{ repaired: true, mode: "recovered" }`.
+Kwa wakati wa ombi `extractRelayAuth(notes)` hurejesha aina yoyote iliyopo, kwa hivyo relay inaendelea kufanya kazi katika kuanza tena.
 
-Relay huanza tena kuhudumia bila kuingiza upya taarifa zozote za usambazaji.
+## Hali ya kushindwa 1 — tokeni isiyoweza kusikika baada ya kuzungusha ufunguo
 
-Hii hufanya kazi tu ikiwa `STORAGE_ENCRYPTION_KEY` ya sasa bado inaweza kusimbua data hiyo. Ikiwa ulibadilisha ufunguo **bila** uhamishaji, data hiyo haiwezi kurejeshwa.
+**Dalili:** relay ambazo zilifanya kazi hapo awali sasa zinarudisha makosa ya `401`/auth baada ya mazingira au mzunguko wa meneja wa siri wa `STORAGE_ENCRYPTION_KEY`. Bluu `relayAuthEnc` iliyohifadhiwa haiwezi kusimbwa tena, kwa hivyo `extractRelayAuth` hurejesha mfuatano tupu na upeanaji ujumbe hautume auth.
 
-## Hali ya hitilafu ya 2 — tokeni isiyoweza kurejeshwa (ufunguo wa awali haupo tena)
+**Urekebishaji wa — umewekwa (hakuna uwekaji upya):**
 
-**Dalili:** ulibofya **Rekebisha** na ukapata
-`{ repaired: false, mode: "redeploy", status: 409 }`.
+1. Fungua** Mipangilio → Dimbwi la Wakala** .
+2. Safu mlalo za relay ambazo uandishi wake haupo huonyesha beji `auth missing` ya manjano na a** Rekebisha** kitufe.
+3. Bofya** Rekebisha** . OmniRoute huita `POST /api/settings/proxies/[id]/repair-relay` kuangalia usomaji wa ndani:
+   - ikiwa maandishi wazi yanayoweza kusomeka au kitambulisho kilichosimbwa kipo, kinarudisha `200 { repaired: false, mode: "noop" }` bila kubadilisha maandishi yaliyohifadhiwa;
+   - ikiwa kitambulisho kinakosekana au hakiwezi kuandikwa (`STORAGE_ENCRYPTION_KEY` hailingani au hasara), hurejesha `409` ikiwa na `error.details.mode: "redeploy"` na `error.details.authState` ili urejeshaji uweze kutumwa tena kwa uwazi.
 
-**Urejeshaji — sambaza upya:**
+Hii inafanya kazi tu ikiwa `STORAGE_ENCRYPTION_KEY` ya sasa bado inaweza kusimbua blob. Ikiwa umezungusha ufunguo** bila** uhamiaji, blob haiwezi kurejeshwa.
 
-Tokeni iliyohifadhiwa haiwezi kurejeshwa kwa ufunguo wa sasa. Sambaza relay upya kutoka kwenye dirisha lilelile ulilotumia awali (menyu ya **Sambaza Relay** → Vercel / Deno / Cloudflare). Mtiririko wa usambazaji huandika tokeni mpya (iliyosimbwa kwa ufunguo wa sasa) na beji ya `uthibitishaji haupo` kwenye safu huondoka.
+## Hali ya kushindwa 2 — tokeni isiyorejeshwa (ufunguo umezungushwa)
 
-Katika UI, kitufe cha **Rekebisha** chenyewe hufungua dirisha la kusambaza upya wakati tokeni haiwezi kurejeshwa, hivyo huhitaji kukitafuta mwenyewe.
+**Dalili:** ulibofya** Rekebisha** na kupata `{ repaired: false, mode: "redeploy", status: 409 }`.
 
-## Hali ya hitilafu ya 3 — relay inafikika lakini haina afya nzuri
+**Urejeshaji — uwekaji upya:**
 
-**Dalili:** jaribio la proksi (kitufe cha `speed`) huonyesha kuwa relay inafanya kazi, lakini maombi bado hushindwa mara kwa mara.
+Tokeni iliyohifadhiwa haiwezi kurejeshwa kwa ufunguo wa sasa. Weka upya relay kutoka kwa moduli ile ile uliyotumia awali (** Weka Relay** menyu → Vercel / Deno / Cloudflare). Mtiririko wa kupeleka huandika tokeni mpya (iliyosimbwa kwa ufunguo wa sasa) na beji ya safu mlalo ya `auth missing` hufuta.
 
-Kagua vichwa vya uelewa wa relay vinavyorejeshwa na uchunguzi wa majaribio ya kiotomatiki wa OmniRoute (angalia **Mipangilio → Proxy Pool** na vihesabu vya `relayTested` / `relayAlive`):
+Katika UI,** Rekebisha** kitufe chenyewe huanzisha modali ya kupeleka tena wakati ishara haiwezi kurejeshwa, kwa hivyo hutawahi kuiwinda mwenyewe.
 
-- `x-relay-url` — ni backend ipi ya relay iliyojibu.
+## Hali ya kushindwa 3 — relay inaweza kufikiwa lakini si ya afya
+
+**Dalili:** jaribio la wakala (kitufe cha `speed` ) linaonyesha upeanaji upya lakini maombi bado hayafaulu mara kwa mara.
+
+Angalia vichwa vya ufahamu wa relay vilivyorejeshwa na uchunguzi wa kiotomatiki wa OmniRoute(ona** Dimbwi la Wakala wa Mipangilio →** na vihesabio vya `relayTested` / `relayAlive` ):
+
+- `x-relay-url` — ambayo relay backend ilijibu.
 - `x-relay-mode` — `ts` | `bifrost` | `auto` kwa ombi hilo.
-- `x-relay-attempts` — ni hatua ngapi za relay zilizojaribiwa kabla ya kufanikiwa.
-- `x-relay-fallback` — `true` wakati ombi lilipohamishwa kutoka backend inayopendelewa kwenda kwenye relay ya TypeScript.
+- `x-relay-attempts` — ni hop ngapi za relay zilijaribiwa kabla ya mafanikio.
+- `x-relay-fallback` — `true` wakati ombi liliporudi nyuma kutoka kwa mandharinyuma iliyopendekezwa hadi kwenye relay TypeScript.
 
-Kiwango cha juu cha `x-relay-fallback` pamoja na kiwango cha chini cha `relayAlive` kinamaanisha kuwa backend ya sidecar haina afya nzuri na unapaswa kuirekebisha au kubadilisha mkakati wa backend ya relay kuwa `ts` (angalia `RELAY_BACKEND_STRATEGY.md`).
+Kiwango cha juu `x-relay-fallback` kilicho na `relayAlive` ya chini kinamaanisha kuwa sehemu ya nyuma ya gari la kando si nzuri na unapaswa kuirekebisha au ubadilishe mkakati wa urejeshaji nyuma hadi `ts` (angalia `RELAY_BACKEND_STRATEGY.md`).
 
-## Marejeleo ya API
+## API kumbukumbu
 
-| Mbinu  | Njia                                      | Mwili                   | Mafanikio                                                                                                                                 | Hitilafu                                                                                   |
-| ------ | ----------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `POST` | `/api/settings/proxies/[id]/repair-relay` | `{ "id": "<proxyId>" }` | `200 { repaired: true, mode: "recovered" }` inapopatikana upya; `200 { repaired: false, mode: "noop" }` wakati maandishi wazi tayari yapo | `409 { mode: "redeploy" }` haiwezi kurejeshwa; `400` si aina ya relay; `404` haikupatikana |
+| Mbinu  | Njia                                      | Mwili                   | Mafanikio                                                                                                                                | Kushindwa                                                                                                       |
+| ------ | ----------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/api/settings/proxies/[id]/repair-relay` | `{ "id": "<proxyId>" }` | `200 { repaired: false, mode: "noop" }` wakati maandishi mafupi au maandishi yaliyosimbwa kwa njia fiche yanaweza kusomeka ndani ya nchi | `409 { mode: "redeploy", details: { authState } }` isiyoweza kupona; `400` sio aina ya relay; `404` haipatikani |
 
-Njia ya orodha ya `GET /api/settings/proxies` huambatisha `relayInfo: { isRelay, authMissing, repairMode }` isiyo na siri kwa kila kipengee ili dashibodi iweze kuonyesha chaguo la kurekebisha bila kamwe kufichua tokeni.
+Njia ya orodha `GET /api/settings/proxies` inaambatisha `relayInfo: { isRelay, authMissing, repairMode, authState, userNotes }` isiyo na siri kwa kila kipengee ili dashibodi iweze kutoa uwezo wa kurekebisha na kuhariri madokezo ya mtumiaji bila kufichua tokeni.

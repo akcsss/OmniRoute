@@ -229,34 +229,34 @@ Vigezo vinavyohusiana vya mazingira:
 docker compose up -d --scale redis=0
 ```
 
-## Compose ya Uzalishaji
+## Uzalishaji Tunga
 
-Kwa picha-tuli ya uzalishaji iliyotengwa inayoendeshwa sambamba na mazingira ya usanidi, tumia `docker-compose.prod.yml`.
+Kwa taswira ya uzalishaji iliyotengwa inayoendeshwa pamoja na dev, tumia `docker-compose.prod.yml`.
 
-| Maelezo                           | Thamani                                                                               |
-| --------------------------------- | ------------------------------------------------------------------------------------- |
-| Faili                             | `docker-compose.prod.yml`                                                             |
-| Mlango chaguo-msingi wa dashibodi | `PROD_DASHBOARD_PORT=20130` (umelinganishwa na `${DASHBOARD_PORT:-20128}` ya ndani)   |
-| Mlango chaguo-msingi wa API       | `PROD_API_PORT=20131`                                                                 |
-| Taswira                           | `omniroute:prod` (imejengwa kutoka lengo la `runner-cli`)                             |
-| Kontena la Redis                  | `omniroute-redis-prod` (`redis:8.6.2`, juzuu maalum ya `redis-prod-data`)             |
-| Juzuu ya data                     | `omniroute-prod-data` (imepewa jina, huhifadhiwa katika ujenzi upya)                  |
-| Ukaguzi wa afya                   | `node healthcheck.mjs` + `redis-cli ping`, huku `depends_on` ikitegemea afya ya Redis |
+| Maelezo                          | Thamani                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| Faili                            | `docker-compose.prod.yml`                                                                |
+| Mlango chaguomsingi wa dashibodi | `PROD_DASHBOARD_PORT=20130` (iliyopangwa kwa `${DASHBOARD_PORT:-20128}` ya ndani)        |
+| Lango chaguo-msingi API          | `PROD_API_PORT=20131`                                                                    |
+| Picha                            | `omniroute:prod` (iliyojengwa kutoka kwa lengo la `runner-cli` )                         |
+| chombo cha Redis                 | `omniroute-redis-prod` (`redis:8.8.5`, kiasi cha `redis-prod-data` kilichotolewa)        |
+| Kiasi cha data                   | `omniroute-prod-data` (iliyopewa jina, iliendelea katika ujenzi upya)                    |
+| Vipimo vya afya                  | `node healthcheck.mjs` + `redis-cli ping`, na `depends_on` iliyofungwa kwenye Redis afya |
 
 Jinsi ya kutumia:
 
 ```bash
-# Jenga na uanzishe mfumo wa uzalishaji
+# Build & start the production stack
 docker compose -f docker-compose.prod.yml up -d --build
 
-# Tiririsha kumbukumbu
+# Stream logs
 docker compose -f docker-compose.prod.yml logs -f
 
-# Zima mfumo (hifadhi juzuu)
+# Tear down (keep volumes)
 docker compose -f docker-compose.prod.yml down
 ```
 
-Mfumo wa uzalishaji huendeshwa sambamba na compose ya usanidi (majina ya makontena, milango na juzuu ni tofauti), kwa hivyo unaweza kuendelea kufanya maboresho ndani ya mazingira yako huku uzalishaji ukiendelea kufanya kazi.
+Rafu ya prod inaendeshwa sambamba na utunzi wa dev (majina ya kontena, bandari, na ujazo tofauti), kwa hivyo unaweza kuendelea kurudia ndani wakati uzalishaji unasalia.
 
 ## Hatua za Dockerfile
 
@@ -459,10 +459,10 @@ Paneli za tunnel za endpoint (Cloudflare, Tailscale, ngrok) zinaweza kuonyeshwa 
 
 ## Lebo za Picha
 
-| Picha                        | Lebo     | Ukubwa  | Maelezo                                                      |
-| ---------------------------- | -------- | ------- | ------------------------------------------------------------ |
-| `cheaperinference/omniroute` | `latest` | ~ 250MB | Juu zaidi** iliyochapishwa** SemVer thabiti (sio git `main`) |
-| `cheaperinference/omniroute` | `3.8.54` | ~ 250MB | Bandika darasa hili la lebo kwa GitOps                       |
+| Picha                        | Lebo     | Ukubwa              | Maelezo                                                      |
+| ---------------------------- | -------- | ------------------- | ------------------------------------------------------------ |
+| `cheaperinference/omniroute` | `latest` | ~ 530 MB iliyobanwa | Juu zaidi** iliyochapishwa** SemVer thabiti (sio git `main`) |
+| `cheaperinference/omniroute` | `3.8.54` | ~ 530 MB iliyobanwa | Bandika darasa hili la lebo kwa GitOps                       |
 
 Picha zile zile huchapishwa kwenye hazina tatu, zenye michanganyiko sawa ya kila usanifu: `cheaperinference/omniroute` (Docker Hub, shirika la Maelekezo ya bei nafuu, kuanzia 3.8.53 kuendelea), `ghcr.io/cheaper-inference/omniroute` na legacy `diegosouzapw/omniroute`, ambayo huhifadhi historia yake ya kuvuta na bado inapokea kila toleo. Utekelezaji wa `diegosouzapw/omniroute` uliopo unaendelea kusasishwa; kubadilisha jina la picha ni hiari. Kituo cha awali `:next` / `:next-web` hapa chini kimechapishwa kwa `diegosouzapw/omniroute` na GHCR pekee.
 
@@ -481,7 +481,7 @@ OmniRoute huchapisha chaneli tofauti Docker kwa matoleo dhabiti, majaribio amili
 
 #### Watoa huduma za kikao cha wavuti: picha `-web`
 
-Kila kituo hapo juu huongezeka maradufu kama `-web` tag (`:latest-web`, `:<version>-web`, `:next-web`, `:main-web`), iliyojengwa kutoka hatua ya `runner-web` — picha sawa pamoja na Playwright na kivinjari cha Chromium. Picha ya wazi inasafirishwa** bila** Chromium; `gemini-web`, `claude-web` na `claude-turnstile` wanaihitaji.
+Kila kituo hapo juu huongezeka maradufu kama `-web` tag (`:latest-web`, `:<version>-web`, `:next-web`, `:main-web`), iliyojengwa kutoka hatua ya `runner-web` — picha sawa pamoja na Playwright na kivinjari cha Chromium. Picha wazi husafirishwa** bila** Chromium; `gemini-web`, `claude-web` na `claude-turnstile` wanaihitaji.
 
 Kushindwa kumeahirishwa, sio wakati wa kuanza: watoa huduma hao huorodhesha miundo yao na kuonyesha kama imeunganishwa kwenye dashibodi, na ni ombi la kwanza pekee ambalo hushindwa na
 
@@ -523,7 +523,7 @@ docker pull diegosouzapw/omniroute:next
 docker image inspect diegosouzapw/omniroute:next --format '{{index .RepoDigests 0}}'
 ```
 
-Kabla ya kujaribu, weka nakala ya kiasi cha data OmniRoute au saraka ya data iliyowekwa kwenye mtandao. Ili kurudisha nyuma, rejesha toleo thabiti lililotumika hapo awali au uchanganye na uunda upya chombo:
+Kabla ya kujaribu, weka nakala ya kiasi cha data OmniRoute au saraka ya data iliyowekwa kwenye mtandao. Ili kurudisha nyuma, rejesha toleo thabiti lililotumiwa hapo awali au uchanganye na uunda upya chombo:
 
 ```bash
 docker pull cheaperinference/omniroute:<stable-version>

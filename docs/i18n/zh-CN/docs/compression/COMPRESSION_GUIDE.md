@@ -335,6 +335,12 @@ const strategy = getCacheAwareStrategy("aggressive", ctx);
 
 OpenRouter仅算作`anthropic/*`模型的缓存提供程序： Claude代码请求保留其`cache_control`断点（最多 4 个），并且防护措施保护前缀，而其他所有OpenRouter系列（`openai/`、 `google/`、 `qwen/`等）保持剥离且不受防护。
 
+#### 前缀稳定性（滚动断点）
+
+提供者通过内容匹配缓存的前缀，而不是通过断点所在的位置—而是断点决定缓存哪个前缀**根本不**。当客户端每次移动其断点时（Claude代码标记倒数第二条消息），在标记块上表现不同的转换会产生一个主体，其早期消息随着标记的前进而变化。然后，提供程序仅匹配仍与— （通常是系统提示符—匹配的最后一个断点，并重新计费之后的所有内容。
+
+Compression therefore has to stay a **pure function of the content**: `cache_control` is metadata that is carried through untouched, never a reason to skip a block. That rule binds the per-message engines; `session-dedup` (content already sent this session), `read-lifecycle` (only after a later read/write touches the same path) and progressive aging (turn distance) are not functions of the message alone, which is why those ids are outside the deterministic memo whitelist (`open-sse/services/compression/resultMemo.ts:59`). `open-sse/services/compression/engines/rtk/index.ts` compresses a marked `tool_result` exactly like an unmarked one for this reason (regression: `tests/unit/compression/rtk-cache-control-preserve.test.ts`), and the live zone (`liveZone.ts`) enforces the same rule one level up by reusing a frozen, byte-stable prefix and overlaying only the current request's markers.
+
 ### 渐进式老化
 
 长时间的对话会积累许多消息轮次，但较旧的轮次变得不那么相关。 `progressiveAging.ts`模块**根据转弯距离降低消息质量**（从对话结束开始测量的距离）。使用附带的默认值（`verbatim: 2, light: 2, moderate: 3`）：
@@ -376,13 +382,13 @@ const { messages: aged, saved } = applyAging(messages, {
 
 ### 穴居人输出模式
 
-穴居人输出模式增加**系统提示说明**要求模型本身提供简洁的输出— `lite`级别要求保持完整句子的简洁答案， `full`要求它“像聪明的穴居人一样回答简洁”， `ultra`要求电报输出；说明只是询问，他们不能保证。请求通过`applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`) 接收它们： `open-sse/handlers/chatCore.ts`首先使用 back-compat shim ( `open-sse/services/compression/outputStyles/backCompat.ts`中的`resolveOutputStyleSelection()` ) 解析选择，当`outputStyles`为空时，它将启用的`cavemanOutputMode`映射到`cavemanOutputMode.intensity`处的`terse-prose`输出样式（请参阅下面的 Back-compat ）；非空`outputStyles`选择按原样使用，然后`cavemanOutputMode.enabled`和`intensity`不起作用，而其`autoClarity`切换仍然适用。 `outputMode.ts`保存指令文本（`CAVEMAN_INSTRUCTION_BY_LANGUAGE`）、内容旁路和注入使用的放置助手；它自己的`applyCavemanOutputMode()`注入器没有生产调用者。
+穴居人输出模式增加**系统提示说明**要求模型本身提供简洁的输出— `lite`级别要求保持完整句子的简洁答案， `full`要求它“像聪明的穴居人一样回答简洁”， `ultra`要求电报输出；说明只是询问，他们不能保证。请求通过`applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`) 接收它们： `open-sse/handlers/chatCore.ts`首先使用 back-compat shim ( `open-sse/services/compression/outputStyles/backCompat.ts`中的`resolveOutputStyleSelection()` ) 解析选择，当`outputStyles`为空时，它将启用的`cavemanOutputMode`映射到`cavemanOutputMode.intensity`处的`terse-prose`输出样式（请参阅下面的 Back-compat ）；非空`outputStyles`选择按原样使用，然后`cavemanOutputMode.enabled`和`intensity`无效，而其`autoClarity`切换仍然适用。 `outputMode.ts`保存指令文本（`CAVEMAN_INSTRUCTION_BY_LANGUAGE`）、内容旁路和注入使用的放置助手；它自己的`applyCavemanOutputMode()`注入器没有生产调用者。
 
 #### 它是如何运作的
 
 该模式不压缩输入。它将指令块添加到系统提示符中（请参阅下面的注入如何工作），并且为请求选择的任何输入压缩模式仍然会在现在携带该块的主体上运行。在每个级别结束的共享边界子句之前，英语`full`级别如下：
 
-> “像聪明的穴居人一样简洁地回答。删除文章（a/an/the），填充物（just/really/basically/actually/simply），寒暄，对冲。片段OK。简短的同义词（大而不广泛，修复而不实施）。保持所有技术实质，代码，错误， URLs，标识符准确。”
+> “像聪明的穴居人一样简洁地回答。删除文章（a/an/the）、填充物（just/really/basically/actually/simply）、寒暄、对冲。片段OK。简短的同义词（大而不广泛，修复而不实施）。保持所有技术实质、代码、错误、 URLs、标识符准确。”
 
 这尤其适用于：
 
@@ -428,16 +434,18 @@ Caveman输出模式是**选择加入**。打开压缩（`enabled: true`，压缩
 
 `applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`) 根据目录解析选择（未知 id 和区域设置不匹配的样式将被删除，绝不会出现错误；解析为无样式的选择不会使正文保持不变，作为`no_styles`跳过），按目录顺序连接所选指令，附加边界子句**一次**（加上安全子句`SAFETY_BOUNDARIES`或其翻译，当选择`less-code`或`ponytail`时），并使用单个幂等性标记（`[OmniRoute Output Styles]`）启动块，因此重新应用是无操作的。当解析的语言（请参阅下面的语言选择）有翻译时，将注入本地化指令而不是英语。
 
-在具有非空`messages`数组的正文上，幂等性检查在内容旁路之前运行：当`[OmniRoute Output Styles]`标记已位于顶级`system`字段（字符串或内容块数组）中或包含字符串内容的系统消息中时，正文将保持不变，如`already_applied`并且不运行关键字检查。否则，内容旁路（ `open-sse/services/compression/outputMode.ts`中的`shouldBypassCavemanOutputMode()` ）会检查最后三个消息的文本，无论它们的作用是什么，并在该文本与其安全性、不可逆操作或澄清关键字或顺序敏感序列匹配时跳过整个回合的样式： `first`、 `then`、 `after that`、 `before`、 `rollback`或`backup`后跟`delete`、 `drop`、 `migrate`、 `deploy`或`release`的 240 个字符内。旁路运行时**自动清晰度绕过**切换（`cavemanOutputMode.autoClarity`，默认情况下打开）打开；关闭该开关会跳过关键字检查。
+幂等性检查在内容绕过之前运行。如果`[OmniRoute Output Styles]`标记已出现在顶级`system`字段、具有字符串内容的系统消息或相应请求格式的响应`instructions`字段中，则正文将保持不变，为`already_applied`。这**自动清晰度绕过**切换（`cavemanOutputMode.autoClarity`，默认情况下打开）检查人类用户文本的安全性、不可逆操作、澄清或顺序敏感关键字。它会跳过助理回复、工具输出，并利用用户文本中的`<system-reminder>`段。原始提醒文本仍然到达模型。默认情况下，每回合都会由最新的人类文本决定。当`cavemanOutputMode.cacheStableDecision`打开（默认情况下关闭；通过`PUT /api/settings/compression`设置）时，目标支持提示缓存或携带缓存标记的请求可以让第一个人工提示设置对话的选择。稍后的文本提示将保留相同的系统前缀和样式的现有安全边界。关闭自动清晰度会跳过关键字检查。携带媒体的请求仍然跳过样式注入以保持多模式接地。
 
-当旁路允许转弯时， `placeSystemInstruction()` （同一文件）永远不会创建新的`messages[0]`，将该块放置在它找到的第一个块中：
+当旁路让消息通过时， `placeSystemInstruction()`使用第一个匹配位置：
 
 1. 带有字符串内容的前导系统消息：该块附加在其文本之后。
 2. 顶级`system`字段：该块附加在字符串文本之后，或作为新文本块添加到内容块数组中。
 3. 第一条带有字符串内容的后续系统消息：该块附加在其文本之后。
-4. 以上都不是：该块在`messages`末尾进入新的系统消息。
+4. 可缓存的Claude消息请求，无需系统提示，启用`cacheStableDecision` ：新的顶级`system`字段将块保留在前缀中。
+5. 一个可缓存的聊天完成请求，无需系统提示，启用`cacheStableDecision` ：领先的系统消息将块保持在同一位置。
+6. 否则附加尾随系统消息。 Claude翻译根据路由的系统转向策略来处理它。
 
-在没有`messages`数组（或空数组）的主体上，不会运行任何内容旁路，并且不会参考顶级`system`字段。该块将附加在字符串`instructions`字段的文本之后，除非该字段已包含`[OmniRoute Output Styles]`标记，在这种情况下，正文将保持不变，如`already_applied`。当主体没有字符串`instructions`字段但包含`input` （字符串或数组）时，该块将变为`instructions`，替换该字段保存的任何非字符串值。既没有字符串`instructions`字段也没有字符串或数组`input`的主体保持不变并作为`no_messages`跳过。
+对于响应正文，自动清晰度检查`input`字符串或人类用户提交的`input`数组。该块被附加到`instructions`字符串，或者如果主体携带`input`并且没有`instructions`字符串，则变为`instructions` 。既没有字符串`instructions`字段也没有字符串或数组`input`的主体保持不变并作为`no_messages`跳过。
 
 #### 如何启用
 
@@ -454,7 +462,7 @@ Caveman输出模式是**选择加入**。打开压缩（`enabled: true`，压缩
 
 向后兼容：当`outputStyles`为空时，旧的`cavemanOutputMode.enabled`设置映射到`cavemanOutputMode.intensity`处的`terse-prose` 。然后该块以`[OmniRoute Output Styles]`标记开始，旧的`applyCavemanOutputMode()`注入器在其中写入`[OmniRoute Caveman Output Mode]`。在标记下方，文本与 en、pt-BR、es、de、fr、it、ru、id 和 vi 中的遗留注入相匹配；在 ja 和 zh 中，它在边界子句之前带有一个额外的空格。 `terse-prose`翻译为 pt-BR、es、de、fr、it、ru、zh、ja、id 和 vi，因此解析语言为`hu`的请求将获取旧注入器使用匈牙利语文本的英语文本。
 
-输出样式语言选择（`resolveOutputStyleLanguage()` in `outputStyles/apply.ts`）：启用`languageConfig.enabled`时， `autoDetect`对请求的`messages`数组中包含文本（字符串内容或其内容部分的`text` ）的最新用户消息进行采样，并在其上运行 Caveman 引擎的检测器 (`detectCompressionLanguage()`)。对于包含汉字但不包含假名的文本，检测器返回`zh` ；否则，它将返回`it`、 `pt-BR`、 `es`、 `de`、 `fr`、 `ru`、 `ja`、 `hu`和`id`中具有最多提示匹配的一个，而`en`当没有匹配的—文本时，它无法分类得到英语，从不`defaultLanguage`，并且`vi`永远不会被检测到，尽管样式附带`vi`文本。响应API主体保持在`input`中，它没有被采样，所以它得到`defaultLanguage`，然后是英语。当`messages`中没有用户消息包含文本或`autoDetect`关闭时，先应用`defaultLanguage` ，然后应用英语。 `languageConfig.enabled`关闭时，语言为英语—除非压缩组合应用于请求（分配给请求的路由组合的组合，或默认压缩组合chatCore回退到内置堆叠管道）：应用组合将为该请求打开`languageConfig.enabled`并从组合的语言包设置`defaultLanguage` （如果它是组合的包之一，则保存的值，否则组合的第一个包，默认为`en`），而保存的`autoDetect` （默认情况下打开）仍然适用。 Caveman 输入引擎为每个文本部分选择不同的规则包语言— ，并且在自动检测关闭的情况下，在`enabledPacks`上进行门控。
+输出式语言选择（`resolveOutputStyleLanguage()` in `outputStyles/apply.ts`）：在`languageConfig.enabled`开启的情况下， `autoDetect`从`messages`或响应`input`中采样人类用户文本，并运行 Caveman 引擎的语言检测器 (`detectCompressionLanguage()`)。它读取最新的带有文本的用户提示，或者当`cavemanOutputMode.cacheStableDecision`打开时可缓存请求的第一个提示。检测器返回包含汉字且不含假名的文本的`zh` ；否则，它将返回`it`、 `pt-BR`、 `es`、 `de`、 `fr`、 `ru`、 `ja`、 `hu`和`id`中具有最多提示匹配的一个，并且`en`当没有匹配的—文本时，它无法分类得到英语，从不`defaultLanguage`，并且`vi`永远不会被检测到，尽管样式附带`vi`文本。当请求没有人类用户文本，或者`autoDetect`关闭时，先应用`defaultLanguage` ，然后应用英语。 `languageConfig.enabled`关闭时，语言为英语—除非压缩组合应用于请求（分配给请求的路由组合的组合，或默认压缩组合chatCore回退到内置堆叠管道）：应用组合将为该请求打开`languageConfig.enabled`并从组合的语言包设置`defaultLanguage` （如果它是组合的包之一，则保存的值，否则组合的第一个包，默认为`en`），而保存的值`autoDetect` （默认打开）仍然适用。 Caveman 输入引擎为每个文本部分选择不同的规则包语言— ，并且在自动检测关闭的情况下，在`enabledPacks`上门控。
 
 样式×语言矩阵由`tests/unit/compression/output-styles-i18n-matrix.test.ts`固定：每个目录样式都需要测试的`BASELINE_LANGUAGES`中的一个条目；非语言环境门控的样式必须提供 pt-BR 翻译（语言环境门控`terse-cjk`不受此规则约束），除非它列在`KNOWN_ENGLISH_ONLY`中，它可能只包含根本没有翻译的样式—列出的具有任何翻译的样式无法通过测试；当样式丢失其`BASELINE_LANGUAGES`条目列出的语言时，该样式将无法通过测试。要添加样式，请参阅[EXTENDING_COMPRESSION.md](./EXTENDING_COMPRESSION.md#adding-an-output-style) 。
 

@@ -12,13 +12,13 @@
 | **Namesti (odpri VSX)**   | [Open VSX](https://open-vsx.org/extension/diegosouzapw/omnicopilot) — zahteva združljivega ponudnika jezikovnega modela in chat APIs |
 | **Vir / težave**          | [github.com/cheaper-inference/OmniCopilot](https://github.com/cheaper-inference/OmniCopilot) (MIT)                                   |
 | **Zahteva**               | koda VS 1.104 + (1.122 + za uporabo brez prijave GitHub ali načrta Copilot )                                                         |
-| **Trenutna izdaja**       | OmniCopilot v1.5.3 v obeh trgovinah (izdano 29.11.2026)                                                                              |
+| **Trenutna izdaja**       | OmniCopilot v1.5.5 v obeh trgovinah (izdano 2026-12-13)                                                                              |
 
 Shrani posnetek na** 2026-12-02 (13:25 UTC)** , trenutna izdaja:** 54.469 namestitev Marketplace** in** 23.856 odprtih prenosov VSX** . To so različne meritve trgovine, ne skupno število uporabnikov. Viri: [Marketplace](https://marketplace.visualstudio.com/items?itemName=diegosouzapw.omnicopilot) in [Open VSX API](https://open-vsx.org/api/diegosouzapw/omnicopilot/latest).
 
 Odprta razpoložljivost VSX sama po sebi ne zagotavlja združljivosti z vsakim urejevalnikom, ki uporablja ta register. Preverite urednikov klepet in podporo API za jezikovni model.
 
-> **Za klepet BYOK v kodi VS 1.122 + ni potrebna naročnina na Copilot.** Microsoft podpira klepet, orodja in MCP brez prijave GitHub, ko je ponudnik konfiguriran. Na kodi VS 1.104–1.121 razširitev še vedno deluje, vendar koda VS zahteva vpisan načrt Copilot. Vgrajeni predlogi in funkcije, ki temeljijo na vdelavah, ostanejo zunaj ponudnika API in še vedno zahtevajo Copilot; Copilot skrbniki Business/Enterprise lahko s pravilnikom onemogočijo ponudnike modelov tretjih oseb; fork prikazuje modele le, če implementira ponudnika klepeta API. Uporaba ponudnika navzgor lahko še vedno povzroči stroške. Oglejte si [opombe ob izdaji kode VS 1.122](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) in [vodnik po jezikovnem modelu](https://code.visualstudio.com/docs/agent-customization/language-models).
+> **Za klepet BYOK v kodi VS 1.122 + ni potrebna naročnina na Copilot.** Microsoft podpira klepet, orodja in MCP brez prijave GitHub, ko je ponudnik konfiguriran. Na kodi VS 1.104–1.121 razširitev še vedno deluje, vendar koda VS zahteva vpisan načrt Copilot. Vgrajeni predlogi in funkcije, ki temeljijo na vdelavah, ostanejo zunaj ponudnika API in še vedno potrebujejo Copilot; Copilot skrbniki Business/Enterprise lahko s pravilnikom onemogočijo ponudnike modelov tretjih oseb; fork prikazuje modele le, če implementira ponudnika klepeta API. Uporaba ponudnika navzgor lahko še vedno povzroči stroške. Oglejte si [opombe ob izdaji kode VS 1.122](https://code.visualstudio.com/updates/v1_122#_use-byok-without-a-github-sign-in) in [vodnik po jezikovnem modelu](https://code.visualstudio.com/docs/agent-customization/language-models).
 
 ---
 

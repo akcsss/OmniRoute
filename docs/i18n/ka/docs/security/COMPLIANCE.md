@@ -103,29 +103,22 @@ CREATE TABLE IF NOT EXISTS audit_log (
 `status` და `request_id` სვეტებისთვის. ძველ მონაცემთა ბაზებში არარსებული სვეტები
 საჭიროებისამებრ ემატება `ALTER TABLE`-ის მეშვეობით.
 
-## შენახვის ვადები და გასუფთავება
+## შეკავება და გასუფთავება
 
-მოქმედებს შენახვის ორი განცალკევებული პერიოდი:
+დაფასებულია ორი ცალკე შესანახი ფანჯარა:
 
-| გარემოს ცვლადი              | ნაგულისხმევი მნიშვნელობა | ვრცელდება შემდეგზე                                                |
-| --------------------------- | ------------------------ | ----------------------------------------------------------------- |
-| `APP_LOG_RETENTION_DAYS`    | `7`                      | `audit_log`, `mcp_tool_audit`                                     |
-| `CALL_LOG_RETENTION_DAYS`   | `7`                      | `usage_history`, `call_logs`, `proxy_logs`, `request_detail_logs` |
-| `CALL_LOGS_TABLE_MAX_ROWS`  | `100000`                 | `call_logs`-ისთვის მწკრივების მაქსიმალური რაოდენობის შეზღუდვა     |
-| `PROXY_LOGS_TABLE_MAX_ROWS` | `100000`                 | `proxy_logs`-ისთვის მწკრივების მაქსიმალური რაოდენობის შეზღუდვა    |
+| Env var                     | ნაგულისხმევი | ეხება                                                             |
+| --------------------------- | ------------ | ----------------------------------------------------------------- |
+| `APP_LOG_RETENTION_DAYS`    | `7`          | `audit_log`, `mcp_tool_audit`                                     |
+| `CALL_LOG_RETENTION_DAYS`   | `7`          | `usage_history`, `call_logs`, `proxy_logs`, `request_detail_logs` |
+| `CALL_LOGS_TABLE_MAX_ROWS`  | `100000`     | მწკრივი ქუდის მორთვა `call_logs` სთვის                            |
+| `PROXY_LOGS_TABLE_MAX_ROWS` | `100000`     | მწკრივი ქუდის მორთვა `proxy_logs` სთვის                           |
 
-`cleanupExpiredLogs()` ასრულებს შენახვის ვადების შემოწმებას. ის სერვერის გაშვებისას
-გამოიძახება `src/instrumentation-node.ts`-იდან. ყოველი გაშვება აღრიცხავს
-`compliance.cleanup` აუდიტის მოვლენას, თითოეული ცხრილიდან წაშლილი ჩანაწერების რაოდენობით. Proxy/call
-ჟურნალების შემცირება პაკეტებად სრულდება (`BATCH_SIZE = 5000`), რათა თავიდან იქნეს აცილებული ჩაწერის ხანგრძლივი ბლოკირებები.
+`cleanupExpiredLogs()` აწარმოებს შეკავების პასს. ის დაგეგმილია სერვერის გაშვების შემდეგ `src/instrumentation-node.ts` დან მოლოდინის გარეშე, ასე რომ, გაშვება არ ელოდება დიდი ვადაგასული `usage_history` ბექლოგის შეკრებას და წაშლას. საშვი გადის ფონზე თითო განცხადებაში ერთი UTC დღე და იძლევა დღეებს შორის (ყოველი დღის შეკრება და წაშლა კვლავ სინქრონულად შესრულდება SQLite ზე) და დაგეგმილი შენახვის საშვი სერიულირდება მის უკან გადაფარვის ნაცვლად. Each run logs a `compliance.cleanup` audit event with the per-table delete counts, and the usage-history pass logs one progress line per deleted day. Proxy log trimming is batched (`BATCH_SIZE = 5000`) to avoid long write locks. Expired `call_logs` rows and rows over the `call_logs` cap are deleted 500 at a time. The pass yields to the event loop after each of these batches, so requests are served in between.
 
-მოთხოვნების ისტორიის ხელით გასუფთავება შენახვის ვადების მექანიზმისგან განცალკევებულია. Request Logs
-გვერდი იძახებს `POST /api/settings/purge-request-history`-ს, რომელიც შლის `call_logs`-ს,
-ძველ `request_detail_logs`-ს და მოთხოვნის ლოკალურ არტეფაქტებს
-`${DATA_DIR}/call_logs/`-ის ქვეშ.
+Manual request-history cleanup is separate from retention. The Request Logs page calls `POST /api/settings/purge-request-history`, which deletes `call_logs`, legacy `request_detail_logs`, and local request artifacts under `${DATA_DIR}/call_logs/`.
 
-ნაგულისხმევი მნიშვნელობები განსაზღვრულია `src/lib/logEnv.ts`-ში
-(`DEFAULT_APP_LOG_RETENTION_DAYS = 7`, `DEFAULT_CALL_LOG_RETENTION_DAYS = 7`).
+ნაგულისხმევი განსაზღვრულია `src/lib/logEnv.ts` ში (`DEFAULT_APP_LOG_RETENTION_DAYS = 7`, `DEFAULT_CALL_LOG_RETENTION_DAYS = 7`).
 
 ## `noLog` უარის თქმა (თითო API გასაღები)
 

@@ -97,7 +97,7 @@ A integridade do lado do servidor verifica o código Claude oficial CLI calcula 
 
 1. Serializar o corpo com espaço reservado `cch=00000;`
 2. Crie a vista de hash com duas substituições de texto simples, por esta ordem (`hashView()`):
-   - cada correspondência de `/"model":"[^"]*"/g` passa a ser `"model":""` — a correspondência para no primeiro `"`, pelo que um valor com uma aspa de escape (`"model":"a\"b"`) é esvaziado apenas até essa cotação, como o cliente faz
+   - every match of `/"model":"[^"]*"/g` becomes `"model":""` — the match stops at the first `"`, so a value with an escaped quote (`"model":"a\"b"`) is emptied only up to that quote, as the client does
    - cada correspondência de `/"max_tokens":\d+,|,?"max_tokens":\d+/g` é removida — apenas valores numéricos, a qualquer profundidade
 3. `xxhash64(view_bytes, seed) & 0xFFFFF`
 4. Hexadecimal minúsculo de 5 caracteres com preenchimento de zero
@@ -123,12 +123,12 @@ Aplicado a: blocos `system`, todos `messages[].content` e `tools[].description` 
 
 Para relés Anthropic de terceiros que apenas aceitam tráfego de "código Claude real":
 
-- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.280 (external, sdk-cli)"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.112.1"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.3.0"`
+- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.347 (external, sdk-cli)"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.128.0"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.12.1"`
 - `anthropic-beta = "claude-code-20250219,interleaved-thinking-2025-05-14,effort-2025-11-24"` por defeito
-- A alternância "Ativar beta de pensamento redigido" por ligação adiciona `redact-thinking-2026-02-12` quando um upstream compatível CC requer especificamente fluxos de pensamento redigidos
-- A alternância "Ativar visualização de pensamento resumido" por ligação armazena `providerSpecificData.requestDefaults.summarizeThinking` e adiciona `display: "summarized"` a CC Pedidos de pensamento compatíveis que ainda não definiram um modo de visualização
+- The per-connection "Enable redact-thinking beta" toggle adds `redact-thinking-2026-02-12` when a CC Compatible upstream specifically requires redacted thinking streams
+- The per-connection "Enable summarized thinking display" toggle stores `providerSpecificData.requestDefaults.summarizeThinking` and adds `display: "summarized"` to CC Compatible thinking requests that did not already set a display mode
 - `CONTEXT_1M_BETA_HEADER = "context-1m-2025-08-07"` (família Opus/Sonnet 4. x)
 - Caminho padrão: `/v1/messages?beta=true`
 
@@ -142,7 +142,7 @@ Módulos irmãos no mesmo pacote:
 
 ## Antigravity furtivo
 
-Os pedidos Antigravity preservam o texto do chamador byte a byte. OmniRoute não insere caracteres de largura zero nos prompts ou ferramentas rename/inject para imitar um cliente IDE.
+Os pedidos Antigravity preservam o texto do chamador byte a byte. OmniRoute não insere caracteres de largura zero em prompts ou ferramentas rename/inject para imitar um cliente IDE.
 
 ### `antigravityHeaderScrub.ts`
 
@@ -152,34 +152,34 @@ Tira marcadores SDK inoxidáveis (`x-stainless-lang`, `x-stainless-package-versi
 
 `ANTIGRAVITY_CREDITS=always` rotas (consumidas por `open-sse/executors/antigravity.ts`)** cada** solicitar através de Antigravity AI Credit Overages (créditos Google pagos) em vez de permitir que a quota de nível gratuito de Google bloqueie as coisas. Isto está documentado como um recurso, mas é** o relatório de violação de ToS mais comum que vemos** — múltiplas contas Google Ultra foram banidas do `403 / "service disabled for ToS violation" / insufficient_quota` depois de funcionarem durante algumas horas com `=always`.
 
-A aplicação upstream está ativada** lado de Google** , nada que OmniRoute possa evitar. O nome da variável env e os documentos existentes fazem com que esta pareça um botão seguro para rodar; não é.
+A aplicação upstream está ativada** lado de Google** , nada que OmniRoute possa impedir. O nome da variável env e os documentos existentes fazem com que esta pareça um botão seguro para rodar; não é.
 
 **Porque é que isto atrai a deteção de abuso de forma mais agressiva do que o uso apenas no nível gratuito:**
 
 - Os gastos automatizados sustentados numa única conta Google são sinalizados de forma diferente dos hits-quota-e-stops de nível gratuito.
-- Os excedentes de crédito não têm limite de taxa, pelo que um cliente mal configurado pode queimar várias centenas USD em minutos e parecer revenda de chaves API ou tráfego de bot.
+- Credit overages have no rate ceiling, so a misconfigured client can burn through several hundred USD in minutes and look like API-key resale or bot traffic.
 - Vários utilizadores OmniRoute a atingir créditos excedentes em paralelo do mesmo IP externo compõem o sinal.
 
 **Postura recomendada:**
 
 1. Mantenha o `ANTIGRAVITY_CREDITS=off` padrão, a menos que a operadora aceite explicitamente o risco de crédito pago e de execução de conta. `retry` envia primeiro o pedido normal e injeta créditos no máximo uma vez após uma quota elegível 429; `always` injeta créditos no primeiro pedido.
-2. **Distribuir a carga entre os fornecedores via Auto-Combo** (`model: "auto"` ou `kr/glm/etc` -combo) em vez de saturar uma única conta Antigravity.
+2. **Distribuir a carga entre fornecedores via Auto-Combo** (`model: "auto"` ou `kr/glm/etc` -combo) em vez de saturar uma única conta Antigravity.
 3. **Definir limites RPM por ligação** na página de edição do fornecedor Antigravity (Dashboard → Providers → Antigravity → connection → rate limit). 30–60 RPM é um limite superior defensável para uma utilização sustentada.
 4. **Utilizar rede upstream estável e controlada pelo operador** e evite partilhar uma conta com utilizadores ou cargas de trabalho não relacionadas.
-5. **Se banido** : recurso via `support.google.com` → "Restaurar acesso Workspace/Account " com o corpo de resposta `quota_exceeded` / `service disabled` exacto Google enviado. A restauração não é garantida.
+5. **Se banido** : recurso via `support.google.com` → "Restaurar acesso Workspace/Account " com o corpo de resposta `quota_exceeded` / `service disabled` exato Google enviado. A restauração não é garantida.
 
-A referência ambiental documenta as implicações da conta e dos gastos de cada modo de créditos.
+A referência ambiental documenta as implicações de conta e gastos de cada modo de créditos.
 
 #### Não apenas `=always`: Antigravity OAuth encaminhamento em geral
 
-As suspensões não se limitam aos excedentes de crédito. Os relatórios de novembro de 2026 (#19223, #19266) descrevem várias contas Google suspensas durante o encaminhamento pelos fornecedores `antigravity` e `agy` (Antigravity CLI), com:
+As suspensões não se limitam aos excedentes de crédito. Relatórios de novembro de 2026 (#19223, #19266) descrevem várias contas Google suspensas durante o roteamento pelos provedores `antigravity` e `agy` (Antigravity CLI), com:
 
 ```
 403: This service has been disabled in this account for violation of Terms of Service.
 Please submit an appeal to continue using this product.
 ```
 
-Ambos os fornecedores se autenticam com a sessão OAuth do produto Antigravity, que é o caso que o aviso de risco do painel ("Este fornecedor utiliza o seu produto oficial session/OAuth, que não está autorizado para utilização proxy/router ") avisa antes de ser adicionada uma ligação. Nenhuma das recomendações acima referidas autoriza esta utilização; apenas reduzem a quantidade de tráfego que uma conta transporta.
+Ambos os provedores se autenticam com a sessão OAuth do produto Antigravity, que é o caso que o aviso de risco do painel ("Este provedor usa seu produto oficial session/OAuth, que não está autorizado para uso proxy/router ") avisa antes de uma conexão ser adicionada. Nenhuma das recomendações acima referidas autoriza esta utilização; apenas reduzem a quantidade de tráfego que uma conta transporta.
 
 **Interfaces API autorizadas para modelos Gemini.** Google oferece acesso programático ao Gemini através do seu APIs, que OmniRoute suporta como fornecedores de chaves API comuns:
 
@@ -188,15 +188,39 @@ Ambos os fornecedores se autenticam com a sessão OAuth do produto Antigravity, 
 | `gemini`         | Gemini (Google AI Estúdio) | Gemini API do Google AI Studio (nível gratuito disponível)                        |
 | `vertex`         | Vértice AI                 | Conta de serviço JSON, token de acesso OAuth ou chave API Vertex Express (Gemini) |
 
-Estes fornecedores utilizam as credenciais Google Issues para o acesso API, ao contrário da sessão do produto Antigravity. Não tornam todas as utilizações conformes nem eliminam o risco de aplicação: cada uma é regida pelos seus próprios termos, que o operador deve verificar para a sua implantação. Por exemplo, os [Termos de Serviço Adicionais Gemini API](https://ai.google.dev/gemini-api/terms) apenas permitem Serviços Pagos quando os clientes API são disponibilizados aos utilizadores no Espaço Económico Europeu, na Suíça ou no Reino Unido, e o conteúdo enviado para os Serviços Não Pagos pode ser utilizado para melhorar os produtos do Google. Em vez disso, o Vertex AI enquadra-se nos termos do Google Cloud ( [Termos Específicos do Serviço](https://cloud.google.com/terms/service-terms) ). Os preços e as quotas seguem os termos API, em vez de uma assinatura Antigravity.
+Estes fornecedores utilizam as credenciais Google Issues para o acesso API, ao contrário da sessão do produto Antigravity. Não tornam todas as utilizações conformes nem eliminam o risco de aplicação: cada uma é regida pelos seus próprios termos, que o operador deve verificar para a sua implantação. Por exemplo, os [Termos de Serviço Adicionais Gemini API](https://ai.google.dev/gemini-api/terms) permitem apenas Serviços Pagos quando os clientes API são disponibilizados para usuários no Espaço Econômico Europeu, na Suíça ou no Reino Unido, e o conteúdo enviado para Serviços Não Pagos pode ser usado para melhorar os produtos do Google. Em vez disso, o Vertex AI enquadra-se nos termos do Google Cloud ( [Termos Específicos do Serviço](https://cloud.google.com/terms/service-terms) ). Os preços e as quotas seguem os termos API, em vez de uma assinatura Antigravity.
 
-Os operadores que pretendam evitar as suspensões Antigravity descritas acima devem encaminhar o tráfego Gemini através de um destes fornecedores em vez do `antigravity` / `agy`, após verificarem se a sua utilização se enquadra nos termos do fornecedor.
+Operators who want to avoid the Antigravity suspensions described above should route Gemini traffic through one of these providers instead of `antigravity` / `agy`, after checking that their use fits the provider's terms.
 
 Pontos de toque:
 
 - `open-sse/executors/antigravity.ts` — lê `process.env.ANTIGRAVITY_CREDITS`
 - canalização de credenciais `src/lib/oauth/providers/antigravity.ts` —
 - Relatório original do incidente: Discussão [#1183](https://github.com/cheaper-inference/OmniRoute/discussions/1183)
+
+### Sidecar Go TLS opcional para o perfil `cli`
+
+O sinalizador de recursos `ANTIGRAVITY_GO_TLS_TRANSPORT_ENABLED` (padrão `false`) envia os pedidos HTTP de saída do perfil do cliente `cli` dos fornecedores `antigravity` e `agy` através de um pequeno auxiliar Go, de modo que o handshake TLS e o enquadramento HTTP/1.1 vêm da biblioteca padrão do Go, tal como fazem para o próprio Antigravity CLI. Outros perfis de clientes e outros fornecedores nunca o utilizam. Foi enviado em #21477 como um transporte opcional (revisão de suporte: #22565) e não altera as notas de risco da conta acima.
+
+**Ambientes suportados**
+
+- O auxiliar é um binário separado criado a partir `open-sse/native/antigravity-go-tls/` com Go 1.22 ou mais recente, para a plataforma do host de compilação quando é Linux, macOS ou Windows em x64 ou arm64. `npm run build` constrói-o quando `go` está no PATH e copia-o para o pacote independente; sem Go, a compilação regista `Antigravity Go TLS sidecar skipped` e continua. Numa verificação de origem, `npm run build:native:antigravity-go-tls` cria-o no local.
+- No arranque, OmniRoute procura `open-sse/native/antigravity-go-tls/build/antigravity-go-tls` (`antigravity-go-tls.exe` em Windows) na raiz da aplicação: a raiz do projeto definida em `next.config.mjs` ou o diretório de `server.js` na compilação independente.
+- As imagens construídas a partir do repositório `Dockerfile` não contêm o auxiliar, porque a fase de construção não tem um conjunto de ferramentas Go. Aí a bandeira não tem qualquer efeito.
+
+**Limitações conhecidas**
+
+- O auxiliar é iniciado apenas quando o servidor é inicializado, pelo que, para ativar o sinalizador, é necessário reiniciar.
+- Se o binário estiver em falta, não reportar como pronto em 5 segundos ou sair mais tarde, os pedidos utilizarão o caminho `fetch` padrão. OmniRoute não reinicia o auxiliar até que o servidor seja reiniciado.
+- Um pedido também utiliza o caminho `fetch` padrão quando passa por um proxy de retransmissão ou por um proxy cujo esquema não é `http`, `https`, `socks5` ou `socks5h`, quando o seu corpo é um stream ou `FormData`, ou quando necessita de um despachante personalizado ou de fixação DNS.
+- Um pedido regressa ao caminho `fetch` padrão quando nunca chega ao auxiliar ou quando o auxiliar reporta um erro que mostra que nada foi enviado a montante: ligação recusada, host não encontrado, um certificado TLS rejeitado, uma configuração de proxy inutilizável ou metadados de pedido que não podem ser lidos. Um pedido que o chamador cancelou, um destino bloqueado pelo guarda de saída e um redireccionamento que o pedido não permite falhar. Após qualquer outro erro, incluindo tempos limite, apenas os pedidos `GET`, `HEAD` e `OPTIONS` são repetidos; qualquer outro pedido, como o chat `POST`, falha em vez de ser enviado duas vezes.
+- O auxiliar apenas escuta `127.0.0.1`, numa porta atribuída pelo OS e apenas aceita pedidos que carreguem o token OmniRoute lhe passa no arranque.
+
+Pontos de toque:
+
+- `open-sse/utils/antigravityGoFetch.ts` — quais os pedidos que usam o auxiliar e as regras de fallback
+- pesquisa binária `open-sse/utils/antigravityGoTlsStartup.ts` — e inicialização
+- `scripts/build/build-antigravity-go-tls.mjs` — a compilação opcional
 
 ---
 
@@ -269,14 +293,16 @@ Todos os endpoints MITM requerem autenticação de gestão (`requireCliToolsAuth
 
 | Variável            | Predefinição                                  |
 | ------------------- | --------------------------------------------- |
-| `CLAUDE_USER_AGENT` | `claude-cli/2.1.280 (external, cli)`          |
-| `CODEX_USER_AGENT`  | `codex-cli/0.155.0 (Windows 10.0.26200; x64)` |
-| `GITHUB_USER_AGENT` | `GitHubCopilotChat/0.54.0`                    |
-| `KIRO_USER_AGENT`   | `AWS-SDK-JS/3.0.0 kiro-ide/1.0.0`             |
+| `CLAUDE_USER_AGENT` | `claude-cli/2.1.347 (external, cli)`          |
+| `CODEX_USER_AGENT`  | `codex-cli/0.177.4 (Windows 10.0.26200; x64)` |
+| `GITHUB_USER_AGENT` | `GitHubCopilotChat/1.0.126`                   |
+| `KIRO_USER_AGENT`   | _(desativado; ver nota abaixo)_               |
 | `QODER_USER_AGENT`  | `Qoder-Cli`                                   |
-| `CURSOR_USER_AGENT` | `Cursor/3.4`                                  |
+| `CURSOR_USER_AGENT` | `Cursor/3.34.23`                              |
 
 Consumed by `open-sse/executors/base.ts::buildHeaders()` via dynamic lookup. **Bump these when providers release new CLI versions** — stale UA strings start getting rejected as outdated clients.
+
+Kiro constrói a sua identidade em `open-sse/shared/kiroIdentity.ts` (`KiroIDE-<version>-<machineId>`, o machineId um hash do identificador da conta) e aplica `KIRO_USER_AGENT` em `open-sse/executors/kiro.ts` apenas quando nomeia uma versão Kiro IDE mais recente que o pin. Para seguir um aumento de versão Kiro, defina `KIRO_IDE_VERSION`.
 
 ## Comutadores do modo de compatibilidade com CLI (secção 13 de `.env.example`)
 

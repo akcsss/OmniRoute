@@ -57,11 +57,21 @@ Potek dela npm-publish ne objavlja več neposredno: zažene zapakirano arhivsko 
 
 **Priročnik z zlomljenimi artefakti (nespremenjen):** `npm deprecate omniroute@<bad> "<reason> — use <fixed>"` kot privzeti refleks (minute, reverzibilen); `npm unpublish` samo znotraj okna 72h/no-dependents in nikoli kot prva poteza. Docker: nikoli ne prepišite oznake različice — rollback ponovno kaže `latest` na zadnji dober izvleček.
 
-**Docker Hub `latest` (potreben pri vsaki stabilni objavi SemVer ):** potek dela `docker-publish` mora označiti** oboje** `X.Y.Z` in ko se `should-promote-latest.sh` strinja, je to najvišja stabilna SemVer, `:latest` z** isti digest** . Po opravilu: Hub `latest` digest je enak novemu SemVer digestu in `last_updated` premaknjen. Ne pustite `:latest` na starejši gradnji, medtem ko opombe ob izdaji govorijo o popravkih, ki obstajajo samo na git-u. Hitri začetki za sestavljanje uporabite `:latest`; GitOps bi moral še naprej pripenjati `X.Y.Z`. Oglejte si [kanale za izdajo Docker](../guides/DOCKER_GUIDE.md#release-channels) in #10317.
+**Docker Hub `latest` (potreben pri vsaki stabilni objavi SemVer ):** potek dela `docker-publish` mora označiti** oboje** `X.Y.Z` in, ko se `should-promote-latest.sh` strinja, je to najvišja stabilna SemVer, `:latest` z** isti digest** . Po opravilu: Hub `latest` digest je enak novemu SemVer digestu in `last_updated` premaknjen. Ne pustite `:latest` na starejši gradnji, medtem ko opombe ob izdaji govorijo o popravkih, ki obstajajo samo na git-u. Hitri začetki za sestavljanje uporabite `:latest`; GitOps bi moral še naprej pripenjati `X.Y.Z`. Oglejte si [kanale za izdajo Docker](../guides/DOCKER_GUIDE.md#release-channels) in #10317.
 
-**Repozitorij organizacije Docker Hub (`cheaperinference/omniroute`):** Središče Docker ne more premikati repozitorija med imenskimi prostori, zato `diegosouzapw/omniroute` hrani svojo zgodovino vlekov in vsako izdajo, opravilo `mirror-org-dockerhub` `docker-publish` pa kopira vsako izdano različico (in `:latest` ko je povišan) iz `ghcr.io/cheaper-inference/omniroute` v repozitorij organizacije. Potrebuje skrivnosti `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` ; brez njih ostane opravilo zeleno z opozorilom "Docker Hub org mirror skipped" in drugi registri objavljajo normalno. Če želite tam pozneje objaviti izdano različico, zaženite** Dejanja → Zrcaljenje slike Docker v Docker Hub org → Run workflow** z `version=X.Y.Z` (in `promote_latest` za najvišjo stabilno različico): kopira obstoječe slike, brez ponovne gradnje. Pregled Docker Hub tega repozitorija je nastavljen ročno: API, ki ga ureja, zavrača žetone za dostop organizacije.
+**Docker Hub organization repository (`cheaperinference/omniroute`):** Docker Hub cannot move a repository between namespaces, so `diegosouzapw/omniroute` keeps its pull history and every release, and the `mirror-org-dockerhub` job of `docker-publish` copies each released version (and `:latest` when promoted) from `ghcr.io/cheaper-inference/omniroute` to the organization repository. It needs the `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` secrets; without them the job stays green with a "Docker Hub org mirror skipped" warning and the other registries publish normally. To publish a released version there later, run **Actions → Mirror Docker image to the Docker Hub org → Run workflow** with `version=X.Y.Z` (and `promote_latest` for the highest stable version): it copies the existing images, no rebuild. That repository's Docker Hub overview is set by hand: the API that edits it rejects Organization Access Tokens. Paste the contents of `deploy/dockerhub/README.md`, the same file the publish workflow sends to `diegosouzapw/omniroute`.
 
 Isti potek dela tudi kopira vsako izdajo v podedovani paket GHCR `ghcr.io/diegosouzapw/omniroute` do 30. junija 2027, tako da se namestitve, ki so še vedno pripete nanj, posodabljajo; njegov indeks nosi opis "premaknjeno v `ghcr.io/cheaper-inference/omniroute`". Potrebuje skrivnost `GHCR_LEGACY_TOKEN` (klasičen žeton osebnega dostopa `diegosouzapw` z `write:packages`); brez njega to opravilo preskoči z opozorilom "Legacy GHCR mirror skipped".
+
+### Slika kandidata za zamrznjeno izdajo
+
+`docker-publish` preskoči potiske v izdajno vejo, ko preneha biti privzeta veja. Pred označevanjem zaženite ročno** Slika kandidata Docker** z `ref` nastavljenim na vejo zamrznjene izdaje ali polno potrditev SHA. Delovni tok zgradi sliko, preizkusi prijavo in gesla ter privzeto ohrani sliko kot artefakt 3-dnevnega delovanja, ne da bi jo objavil.
+
+### Slika tržnice DigitalOcean
+
+Ko potek dela doseže privzeto vejo, lahko [potek dela slike DigitalOcean Marketplace](../../.github/workflows/digitalocean-marketplace.yml) sledi uspešnemu** Objavi v središču Docker** teči za stabilno oznako. Spremenljivka skladišča `DO_MARKETPLACE_AUTO` je privzeto nastavljena na ročno odpošiljanje samo, če ni nastavljena ali `off`. Uporabite `build` za posnetek in preizkus dima HTTPS ali `submit`, da pošljete tudi preizkušeni posnetek v pregled. Samodejni zagoni preskočijo različice z obstoječim posnetkom.
+
+Ročno odpošljite različico izdaje za vnovično izdelavo. Privzete gradnje `submit=false` in dimni testi; `submit=true` tudi predloži. Oba sprožilca zahtevata ujemajoče se izvlečke za oznako izdaje in `cheaperinference/omniroute:latest`. Oglejte si [komplet slik](../../deploy/digitalocean/README.md) za poverilnice in preverjanje seznama.
 
 ## Hitra pot za nujne popravke (oznaka `hotfix`)
 
@@ -93,7 +103,7 @@ preskočijo matriko E2E brez kakršne koli oznake.
 - [ ] Vsi odprti elementi Linear/issue za to različico so zaprti ali potisnjeni na naslednji mejnik
 - [ ] CI zelena na veji `release/vX.Y.0`
 - [ ] V kodi ni oznak `TODO(release)` : `grep -r "TODO(release)" src/ open-sse/`
-- [ ] osnovna slika Docker posodobljena (trenutno `node:24.15.0-trixie-slim`)
+- [ ] Docker `runtime-os` osnovna slika posodobljena (trenutno `cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd`)
 
 ### Različica in dnevnik sprememb
 
@@ -122,8 +132,8 @@ preskočijo matriko E2E brez kakršne koli oznake.
 - [ ] `npm run test:vitest` — pass (strežnik MCP, autoCombo, predpomnilnik)
 - [ ] `npm run test:coverage` — vrata 60/60/60/60 zadovoljen (statements/lines/functions/branches)
 - [ ] `npm run test:integration` — pass (če se spremembe dotaknejo DB / handlers)
-- [ ] `npm run test:combo:matrix` — prehod (matrika kombinirane strategije: deterministično dokaže odločitve o izbiri vseh 22 strategij javnega usmerjanja; zažene se ob dotiku kombiniranega usmerjanja, resolucije strategije ali nadomestne logike)
-- [ ] `RUN_COMBO_LIVE=1 npm run test:combo:live` —**optional/manual** (zaprt realni navzgor dim; izvira posnetek DB samo za branje iz VPS `root@192.168.0.15`; zadene prave ponudnike, stane kredite; nikoli ne teče v CI; čisto preskoči brez vrat)
+- [ ] `npm run test:combo:matrix` — prehod (matrika kombinirane strategije: deterministično dokaže odločitve o izbiri vseh 22 javnih strategij usmerjanja; zažene se ob dotiku kombiniranega usmerjanja, resolucije strategije ali nadomestne logike)
+- [ ] `RUN_COMBO_LIVE=1 npm run test:combo:live` —**optional/manual** (zaprt realni navzgor dim; izvira posnetek DB samo za branje iz VPS `root@192.168.0.15`; zadene prave ponudnike, stane kredite; nikoli ne deluje v CI; čisto preskoči brez vrat)
 - [ ] `npm run test:combo:live:vps` —**optional/manual** (Phase-3 VPS live smoke: 7 scenarijev HTTP proti strežniku `.15` v živo prek navadnega vozlišča ESM; zahteva `ssh root@192.168.0.15`; creates/deletes samo kombinacije `__live_test__*` ; zadene prave ponudnike; nikoli ne deluje v CI)
 - [ ] `npm run test:e2e` — pass (UI spremembe)
 - [ ] `npm run test:protocols:e2e` — pass (MCP/A2A spremembe)
@@ -165,10 +175,10 @@ Prelomne spremembe: dodajte nogo `BREAKING CHANGE:` ali `!` za obseg (npr. `feat
 
 ### i18n
 
-- [ ] `npm run i18n:check` zapusti stanje prevoda 0 — (`.i18n-state.json`) sinhronizirano z izvornimi dokumenti (brez zamaknjenih virov v strogem načinu; opozorilo o načinu opozorila je sprejemljivo za popravke dokumentov v zadnjem trenutku, vendar bi moralo biti 0 pred označevanjem)
+- [ ] `npm run i18n:check` zapusti stanje prevoda 0 — (`.i18n-state.json`) sinhronizirano z izvornimi dokumenti (v strogem načinu ni spremenjenih virov; opozorilo o načinu opozorila je sprejemljivo za popravke dokumentov v zadnjem trenutku, vendar bi moralo biti 0 pred označevanjem)
 - [ ] `npm run i18n:check-ui-coverage` zapusti 0 — vsake področne nastavitve UI na ali nad pragom 80 % pokritosti
 - [ ] `npm run i18n:sync-ui:dry` poroča o 0 manjkajočih ključih v vseh 66 ciljnih področnih nastavitvah (vseh področnih nastavitvah razen vira `en` )
-- [ ] Če so se izvorni angleški dokumenti spremenili, zaženite `npm run i18n:run` (zahteva `OMNIROUTE_TRANSLATION_API_KEY` v `.env`) pred označevanjem
+- [ ] Če so se izvirni angleški dokumenti spremenili, zaženite `npm run i18n:run` (zahteva `OMNIROUTE_TRANSLATION_API_KEY` v `.env`) pred označevanjem
 - [ ] Prevajalske prispevke je mogoče preložiti na naslednjo izdajo, če so manjši (sled v CHANGELOG)
 
 ### Migracije baz podatkov
@@ -190,7 +200,7 @@ Prelomne spremembe: dodajte nogo `BREAKING CHANGE:` ali `!` za obseg (npr. `feat
 - [ ] Če je dodan nov ponudnik: ustrezni izvajalec v `open-sse/executors/`
 - [ ] Če format ni OpenAI: prevajalnik v `open-sse/translator/`
 - [ ] Modeli, registrirani v `open-sse/config/providerRegistry.ts`
-- [ ] Preizkusi enot v `tests/unit/` zajemajo razvrščanje in usmerjanje ponudnikov
+- [ ] Preizkusi enot v `tests/unit/` zajemajo klasifikacijo in usmerjanje ponudnikov
 
 ### Namizje (Electron)
 
@@ -224,14 +234,14 @@ npm run build:release
   └─ writes dist/BUILD_SHA       (HEAD sentinel)
 ```
 
-Ali NOT zažene `npm run build` ki mu sledi ločen `npm run build:cli` za razmestitev — uporabite `npm run build:release`, ki v enem ukazu naredi čisto vnovično izgradnjo + sentinel.
+Ali NOT zažene `npm run build` ki mu sledi ločen `npm run build:cli` za razmestitev — uporabite `npm run build:release`, ki v enem ukazu izvede čisto vnovično izgradnjo + sentinel.
 
 ### Validacija artefakta
 
 - [ ] `npm run build:release` uspe in `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] `npm run check:pack-artifact` čisto — brez `app.__qa_backup`, `scripts/scratch`, `package-lock.json` ali drugih lokalnih ostankov
 - [ ] `dist/server.js` obstaja po izgradnji
-- [ ] Izbirni lokalni paketni izvajalni dim: `npm run dev:candidate -- validate` za `npm run dev:candidate -- build` zažene zapakirano arhivsko datoteko na izoliranem `DATA_DIR` in preveri `/api/health` + `/v1/models` (glejte [Prispevek Golden Path](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
+- [ ] Izbirno lokalno pakirano izvajanje: `npm run dev:candidate -- validate` za `npm run dev:candidate -- build` zažene zapakirano arhivsko datoteko na izoliranem `DATA_DIR` in preveri `/api/health` + `/v1/models` (glejte [Prispevek Zlata pot](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
 ### Označevanje in sprostitev
 
@@ -256,31 +266,31 @@ Razmestite veščine, uporabite lahek tok rsync — brez `npm pack`, brez `npm i
   - `/deploy-vps-akamai-cc` — Akamai VPS (69.164.221.35)
   - `/deploy-vps-both-cc` — oboje
 - [ ] Pred uvedbo potrdite `dist/BUILD_SHA` == `git rev-parse --short HEAD`
-- [ ] Build must run where `node_modules` is real (main checkout or `npm ci`'d worktree — NOT a symlinked worktree)
+- [ ] Zgradba se mora izvajati tam, kjer je `node_modules` resničen (glavno preverjanje ali `npm ci`'d delovno drevo — NOT simbolično povezano delovno drevo)
 - [ ] Razporejen primerek preizkusa dima:
   - Odprite `/dashboard/health` → preverite niz različice, ki se ujema z izdajo
   - Izvedite zahtevo `/v1/chat/completions` proti znanemu ponudniku
   - Preverite `/api/monitoring/health` vrne odklopnike `CLOSED`
-  - Confirm MCP transports respond (`/mcp` HTTP, `/mcp-sse` SSE)
+  - Potrdite odziv transportov MCP (`/mcp` HTTP, `/mcp-sse` SSE)
 
 ### Po izdaji
 
 - [ ] Zaženi `/capture-release-evidences-cc` (spretnost kode Claude )
   - Zajame WebP screenshots/recordings novih funkcij
   - Prilaga se opombam ob izdaji / objavi v spletnem dnevniku
-- [ ] Update GitHub Discussions / Discord with release announcement
+- [ ] Posodobite razprave GitHub / Discord z obvestilom o izdaji
 - [ ] Odprite mejnik za naslednjo različico
 - [ ] Če je kritično: pripnite razpravo ali objavo v `news.json` za pasico v aplikaciji
 
 ### Radarska javna izstrelitvena vrata
 
-The Radar announcement is intentionally committed with `active: false`. Aktivacija je ločena sprememba po dokazovanju vsakega spodnjega elementa:
+Radarska objava je namerno potrjena z `active: false`. Aktivacija je ločena sprememba po dokazovanju vsakega spodnjega elementa:
 
-- [ ] All stacked Radar PRs are merged and the release-tip CI is green
+- [ ] Vsi zloženi Radar PRs so združeni in konica za sprostitev CI je zelena
 - [ ] Razmestite in potrdite, da so radarski zasloni privzeto vidni in da sinhronizacija vira ostane nedejavna, dokler se ne prijavite
 - [ ] Zadimite `GET /planos`, `/termos`, `/privacidade` in `/reembolso` na imenovanem gostitelju radarja
 - [ ] Snemanje operaterja identity/contact/address in lastniški pravni pregled v zasebni storitvi
-- [ ] Exercise Stripe Checkout and the signed webhook in test mode only
+- [ ] Izvedite Stripe Checkout in podpisani webhook samo v testnem načinu
 - [ ] Izvedite eno šifrirano dostavo transakcijske e-pošte z odobrenim sender/domain
 - [ ] Dokažite obnovitev varnostne kopije in eno nadzorovano raziskavo z omejenim proračunom
 - [ ] Odobrite politiko pregleda BRL/PIX preden sprejmete dokaze o donaciji

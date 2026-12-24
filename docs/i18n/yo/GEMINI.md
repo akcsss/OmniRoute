@@ -5,7 +5,7 @@
 ---
 
 > **Orísun òtítọ́ kan ṣoṣo:** gbogbo àwọn òfin iṣẹ́ àkànṣe fún àwọn olùrànlọ́wọ́ AI wà nínú
-> [`AGENTS.md`](AGENTS.md). Ka gbogbo rẹ̀ kí o tó ṣe ìyípadà èyíkéyìí — ó ní àwọn Òfin Líle 23,
+> [`AGENTS.md`](../../../AGENTS.md). Ka gbogbo rẹ̀ kí o tó ṣe ìyípadà èyíkéyìí — ó ní àwọn Òfin Líle 23,
 > àwọn àyè ìdánilójú ànímọ́, àwọn àṣà kóòdù, àwọn òfin ìtọ́jú ibi-fáìlì / gbòǹgbò-repo, àwòrán ibi-ìpamọ́ náà
 > àti àwọn àkọsílẹ̀ ìráyè sí àyíká ìdàgbàsókè àdúgbò tí ó ti máa ń wà nínú fáìlì yìí tẹ́lẹ̀.
 

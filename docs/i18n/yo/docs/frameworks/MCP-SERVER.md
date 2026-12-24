@@ -4,9 +4,9 @@
 
 ---
 
-> Sẹ́ńbà Model Context Protocol pẹ̀lú irinṣẹ́ 110 fún ìdarí ipa-ọ̀nà, àpamọ́, ìfúnpọ̀, ìrántí, àwọn ọgbọ́n, aṣojú, àkójọpọ̀, Radar, àti àwọn iṣẹ́ orísun àyíká.
+> Olupin Ilana Ilana Awoṣe pẹlu awọn irinṣẹ 129 kọja ipa-ọna, kaṣe, funmorawon, iranti, awọn ọgbọn, aṣoju, adagun-odo, Radar, ati awọn iṣẹ orisun agbegbe.
 >
-> Orísun òtítọ́: `open-sse/mcp-server/server.ts` ṣe ìṣirò **àwọn irinṣẹ́ aláìlẹ́ẹ̀mejì 110** pẹ̀lú `countUniqueMcpTools()`: àwọn ìtumọ̀ àṣẹ 45 (tí ó ní àwọn irinṣẹ́ ìgbésí-ayé CCR mẹ́fà, ẹ̀ẹ̀mẹ́ta ti ọgbọ́n aṣojú, `omniroute_radar_catalog`, àti `omniroute_x_search`), pẹ̀lú ìrántí (3), àwọn ọgbọ́n (4), àwọn ọgbọ́n GitHub (3), àkójọpọ̀ (6), ṣíṣe bí eré (8), àwọn àfikún (8), Notion (6), Obsidian (22), àkójọ ọ̀rọ̀ abẹ́lé (3), àti àwọn irinṣẹ́ ìfúnpọ̀ méjì tí ó jẹ́ ti RTK nìkan.
+> Orisun otitọ: `open-sse/mcp-server/server.ts` ka awọn orukọ irinṣẹ ọtọtọ pẹlu `countUniqueMcpTools()`. O darapọ mọ awọn asọye canonical ni `schemas/tools.ts` pẹlu iranti, awọn ọgbọn, awọn ọgbọn aṣoju, awọn ọgbọn GitHub, adagun-odo, gamification, itanna, Notion, Obsidian, corpus agbegbe, funmorawon ati awọn modulu Rosebud. A ọpa telẹ ni siwaju ju ọkan module ka ni kete ti. Fun nọmba lọwọlọwọ, ṣiṣe `npm run facts -- --key=code.mcpTools` lati ibi isanwo orisun kan.
 
 ## Fifi sori ẹrọ
 
@@ -50,6 +50,8 @@ Olupin MCP ṣafihan awọn gbigbe mẹta, gbogbo wọn ṣe atilẹyin nipasẹ
 Gbigbe HTTP ti nṣiṣe lọwọ (`sse` tabi `streamable-http`) jẹ yiyan nipasẹ eto `mcpTransport`. Awọn gbigbe gbigbe tilekun awọn akoko ti o wa tẹlẹ lori irinna miiran.
 
 ### Wiwọle latọna jijin (iṣakoso-ofofo)
+
+[Ohun dukia Rosebud ati awọn irinṣẹ ere](../providers/ROSEBUD.md) nilo ijẹrisi iṣakoso ati olupe agbegbe tabi LAN. awọn ihamọ asopọ bọtini API tun lo.
 
 `/api/mcp/*` wa ninu ipele LOCAL_ONLY (`src/server/authz/routeGuard.ts`). Oluso ipa ọna mọ loopback ati igbẹkẹle awọn ẹlẹgbẹ LAN ikọkọ. Awọn alabara miiran le de ọdọ awọn gbigbe nigba ti atunto `/api/mcp/` fori ti ṣiṣẹ ati pe wọn ṣafihan `Authorization: Bearer <api-key>` kan pẹlu `mcp:connect`, `manage` tabi `admin`. Apejọ dasibodu ti o jẹri tun le ni itẹlọrun fun fori yii.
 
@@ -236,35 +238,26 @@ A ṣàlàyé wọn nínú `open-sse/mcp-server/tools/agentSkillTools.ts`. `src/
 
 Wo [AGENT-SKILLS.md](./AGENT-SKILLS.md) fún àkójọ kíkún àti bí àwọn aṣojú ìta ṣe ń lò ó.
 
-## Àwọn Framework Tó Jẹmọ́ (v3.8.0)
+## Awọn ilana ti o jọmọ (v3.8.0)
 
-Àkójọ irinṣẹ́ MCP tó wà lókè (àwọn irinṣẹ́ aláìlẹ́ẹ̀ke 110, tí `countUniqueMcpTools()` ṣírò) ni a mọ̀ọ́mọ̀
-fi ààlà sí àwọn iṣẹ́ routing/cache/compression/memory/skills/proxy/context-source ní àkókò ìṣiṣẹ́. Àwọn
-framework méjì tó sún mọ́ ọn wà pẹ̀lú olupin MCP nínú v3.8.0, a sì ṣe àkọsílẹ̀ wọn lọ́tọ̀ọ̀tọ̀:
+Akojopo ohun elo MCP loke (ti a ka nipasẹ `countUniqueMcpTools()`) jẹ imomose scoped si awọn iṣẹ ṣiṣe akoko routing/cache/compression/memory/skills/proxy/context-source. Ọkọ oju-omi kekere meji ti o wa lẹgbẹẹ olupin MCP ni v3.8.0 ati pe o jẹ akọsilẹ lọtọ:
 
-### Àwọn Aṣojú Cloud
+### Awọn aṣoju awọsanma
 
-Àwọn Aṣojú Cloud jẹ́ àwọn aṣojú AI fún kíkọ kóòdù tí ń ṣiṣẹ́ níta process (codex-cloud, cursor-cloud, devin, jules), tí a so mọ́
-OmniRoute nípasẹ̀ àwòṣe ìsopọ̀ kan náà tí a ń lò fún àwọn olùpèsè LLM. A ṣí wọn sílẹ̀ nípasẹ̀
-REST surface tiwọn (`/api/v1/agents/*`), wọn kò sì jẹ́ apá kan nínú àkójọ irinṣẹ́ MCP
-— pípè Aṣojú Cloud kan kì í lo ààlà MCP kan.
+Awọn Aṣoju Awọsanma jẹ awọn aṣoju ifaminsi AI kuro ni ilana (codex-cloud, cursor-cloud, devin, jules) ti a firanṣẹ sinu OmniRoute nipasẹ awoṣe asopọ kanna ti a lo fun awọn olupese LLM. Wọn ti farahan nipasẹ aaye REST tiwọn (`/api/v1/agents/*`) ati pe o jẹ** kii ṣe** apakan MCP katalogi irinṣẹ — pipe Aṣoju Awọsanma kan ko jẹ aaye MCP kan.
 
-- Ìmúṣẹ: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
-- Ìgbésí-ayé: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
-- Ìwé àkọsílẹ̀: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
+- Imuse: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- Igbesi aye: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
+- Iwe aṣẹ: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Àwọn Guardrail
+### Awọn ọna opopona
 
-Àwọn Guardrail jẹ́ àsẹ̀ ṣáájú/lẹ́yìn ìmúṣẹ (vision-bridge, pii-masker, prompt-injection)
-tí a fi sí inú pipeline ìbánisọ̀rọ̀. Wọn ń ṣiṣẹ́ kí a tó dé ipele irinṣẹ́/route MCP,
-wọ́n sì ń fi àwọn ìrúfin tó ní ìṣètò ránṣẹ́ sí pipeline àyẹ̀wò; a kì í pè wọ́n gẹ́gẹ́ bí irinṣẹ́ MCP.
+Awọn ọna opopona jẹ awọn asẹ pre/post-execution (afara-iran, ọpọ-masker, abẹrẹ kiakia) ti a lo ninu opo gigun ti epo iwiregbe. Wọn ṣiṣe ṣaaju ki ipele MCP tool/route ti de ati gbejade awọn irufin ti a ṣeto si opo gigun ti epo ayẹwo; a ko pe wọn bi irinṣẹ MCP.
 
-- Ìmúṣẹ: `src/lib/guardrails/`.
-- Ìwé àkọsílẹ̀: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
+- imuse: `src/lib/guardrails/`.
+- Iwe aṣẹ: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Nígbà tí o bá ń ṣàwárí àṣìṣe ìpè MCP kan tó dà bí ẹni pé a dínà rẹ̀, yẹ àkọsílẹ̀ àyẹ̀wò MCP méjèèjì wò
-(àwọn àkọsílẹ̀ `scope_denied:*`) àti ipa ọ̀nà àyẹ̀wò guardrail — guardrail kan lè kọ ìbéèrè kan
-**kí** ó tó dé ipele ìfipá-mú ààlà MCP rárá.
+Nigbati o ba n ṣatunṣe ipe MCP kan ti o han ni dina, ṣayẹwo mejeeji iwe iṣayẹwo MCP (awọn titẹ sii `scope_denied:*` ) ati itọpa iṣayẹwo awọn ẹṣọ — ibeere le jẹ kọ nipasẹ ẹṣọ kan** ṣaaju ki o to** o lailai Gigun awọn MCP dopin agbofinro Layer.
 
 ---
 
@@ -430,30 +423,30 @@ Lori HTTP/SSE, `open-sse/mcp-server/httpTransport.ts` ni bayi ṣe ipinnu `api_k
 
 ---
 
-## Ìdínkù Iye Àwọn Irinṣẹ́ (F4.3)
+## Idinku Cardinality Irinṣẹ (F4.3)
 
-Ìkópọ̀ àpèjúwe máa ń dín metadata irinṣẹ́ kọ̀ọ̀kan kù; **ìdínkù iye àwọn irinṣẹ́** lọ síwájú sí i nípa dídín _iye_ àwọn irinṣẹ́ tí a kéde rárá kù. Kíkéde àwọn irinṣẹ́ díẹ̀ nínú manifest `tools/list` máa ń dín iye token fún ìbéèrè kọ̀ọ̀kan tí model oníbàárà ń ná lórí katalogi irinṣẹ́ kù (ìkópọ̀ “layer 5”). Ìmúṣẹ náà jẹ́ àsẹ̀ aláìní-state pátápátá nínú `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), tí a so mọ́ lúpù ìforúkọsílẹ̀ nínú `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Apejuwe funmorawon isunki kọọkan ọpa ká metadata;** ọpa-kardinality idinku** lọ igbesẹ kan siwaju nipa idinku _melo_ irinṣẹ ti a kede rara. Ìpolówó àwọn irinṣẹ́ díẹ̀ nínú ìṣàfihàn `tools/list` ń dín àmi ìbéèrè lọ́wọ́ iye owó àwòkọ́ṣe oníbàárà tí ń sanwó fún àkátalógi irinṣẹ́ (ìfikọ̀ “Layer 5”). Imuse jẹ mimọ, àlẹmọ ti ko ni ipinlẹ ni `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), ti firanṣẹ sinu lupu iforukọsilẹ ni `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**A gbọ́dọ̀ yàn án kí ó tó ṣiṣẹ́, ó sì wà ní pípa ní àkọ́kọ́.** Àsẹ̀ náà máa ń ṣiṣẹ́ nìkan nígbà tí ó kéré tán ọ̀kan lára àwọn environment variable méjì bá ti jẹ́ ṣíṣètò; tí a kò bá ṣètò èyíkéyìí, gbogbo irinṣẹ́ 110 ni a ó kéde láìsí ìyípadà.
+**Jade wọle, pipa nipasẹ aiyipada.** Àlẹmọ nikan nṣiṣẹ nigbati o kere ju ọkan ninu awọn oniyipada ayika meji ti ṣeto; pẹlu bẹni ṣeto, gbogbo 129 irinṣẹ kede ko yipada.
 
-| Variable         | Ìpo                                                                                                             |
-| :--------------- | :-------------------------------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Àtòjọ-ìdènà — àwọn orúkọ irinṣẹ́ tí a fi àmì-comma yà, tí a máa ń yọ kúrò nínú `tools/list` ní gbogbo ìgbà       |
-| `MCP_TOOL_ALLOW` | Àtòjọ-ìfàyègbà — àwọn orúkọ irinṣẹ́ tí a fi àmì-comma yà; àwọn wọ̀nyí nìkan ni yóò kù, gbogbo èyí tó kù ni a ó yọ |
+| Ayípadà          | Ipo                                                                                     |
+| :--------------- | :-------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Blacklist — koma-yapa awọn orukọ irinṣẹ ti o jẹ silẹ nigbagbogbo lati `tools/list`      |
+| `MCP_TOOL_ALLOW` | Gba-akojọ — koma-yapa awọn orukọ irinṣẹ; nikan awọn wọnyi ye, ohun gbogbo ti wa ni silẹ |
 
-`deny` ní ipò àkọ́kọ́ ju `allow` lọ. A fi àmì-comma ya àwọn orúkọ, a gé ààyè àfikún wọn kúrò, a sì kọbi ara sí àwọn àkọsílẹ̀ òfo. Àwọn àpẹẹrẹ:
+`deny` gba ayo ju `allow`. Awọn orukọ ti yapa-koma-yapa, gige, ati awọn titẹ sii ofo ni a kọbikita. Awọn apẹẹrẹ:
 
 ```bash
-# Yọ irinṣẹ́ méjì kúrò nínú katalogi
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Kéde àwọn irinṣẹ́ ìdarí-ọ̀nà àti quota nìkan (ìpo àtòjọ-ìfàyègbà)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Bí a ṣe ń yọ àwọn irinṣẹ́ tí a ti ṣe àsẹ̀ sí kúrò:** ìforúkọsílẹ̀ máa ń ṣàṣeyọrí ní gbogbo ìgbà; lẹ́yìn náà, irinṣẹ́ tí profile kọ̀ ni a máa ń `.disable()` lórí handle MCP SDK, nítorí náà kò ní farahàn nínú `tools/list`, ṣùgbọ́n àsopọ̀ rẹ̀ á dúró ṣinṣin (mímú ṣiṣẹ́/pípa tó mọ́, kò sí àtúnforúkọsílẹ̀). Parser profile náà ni `readMcpToolProfileFromEnv(process.env)`, èyí tí ó máa ń dá `null` padà (kò sí àsẹ̀) nígbà tí variable méjèèjì bá ṣófo.
+**Bii a ṣe yọkuro awọn irinṣẹ filtered:** iforukọsilẹ nigbagbogbo ṣaṣeyọri; ohun elo ti profaili kọ lẹhinna `.disable()` d lori ọwọ MCP SDK, nitorina ko han ni `tools/list` ṣugbọn wiwi naa duro ni pipe ( enable/disable mimọ, ko si iforukọsilẹ). Atọka profaili jẹ `readMcpToolProfileFromEnv(process.env)`, eyiti o da `null` pada (ko si sisẹ) nigbati awọn vars mejeeji ba ṣofo.
 
-Ìrísí `ToolProfile` tó kúnrẹ́rẹ́ sí i lẹ́yìn `reduceToolManifest` tún ṣe àtìlẹ́yìn fún àsẹ̀ ìkóríta scope (`allowScopes`, pẹ̀lú ìbámu wildcard irú `read:*`) àti ààlà `maxTools` tó máa ń fúnni ní àbájáde kan náà ní gbogbo ìgbà, ṣùgbọ́n àwọn ìṣàkóso méjèèjì yìí nílò manifest kíkún ní àkókò ìforúkọsílẹ̀, a kò sì tíì mú wọn jáde nípasẹ̀ àwọn environment variable lónìí (hook ní ipele `tools/list` jẹ́ iṣẹ́ ìtẹ̀lé tí a ń tọpinpin). `estimateManifestTokens()` wà fún fífi iye token manifest ṣáájú àti lẹ́yìn ìdínkù wéra.
+Apẹrẹ `ToolProfile` ti o ni oro sii lẹhin `reduceToolManifest` tun ṣe atilẹyin sisẹ ikorita-ipin (`allowScopes`, pẹlu `read:*` -style wildcard tuntun) ati fila `maxTools` ipinnu ipinnu, ṣugbọn awọn knobs meji naa nilo ifihan kikun ni akoko iforukọsilẹ ati pe o jẹ** kii ṣe** farabalẹ nipasẹ awọn oniyipada ayika loni (kio `tools/list` -level jẹ atẹle atẹle). `estimateManifestTokens()` wa lati ṣe afiwe iye owo ami ifihan ifihan ṣaaju ati lẹhin idinku.
 
 ---
 

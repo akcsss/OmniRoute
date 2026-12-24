@@ -395,7 +395,7 @@ Server jätkab ilma terminalita.
 
 Salve režiim toetab macOS, Windows ja graafilisi Linux seansse. Salverežiim ei ava armatuurlauda automaatselt.
 
-Kasutage salve menüüd järgmiste toimingute tegemiseks.
+Kasutage salve menüüd järgmisteks toiminguteks.
 
 - Avage armatuurlaud.
 - Avage `/dashboard/logs`.
@@ -426,7 +426,7 @@ omniroute autostart disable
 
 ### Desinstallimine
 
-Kui te OmniRoute enam ei vaja, pakume puhtaks eemaldamiseks kahte kiiret skripti:
+Kui te ei vaja enam OmniRoute, pakume puhtaks eemaldamiseks kahte kiiret skripti:
 
 | Käsk                     | Tegevus                                                                                       |
 | ------------------------ | --------------------------------------------------------------------------------------------- |
@@ -605,28 +605,29 @@ post_install() {
 
 ### Keskkonnamuutujad
 
-| Muutuv                                  | Vaikimisi                     | Kirjeldus                                                                                                                                                              |
-| --------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JWT_SECRET`                            | _(automaatselt genereeritud)_ | JWT allkirjastamise salajane — genereeriti automaatselt esimesel käivitamisel ja jäi alles `server.env`; määrake see selgesõnaliselt, kui andmekataloog on lühiajaline |
-| `INITIAL_PASSWORD`                      | _(määramata)_                 | Esimene sisselogimisparool. npm/source installid algavad tähega `CHANGEME`: asendage see. Määramata: liitumisviisard                                                   |
-| `DATA_DIR`                              | `~/.omniroute`                | Andmekataloog (db, kasutus, logid)                                                                                                                                     |
-| `PORT`                                  | raamistiku vaikeseade         | Teenindusport (näidetes `20128` )                                                                                                                                      |
-| `HOSTNAME`                              | raamistiku vaikeseade         | Seo host (Docker vaikimisi `0.0.0.0`)                                                                                                                                  |
-| `NODE_ENV`                              | käitusaja vaikeseade          | Määra juurutamiseks `production`                                                                                                                                       |
-| `NEXT_PUBLIC_BASE_URL`                  | `http://localhost:20128`      | Avalik baas URL ilmus armatuurlauale ja avalikustati serverisse (asendab pärand `BASE_URL`)                                                                            |
-| `NEXT_PUBLIC_CLOUD_URL`                 | `https://omniroute.dev`       | Pilvesünkroonimise lõpp-punkti baas URL (asendab pärand `CLOUD_URL`)                                                                                                   |
-| `API_KEY_SECRET`                        | _(automaatselt genereeritud)_ | HMAC saladus loodud API võtmete jaoks — genereeriti automaatselt esimesel käivitamisel ja säilis `server.env`-s                                                        |
-| `REQUIRE_API_KEY`                       | `false`                       | Jõusta kandja API võti `/v1/*`                                                                                                                                         |
-| `ALLOW_API_KEY_REVEAL`                  | `false`                       | Lubage autentitud armatuurlaua kasutajatel nõudmisel avaldada täielikud salvestatud API võtmeväärtused                                                                 |
-| `PROVIDER_LIMITS_SYNC_INTERVAL_MINUTES` | `70`                          | Serveripoolne värskendussagedus vahemällu salvestatud teenusepakkuja piirangute andmete jaoks; UI värskendusnupud käivitavad endiselt käsitsi sünkroonimise            |
-| `DISABLE_SQLITE_AUTO_BACKUP`            | `false`                       | Keela automaatsed SQLite hetktõmmised enne writes/import/restore; käsitsi varukoopiad töötavad endiselt                                                                |
-| `APP_LOG_TO_FILE`                       | `true`                        | Lubab rakenduse ja auditi logi väljundi kettale                                                                                                                        |
-| `AUTH_COOKIE_SECURE`                    | `false`                       | Sundima `Secure` autentimise küpsisefail ( HTTPS vastupidise puhverserveri taga)                                                                                       |
-| `CLOUDFLARED_BIN`                       | määramata                     | Kasutage hallatud allalaadimise asemel olemasolevat `cloudflared` binaarfaili                                                                                          |
-| `CLOUDFLARED_PROTOCOL`                  | `http2`                       | Hallatud kiirtunnelite transport (`http2`, `quic` või `auto`)                                                                                                          |
-| `OMNIROUTE_MEMORY_MB`                   | `512`                         | Node.js hunniku limiit MB                                                                                                                                              |
-| `PROMPT_CACHE_MAX_SIZE`                 | `50`                          | Maksimaalsed viipade vahemälu kirjed                                                                                                                                   |
-| `SEMANTIC_CACHE_MAX_SIZE`               | `100`                         | Maksimaalne semantilise vahemälu kirje                                                                                                                                 |
+| Muutuv                                         | Vaikimisi                                          | Kirjeldus                                                                                                                                                              |
+| ---------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JWT_SECRET`                                   | _(automaatselt genereeritud)_                      | JWT allkirjastamise salajane — genereeriti automaatselt esimesel käivitamisel ja jäi alles `server.env`; määrake see selgesõnaliselt, kui andmekataloog on lühiajaline |
+| `INITIAL_PASSWORD`                             | _(määramata)_                                      | Esimene sisselogimisparool. `.env.example` on tühi, nii et npm/source installimine algab ilma installita ja liitumisviisard küsib seda                                 |
+| `DATA_DIR`                                     | `~/.omniroute`                                     | Andmekataloog (db, kasutus, logid)                                                                                                                                     |
+| `PORT`                                         | raamistiku vaikeseade                              | Teenindusport (näidetes `20128` )                                                                                                                                      |
+| `HOSTNAME`                                     | raamistiku vaikeseade                              | Seo host (Docker vaikimisi `0.0.0.0`)                                                                                                                                  |
+| `NODE_ENV`                                     | käitusaja vaikeseade                               | Määra juurutamiseks `production`                                                                                                                                       |
+| `NEXT_PUBLIC_BASE_URL`                         | `http://localhost:20128`                           | Avalik baas URL ilmus armatuurlauale ja avalikustati serverisse (asendab pärand `BASE_URL`)                                                                            |
+| `NEXT_PUBLIC_CLOUD_URL`                        | `https://omniroute.dev`                            | Pilvesünkroonimise lõpp-punkti baas URL (asendab pärand `CLOUD_URL`)                                                                                                   |
+| `API_KEY_SECRET`                               | _(automaatselt genereeritud)_                      | HMAC saladus loodud API võtmete jaoks — genereeriti automaatselt esimesel käivitamisel ja säilis `server.env`-s                                                        |
+| `REQUIRE_API_KEY`                              | `false`                                            | Jõusta kandja API klahv `/v1/*`                                                                                                                                        |
+| `ALLOW_API_KEY_REVEAL`                         | `false`                                            | Lubage autentitud armatuurlaua kasutajatel nõudmisel avaldada kõik salvestatud API võtmeväärtused                                                                      |
+| `PROVIDER_LIMITS_SYNC_INTERVAL_MINUTES`        | `70`                                               | Serveripoolne värskendussagedus vahemällu salvestatud teenusepakkuja piirangute andmete jaoks; UI värskendusnupud käivitavad endiselt käsitsi sünkroonimise            |
+| `PROVIDER_LIMITS_APIKEY_SYNC_INTERVAL_MINUTES` | _(jälgib `PROVIDER_LIMITS_SYNC_INTERVAL_MINUTES`)_ | Vahemällu salvestatud pakkuja serveripoolne värskendussagedus Piirab API-võtme (mitte-OAuth) ühenduste andmeid; unset järgib OAuth intervalli                          |
+| `DISABLE_SQLITE_AUTO_BACKUP`                   | `false`                                            | Keela automaatsed SQLite hetktõmmised enne writes/import/restore; käsitsi varukoopiad töötavad endiselt                                                                |
+| `APP_LOG_TO_FILE`                              | `true`                                             | Lubab rakenduse ja auditi logi väljundi kettale                                                                                                                        |
+| `AUTH_COOKIE_SECURE`                           | `false`                                            | Sundima `Secure` autentimise küpsisefail ( HTTPS vastupidise puhverserveri taga)                                                                                       |
+| `CLOUDFLARED_BIN`                              | määramata                                          | Kasutage hallatud allalaadimise asemel olemasolevat `cloudflared` binaarfaili                                                                                          |
+| `CLOUDFLARED_PROTOCOL`                         | `http2`                                            | Transport hallatavate kiirtunnelite jaoks (`http2`, `quic` või `auto`)                                                                                                 |
+| `OMNIROUTE_MEMORY_MB`                          | `512`                                              | Node.js hunniku limiit MB                                                                                                                                              |
+| `PROMPT_CACHE_MAX_SIZE`                        | `50`                                               | Maksimaalsed viipade vahemälu kirjed                                                                                                                                   |
+| `SEMANTIC_CACHE_MAX_SIZE`                      | `100`                                              | Maksimaalne semantilise vahemälu kirje                                                                                                                                 |
 
 Täieliku keskkonnamuutuja viite saamiseks vaadake [README](../README.md).
 
@@ -663,7 +664,7 @@ Täieliku keskkonnamuutuja viite saamiseks vaadake [README](../README.md).
 
 **xAI (`xai/`)** — Grok algne: `xai/grok-4.3`, `xai/grok-4.20-multi-agent-0309`, `xai/grok-4.20-0309-reasoning`, `xai/grok-4.20-0309-non-reasoning`
 
-**Mistral (`mistral/`)** — EL-is hostitud: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5`, `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral lõpetab Codestrali 31.12.2026; OmniRoute lükkab selle tagasi 410-ga alates sellest kuupäevast)
+**Mistral (`mistral/`)** — EL-i hostitud: `mistral/mistral-large-latest`, `mistral/mistral-medium-3-5` (lõpetab pensionile 2027-04-30; kasuta `mistral/mistral-large-4`), `mistral/mistral-small-latest`, `mistral/codestral-latest` (Mistral lõpetab Codestrali 31.12.2026; OmniRoute lükkab selle tagasi 410-ga alates sellest kuupäevast)
 
 **segadus (`pplx/`)** — laiendatud otsing: `pplx/sonar-deep-research`, `pplx/sonar-reasoning-pro`, `pplx/sonar-pro`, `pplx/sonar`
 
@@ -731,6 +732,12 @@ Märkused:
 - OpenRouter ja OpenAI/Anthropic-compatible pakkujaid hallatakse** Saadaolevad mudelid** ainult. Lisage, importige ja sünkroonige automaatselt kõik samasse saadaolevate mudelite loendisse, seega pole nende pakkujate jaoks eraldi kohandatud mudelite jaotist.
 - The** Kohandatud mudelid** jaotis on mõeldud pakkujatele, kes ei avalda hallatud saadaolevate mudelite importi.
 
+### Sisseehitatud Anthropic koos kohandatud sõnumite lõpp-punktiga
+
+Sisseehitatud saatmiseks**Anthropic** API-võtmega ühendus lüüsi kaudu, muutke ühendust, valige** Täpsem: alistab baasi URL** ja sisestage lüüsi täielik sõnumite lõpp-punkt, näiteks `https://gateway.example/v1/messages?deployment=blue`. OmniRoute kasutab seda URL päringute jaoks ja ühenduse kontrollimiseks. See lisab `beta=true` ainult siis, kui päringul pole `beta` parameetrit ja see jätab ülejäänud päringu kirjutatuks, nii et allkirjastatud URL töötab edasi. URL, mis ei sõelu või mis ei ole `http` või `https`, ei täida taotlust, selle asemel et langeda tagasi `api.anthropic.com`.
+
+Lõpp-punkt kehtib ainult API klahvide kohta. Selles ühenduses olev Claude OAuth luba (`sk-ant-oat…`) säilitab Anthropic enda lõpp-punkti. Seadistusmärgid kuuluvad Claude -koodi pakkujale, vt [Claude kood `claude setup-token` märgiga](../providers/CLAUDE_CODE_SETUP_TOKEN.md).
+
 ### Kohandatud OpenAI-ga ühilduvad pakkujad
 
 Iga lüüsi, mis räägib OpenAI API (ise hostitud puhverserver, vLLM, kolmanda osapoole agregaator), saab lisada oma teenusepakkuja sõlmena:
@@ -760,10 +767,12 @@ Need klahvid lähevad ühenduse `providerSpecificData` (näiteks `PUT /api/provi
 
 - `toolNameMaxLength` (täisarv, 1–1024) — OpenAI vestlusvorminguga ühilduvate ühenduste jaoks, mille lüüs lükkab tagasi pikad tööriistanimed. Pikemad nimed saadetakse lühikeste varjunimedena ja taastatakse vastuses. OpenAI, Azure OpenAI, Azure AI Foundry, Mistral, NVIDIA, OpenCode Zen/Go ja Muse Code on juba üle 64 tähemärgi aliasnimed ilma seadistusteta. Ühenduse väärtus asendab Azure OpenAI / Azure AI Foundry vaikeseadet (Azure'i ühendus rangema lüüsi taga) ja määrab kohandatud ühilduva sõlme piirangu; OpenAI, Mistral, NVIDIA, OpenCode Zen/Go ja Muse Code säilitavad oma registripiirangu ja eiravad seda.
 - `quotaEndpoint` — lüüsi quota/credits lõpp-punkt, lugege armatuurlaua kvoodiriba ja kvooditeadlikku marsruutimist. Töötab nii OpenAI- kui ka Anthropic-ühilduvate ühendustega; täiskuju on dokumenteeritud `open-sse/services/usage/openaiCompatible.ts`.
+- `cache.cacheControlPassthrough`: määrake see väärtusele `"openai-format"`, et hoida kliendi `cache_control` markereid OpenAI-vormingus päringutes, neid vastuvõtvates ülesvooludes (nt LiteLLM või Anthropic-ühilduvad puhverserverid). Vaikimisi on see välja lülitatud. OpenAI-ga ühilduvate ühenduste puhul on see ka armatuurlaual, nagu** Vahemälu kontrolli läbimine** ühenduse lisamise ja muutmise dialoogides. Sellest valikust üksi ei piisa. Koos** Kliendi vahemälu juhtimine** automaatsel (vaikeseade) säilitatakse markereid ainult Claude -koodi päringute jaoks ja ainult siis, kui ühendus määrab ka `cache.supportsPromptCaching` väärtuseks `true`, nagu allolevas näites. Kui soovite neid iga kliendi jaoks säilitada, valige** Alati Säilitage** selle asemel. `PUT` asendab kogu `cache` objekti, seega saatke mõlemad võtmed.
 
 ```json
 {
   "toolNameMaxLength": 64,
+  "cache": { "supportsPromptCaching": true, "cacheControlPassthrough": "openai-format" },
   "quotaEndpoint": {
     "url": "https://gateway.example.com/key/info",
     "auth": "bearer",
@@ -796,9 +805,9 @@ OMNIROUTE_PEER_MAX_HOPS=4
 
 `X-OmniRoute-Peer-Trace` päise saavad ainult need päringud, mis on saadetud selgesõnaliselt lubatud loendis olevale sarnasele URL -le. Lüüs lükkab tagasi korduva eksemplari ID või ammendatud hüppeeelarve koos HTTP `508 Loop Detected`; tavalised ülesvoolu pakkujad ei saa kaaslaste metaandmeid.
 
-Peer-aheldamine ei ole andmebaasi replikatsioon ega hosti tõrkevahetus. Iga lüüs hoiab sõltumatut SQLite olekut, vahemälu, kiirusloendureid ja seansse. Kasutage active/passive või active/active saadavuse jaoks kontrollitud pöördpuhverserveri või kliendi tõrkesiiret ja ärge kunagi ühendage ühte SQLite andmebaasi mitmesse töötavasse OmniRoute eksemplari.
+Peer-aheldamine ei ole andmebaasi replikatsioon ega hosti tõrkesiirde. Iga lüüs hoiab sõltumatut SQLite olekut, vahemälu, kiirusloendureid ja seansse. Kasutage active/passive või active/active saadavuse jaoks kontrollitud pöördpuhverserveri või kliendi tõrkesiiret ja ärge kunagi ühendage ühte SQLite andmebaasi mitmesse töötavasse OmniRoute eksemplari.
 
-### Spetsiaalse teenusepakkuja marsruudid
+### Pühendatud teenusepakkuja marsruudid
 
 Suunake päringud mudeli valideerimisega otse konkreetsele pakkujale:
 
@@ -808,9 +817,9 @@ POST http://localhost:20128/v1/providers/openai/embeddings
 POST http://localhost:20128/v1/providers/fireworks/images/generations
 ```
 
-Pakkuja eesliide lisatakse automaatselt, kui see puudub. Sobimatud mudelid tagastavad `400`.
+Kui pakkuja eesliide puudub, lisatakse see automaatselt. Sobimatud mudelid tagastavad `400`.
 
-### Võrgu puhverserveri konfiguratsioon
+### Võrgupuhverserveri konfiguratsioon
 
 ```bash
 # Set global proxy
@@ -1023,11 +1032,10 @@ OmniRoute rakendab pakkujatasemel vastupidavust viie komponendiga:
    - **Baasjahutus** — Vaikimisi jahtumisaken uuesti proovitavate ülesvoolu tõrgete jaoks
    - **Kasutage ülesvoolu uuesti proovimise vihjeid** — austab autoriteetseid `Retry-After` või lähtestamisvihjeid, kui need on olemas
    - **Maksimaalsed tagasilükkamise sammud** — Maksimaalne eksponentsiaalne taganemistase korduvate rikete korral
-
 3. **Pakkuja kaitselüliti** — Jälgib teenusepakkuja tõrkeotsast lõpuni, märgib konfigureeritud hoiatusläve juures halvenenud pakkuja ja avab kaitselüliti, kui konfigureeritud tõrkelävi on saavutatud:
    - **Degradatsioonilävi** — Järjestikused pakkuja tõrked enne `DEGRADED` sisestamist
    - **Rikkelävi** — Järjestikused pakkuja tõrked enne `OPEN` sisestamist
-   - **Lähtesta ajalõpp** — Ajaaken enne teenusepakkujat uuesti testitakse
+   - **Lähtesta ajalõpp** — Ajaaken enne pakkuja uuesti testimist
    - **CLOSED** (Tervislik) — Taotlused voolavad normaalselt
    - **DEGRADED** — Taotlused liiguvad endiselt, kui kõrgendatud tõrkeid jälgitakse
    - **OPEN** — Provider on pärast korduvaid tõrkeid ajutiselt blokeeritud
@@ -1041,7 +1049,7 @@ OmniRoute rakendab pakkujatasemel vastupidavust viie komponendiga:
 
 5. **Rate Limit Auto-Tuvastamine** — Kui ülesvoolu pakkujad tagastavad selgesõnalised ooteaknad, alistavad need vihjed kohaliku ühenduse jahtumise, kui seade on lubatud.
 
-**Pro näpunäide:** Kasutage** Tervis** leht, et kontrollida ja lähtestada reaalajas teenusepakkuja kaitselüliteid pärast katkestust. Vastupidavuse leht muudab ainult konfiguratsiooni.
+**Pro nõuanded:** Kasutage** Tervis** leht, et kontrollida ja lähtestada reaalajas teenusepakkuja kaitselüliteid pärast katkestust. Vastupidavuse leht muudab ainult konfiguratsiooni.
 
 ---
 
@@ -1052,7 +1060,7 @@ Andmebaasi varukoopiate haldamine** Armatuurlaud → Seaded → Süsteem ja salv
 | Tegevus                     | Kirjeldus                                                                                                                                                              |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Ekspordi andmebaas**      | Laadib praeguse SQLite andmebaasi alla `.sqlite` -failina                                                                                                              |
-| **Ekspordi kõik (.tar.gz)** | Laadib alla täieliku varukoopiaarhiivi, sealhulgas andmebaasi, sätteid, kombinatsioone, teenusepakkuja ühendused (mandaadid puuduvad), API võtme metaandmed            |
+| **Ekspordi kõik (.tar.gz)** | Laadib alla täieliku varukoopiaarhiivi, sealhulgas andmebaasi, sätteid, kombinatsioone, teenusepakkuja ühendused (mandaat pole), API võtme metaandmeid                 |
 | **Impordi andmebaas**       | Praeguse andmebaasi asendamiseks laadige üles `.sqlite` fail. Impordieelne varukoopia luuakse automaatselt, välja arvatud juhul, kui `DISABLE_SQLITE_AUTO_BACKUP=true` |
 
 ```bash
@@ -1069,7 +1077,7 @@ curl -X POST http://localhost:20128/api/db-backups/import \
 
 **Impordi valideerimine:** Imporditud faili terviklikkus (SQLite pragma check ), nõutavad tabelid (`provider_connections`, `provider_nodes`, `combos`, `api_keys`) ja suurus (max 100 MB) kontrollitakse.
 
-**Süsteemi API klahvid:** mõlemad allalaadimised jätavad välja süsteemile kuuluvate API võtmete saladused (võtmed, mida serveri funktsioon loob ja kasutab ainult serveri sees). `.sqlite` -failis ja arhiivis on selle asemel mittesalajane marker, nii et pärast allalaaditud faili importimist ei saa neid võtmeid enam kasutada (`required_api_key_unavailable`) ja neid omav funktsioon peab siduma uue võtme. Serveri varukoopia taastamine ID (`POST /api/db-backups`) järgi jätab need alles. Tavalised API klahvid eksporditakse nagu varem.
+**Süsteemi API klahvid:** mõlemad allalaadimised jätavad välja süsteemile kuuluvate API võtmete saladused (võtmed, mida serveri funktsioon loob ja kasutab ainult serveris). `.sqlite` -failis ja arhiivis on selle asemel mittesalajane marker, nii et pärast allalaaditud faili importimist ei saa neid võtmeid enam kasutada (`required_api_key_unavailable`) ja neid omav funktsioon peab siduma uue võtme. Serveri varukoopia taastamine ID (`POST /api/db-backups`) järgi jätab need alles. Tavalised API klahvid eksporditakse nagu varem.
 
 **Kasutusjuhtumid:**
 
@@ -1088,7 +1096,7 @@ Seadete leht on korraldatud järgmiselt** 7 vahekaarti** lihtsaks navigeerimisek
 | **Kindral**       | Süsteemi salvestustööriistad, vaikekäitumine, lõpp-punkti tunneli nähtavus                                                                                                                |
 | **Välimus**       | Teema juhtnupud (light/dark/system), külgriba nähtavus, paneeli lülitid Cloudflare/Tailscale/ngrok tunnelikaartide jaoks                                                                  |
 | **AI**            | Eelarve läbimõtlemine (läbilaskmine / automaatne riba / kohandatud / adaptiivne — vt [THINKING_BUDGET.md](./THINKING_BUDGET.md) ), globaalne süsteemiviip, kiire vahemälu statistika      |
-| **Turvalisus**    | Login/Password seaded, IP juurdepääsukontroll, API autentimine `/models` jaoks, teenusepakkuja blokeerimine, kiire süstimise kaitse                                                       |
+| **Turvalisus**    | Login/Password seaded, IP juurdepääsukontroll, API autentimine `/models` jaoks, pakkuja blokeerimine, kiire süstimise kaitse                                                              |
 | **Marsruutimine** | Globaalne marsruutimisstrateegia (Fill First / Round Robin / P2C / Juhuslik / Vähim kasutatud / Kulude optimeerimine), metamärgimudelite varjunimed, varuketid, kombineeritud vaikeseaded |
 | **Vastupidavus**  | Järjekorra taotlemine, ühenduse jahtumine, teenusepakkuja kaitselüliti konfiguratsioon ja jahtumise ootamise käitumine                                                                    |
 | **Täiustatud**    | Ülemaailmne puhverserveri konfiguratsioon (HTTP/SOCKS5), teenusepakkuja puhverserveri alistamine                                                                                          |
@@ -1150,7 +1158,7 @@ curl -X POST http://localhost:20128/v1/audio/transcriptions \
 
 **Tekst kõneks (`POST /v1/audio/speech`)** pakkujad:
 
-- `openai/` (tts-1, tts-1-hd)
+- `openai/` (OpenAI sulgeb oma kõnemudelid 2027-01-06)
 - `hyperbolic/`
 - `deepgram/` (aura)
 - `nvidia/` (harakas TTS)
@@ -1203,23 +1211,23 @@ Juurdepääs kaudu** Armatuurlaud → Health** . Reaalajas süsteemi seisundi ü
 | **Allkirja vahemälu**      | Deduplikatsiooni vahemälu statistika (aktiivsed võtmed, tabamusmäär) |
 | **Latentsuse telemeetria** | p50/p95/p99 latentsusagregatsioon pakkuja kohta                      |
 
-**Pro näpunäide:** Tervise lehekülge värskendatakse automaatselt iga 10 sekundi järel. Kasutage kaitselülitikaarti, et tuvastada, millistel pakkujatel on probleeme.
+**Pro nõuanded:** Tervise lehekülge värskendatakse automaatselt iga 10 sekundi järel. Kasutage kaitselülitikaarti, et tuvastada, millistel pakkujatel on probleeme.
 
 ---
 
-## 🤖 Automaatne suunamine (Zero-config)
+## 🤖 automaatne marsruutimine (null-konfiguratsioon)
 
-OmniRoute tuleb kaasa **skooripõhise automaatse ruuteriga**, mis valib igale päringule sobivaima mudeli kõigi ühendatud pakkujate seast — ühtegi kombinatsiooni ei tule käsitsi hallata. Lihtsalt saada päring ühega `auto/*` eesliitedest ja OmniRoute koostab virtuaalse kombo käigupealt, hinnates kandidaate latentsuse, hinna, õnnestumismäära, konteksti sobivuse, mudeli sobivuse ülesandega, hiljutiste tõrgete, kvoodi ja lühisekaitse (circuit-breaker) oleku alusel.
+OmniRoute laevad koos a** skooripõhine automaatne ruuter** mis valib iga ühendatud teenusepakkuja iga päringu jaoks parima mudeli. — ei ole vaja hooldada. Lihtsalt saatke päring ühe `auto/*` -eesliitega ja OmniRoute koostab käigu pealt virtuaalse kombinatsiooni, hinnates kandidaate latentsusaja, kulu, edukuse määra, konteksti sobivuse, mudeli sobivuse ülesandeks, hiljutiste tõrgete, kvoodi ja kaitselüliti oleku alusel.
 
-| Eesliide       | Optimeerib                                                                                                |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `auto`         | Tasakaalustatud vaikeväärtus (latentsus × hind × õnnestumismäär)                                          |
-| `auto/coding`  | Kodeerimisülesanded: eelistab Claude, GPT-5, GLM, Kimi, Qwen Coder, DeepSeek koodimudeleid                |
-| `auto/cheap`   | Madalaim $/token, aktsepteerib kõrgemat latentsust                                                        |
-| `auto/fast`    | Madalaim latentsus, ignoreerib hinda                                                                      |
-| `auto/offline` | Ainult kohalikud pakkujad (Ollama, vLLM, llama.cpp) — kasulik õhulünkadega (air-gapped) seadistuste jaoks |
-| `auto/smart`   | Arutlemise kvaliteet eelkõige (Opus, GPT-5 xhigh, R1, GLM 5.1 reasoning)                                  |
-| `auto/lkgp`    | "Last Known Good Provider" — kinnistub viimasele õnnestunud pakkujale, seejärel langeb tagasi reeglitele  |
+| Eesliide       | Optimeerib jaoks                                                                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auto`         | Tasakaalustatud vaikeväärtus (latentsusaeg × kulu × edumäär)                                                                                 |
+| `auto/coding`  | Kodeerimisülesanded: eelistab Claude, GPT-5, GLM, Kimi, Qwen Coderit, DeepSeek kodeerijaid                                                   |
+| `auto/cheap`   | Madalaim $/märk, aktsepteerib suuremat latentsust                                                                                            |
+| `auto/fast`    | Madalaim latentsusaeg, eirab kulusid                                                                                                         |
+| `auto/offline` | Soosib kvooti ja intressipiirangut (`offline-friendly` pakk). Mitte ainult kohalik: päringud edastatakse endiselt teie ühendatud pakkujatele |
+| `auto/smart`   | Kõigepealt arutluskvaliteet (Opus, GPT-5 xhigh, R1, GLM 5.1 arutluskäik)                                                                     |
+| `auto/lkgp`    | "Viimane tuntud hea teenusepakkuja" — nööpnõelad viimase eduka pakkuja juurde, seejärel naaseb reeglite juurde                               |
 
 Näide:
 
@@ -1229,12 +1237,12 @@ curl -X POST http://localhost:20128/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "auto/coding",
-    "messages": [{ "role": "user", "content": "Refaktori see Pythoni funktsioon" }],
+    "messages": [{ "role": "user", "content": "Refactor this Python function" }],
     "stream": true
   }'
 ```
 
-Automaatne ruuter on täielikult kirjeldatud dokumendis [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — sealhulgas see, kuidas häälestada skoorimise kaale, panna pakkujaid must nimekirja ja uurida suunamisotsuseid **Dashboard → Auto Combo** vaates.
+Automaatset ruuterit kirjeldatakse täielikult [AUTO-COMBO.md](../routing/AUTO-COMBO.md) — sealhulgas kuidas häälestada punktide kaalu, musta nimekirja pakkujaid ja kontrollida marsruutimise otsuseid** Armatuurlaud → Auto Combo** .
 
 ---
 

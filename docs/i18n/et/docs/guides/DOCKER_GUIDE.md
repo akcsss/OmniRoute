@@ -229,34 +229,34 @@ Seotud keskkonnamuutujad:
 docker compose up -d --scale redis=0
 ```
 
-## Tootmiskeskkonna Compose
+## Tootmine Koosta
 
-Arenduskeskkonnaga paralleelselt töötava isoleeritud tootmiskeskkonna hetktõmmise jaoks kasutage faili `docker-compose.prod.yml`.
+Koos arendajaga töötava isoleeritud tootmise hetketõmmise jaoks kasutage `docker-compose.prod.yml`.
 
-| Üksikasjad            | Väärtus                                                                             |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| Fail                  | `docker-compose.prod.yml`                                                           |
-| Juhtpaneeli vaikeport | `PROD_DASHBOARD_PORT=20130` (vastendatud sisemisele `${DASHBOARD_PORT:-20128}`)     |
-| API vaikeport         | `PROD_API_PORT=20131`                                                               |
-| Tõmmis                | `omniroute:prod` (koostatud sihtmärgist `runner-cli`)                               |
-| Redis-konteiner       | `omniroute-redis-prod` (`redis:8.6.2`, eraldiseisev andmeköide `redis-prod-data`)   |
-| Andmeköide            | `omniroute-prod-data` (nimega, säilib pärast uuesti koostamist)                     |
-| Tervisekontrollid     | `node healthcheck.mjs` + `redis-cli ping`, kus `depends_on` sõltub Redise tervisest |
+| Detail                      | Väärtus                                                                                 |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| Fail                        | `docker-compose.prod.yml`                                                               |
+| Vaikimisi armatuurlaua port | `PROD_DASHBOARD_PORT=20130` (kaardistatud sisemisele `${DASHBOARD_PORT:-20128}`)        |
+| Vaikimisi API port          | `PROD_API_PORT=20131`                                                                   |
+| Pilt                        | `omniroute:prod` (ehitatud `runner-cli` sihtmärgist)                                    |
+| Redis konteiner             | `omniroute-redis-prod` (`redis:8.8.5`, spetsiaalne `redis-prod-data` helitugevus)       |
+| Andmemaht                   | `omniroute-prod-data` (nimega, püsis üle ümberehituste)                                 |
+| Tervisekontrollid           | `node healthcheck.mjs` + `redis-cli ping`, mille `depends_on` on seotud Redis tervisega |
 
-Kasutamine:
+Kuidas kasutada:
 
 ```bash
-# Koosta ja käivita tootmiskeskkonna pinu
+# Build & start the production stack
 docker compose -f docker-compose.prod.yml up -d --build
 
-# Voogedasta logisid
+# Stream logs
 docker compose -f docker-compose.prod.yml logs -f
 
-# Peata ja eemalda pinu (säilita andmeköited)
+# Tear down (keep volumes)
 docker compose -f docker-compose.prod.yml down
 ```
 
-Tootmiskeskkonna pinu töötab arenduskeskkonna compose'i pinuga paralleelselt (konteinerite nimed, pordid ja andmeköited on erinevad), seega saate jätkata kohalikku arendamist, samal ajal kui tootmiskeskkond jääb tööle.
+Prod-pinn töötab paralleelselt arendaja koostamisega (erinevad konteinerite nimed, pordid ja mahud), nii et saate jätkata kohapeal itereerimist, kuni tootmine seisab.
 
 ## Dockerfile'i etapid
 
@@ -459,10 +459,10 @@ Lõpp-punktide tunnelipaneele (Cloudflare, Tailscale, ngrok) saab lehel `Setting
 
 ## Pildisildid
 
-| Pilt                         | Tag      | Suurus   | Kirjeldus                                                 |
-| ---------------------------- | -------- | -------- | --------------------------------------------------------- |
-| `cheaperinference/omniroute` | `latest` | ~ 250 MB | Kõrgeim** avaldatud** stabiilne SemVer (mitte git `main`) |
-| `cheaperinference/omniroute` | `3.8.54` | ~ 250 MB | Kinnitage selle klassi silt GitOps jaoks                  |
+| Pilt                         | Tag      | Suurus              | Kirjeldus                                                 |
+| ---------------------------- | -------- | ------------------- | --------------------------------------------------------- |
+| `cheaperinference/omniroute` | `latest` | ~ 530 MB tihendatud | Kõrgeim** avaldatud** stabiilne SemVer (mitte git `main`) |
+| `cheaperinference/omniroute` | `3.8.54` | ~ 530 MB tihendatud | Kinnitage selle klassi silt GitOps jaoks                  |
 
 Samad pildid avaldatakse kolmes hoidlas, samade arhitektuuripõhiste kokkuvõtetega: `cheaperinference/omniroute` (Docker Hub, organisatsioon Cheaper Inference, alates 3.8.53), `ghcr.io/cheaper-inference/omniroute` ja pärand `diegosouzapw/omniroute`, mis säilitab oma tõmbeajaloo ja saab endiselt kõik väljalasked. Olemasolevaid `diegosouzapw/omniroute` juurutusi uuendatakse pidevalt; pildi nime vahetamine on valikuline. Allolev `:next` / `:next-web` väljalaskeeelne kanal avaldatakse ainult `diegosouzapw/omniroute` ja GHCR jaoks.
 
@@ -490,7 +490,7 @@ Tõrge lükatakse edasi, mitte käivitusaeg: need pakkujad loetlevad oma mudelid
 '/app/node_modules/playwright/node_modules/playwright-core/browsers.json'
 ```
 
-Kui kasutate neid teenusepakkujaid, tõmmake selle kanali `-web` silt, mida olete juba — midagi muud ei muutu. npm/CLI -installi puhul (ilma Docker kujutiseta) on samaväärne puuduv osa brauseri binaarfail: käivitage hostis `npx playwright install chromium`.
+Kui kasutate neid teenusepakkujaid, tõmmake selle kanali `-web` silt, mida olete juba — midagi muud ei muutu. npm/CLI -installi puhul (pole Docker -pilti) on samaväärne puuduv osa brauseri binaarfail: käivitage hostis `npx playwright install chromium`.
 
 #### Väljalaskeeelse kanali kasutamine
 
@@ -534,7 +534,7 @@ Vabastusharu ehitamine ei saa kunagi liigutada `latest`; stabiilset osutit võib
 
 **`latest` ei ole giti valuutagarantii.** Ühendatud parandused `main` või aktiivses `release/v*` -harus on** mitte** `:latest` kuni avaldatakse stabiilne SemVer pilt ja avaldamistöö edendab `:latest` (sama kokkuvõte mis sellel SemVer). Kui `latest` näib olevat hangunud, samas kui GitHub juba näitab parandust, tõmmake väljalaskeharu testimiseks `:next` või oodake SemVer silti.
 
-| Sa tahad                                                            | Kasutage                                 |
+| Sa tahad                                                            | Kasuta                                   |
 | ------------------------------------------------------------------- | ---------------------------------------- |
 | GitOps / toodang, mis ei tohi triivida                              | Kinnitage `:X.Y.Z` (või pildi kokkuvõte) |
 | Järgige avaldatud stalle ja nõustuge iga versiooni uuesti loomisega | `:latest`                                |

@@ -4,9 +4,9 @@
 
 ---
 
-> Máy chủ Model Context Protocol với 110 công cụ cho các thao tác định tuyến, bộ nhớ đệm, nén, bộ nhớ, kỹ năng, proxy, pool, Radar và nguồn ngữ cảnh.
+> Máy chủ Giao thức ngữ cảnh mô hình với 129 công cụ trên các hoạt động định tuyến, bộ đệm, nén, bộ nhớ, kỹ năng, proxy, nhóm, Radar và nguồn ngữ cảnh.
 >
-> Nguồn chuẩn: `open-sse/mcp-server/server.ts` tính toán **110 công cụ duy nhất** bằng `countUniqueMcpTools()`: 45 định nghĩa chính thức (bao gồm sáu công cụ vòng đời CCR, bộ ba kỹ năng tác nhân, `omniroute_radar_catalog` và `omniroute_x_search`), cùng với bộ nhớ (3), kỹ năng (4), kỹ năng GitHub (3), pool (6), trò chơi hóa (8), plugin (8), Notion (6), Obsidian (22), kho dữ liệu cục bộ (3) và hai công cụ nén chỉ dành cho RTK.
+> Nguồn sự thật: `open-sse/mcp-server/server.ts` đếm các tên công cụ riêng biệt bằng `countUniqueMcpTools()`. Nó kết hợp các định nghĩa chuẩn trong `schemas/tools.ts` với bộ nhớ, kỹ năng, kỹ năng tác nhân, kỹ năng GitHub, nhóm, trò chơi, plugin, Notion, Obsidian, kho ngữ liệu cục bộ, mô-đun nén và Rosebud. Một công cụ được xác định trong nhiều mô-đun được tính một lần. Đối với số hiện tại, hãy chạy `npm run facts -- --key=code.mcpTools` từ kiểm tra nguồn.
 
 ## Cài đặt
 
@@ -51,6 +51,8 @@ Vận chuyển HTTP đang hoạt động (`sse` hoặc `streamable-http`) đư�
 
 ### Truy cập từ xa (bỏ qua phạm vi quản lý)
 
+[Công cụ trò chơi và tài sản Rosebud](../providers/ROSEBUD.md) yêu cầu thông tin xác thực quản lý và người gọi địa phương hoặc LAN. hạn chế kết nối khóa API cũng được áp dụng.
+
 `/api/mcp/*` nằm trong cấp LOCAL_ONLY (`src/server/authz/routeGuard.ts`). Bộ bảo vệ tuyến nhận ra vòng lặp ngược và các mạng LAN riêng tư đáng tin cậy. Các máy khách khác có thể tiếp cận các phương tiện vận chuyển khi tính năng bỏ qua `/api/mcp/` đã định cấu hình được bật và chúng hiển thị `Authorization: Bearer <api-key>` với `mcp:connect`, `manage` hoặc `admin`. Phiên bảng điều khiển được xác thực cũng có thể đáp ứng việc bỏ qua này.
 
 Đối với máy khách chỉ MCP từ xa, hãy cấp cho `mcp:connect` cộng với phạm vi công cụ mà nó cần; ví dụ: `mcp:connect` và `read:health` cho phép kết nối và gọi `omniroute_get_health`. Chỉ riêng phạm vi kết nối không cho phép vận hành công cụ. Kiểm tra phạm vi công cụ là bắt buộc đối với các khóa HTTP/SSE không có `manage` hoặc `admin`, bất kể `OMNIROUTE_MCP_ENFORCE_SCOPES`.
@@ -69,7 +71,7 @@ curl -i \
   https://your-public-host.example/api/mcp/stream
 ```
 
-Một máy khách bên ngoài không thể đáp ứng được tính năng bỏ qua được kích hoạt sẽ trả về `403 LOCAL_ONLY`. Việc vô hiệu hóa `localOnlyManageScopeBypassEnabled` hoặc xóa tiền tố `/api/mcp/` sẽ vô hiệu hóa quyền truy cập tuyến bên ngoài đó ngay cả đối với khóa quản lý. Tiền tố anh em `/api/cli-tools/runtime/*` được cố ý không thể bỏ qua — hãy xem [Route Guard Tiers — Khắc phục phạm vi quản lý](../security/ROUTE_GUARD_TIERS.md#manage-scope-carve-out).
+Một máy khách bên ngoài không thể đáp ứng tính năng bỏ qua được kích hoạt sẽ trả về `403 LOCAL_ONLY`. Việc vô hiệu hóa `localOnlyManageScopeBypassEnabled` hoặc xóa tiền tố `/api/mcp/` sẽ vô hiệu hóa quyền truy cập tuyến bên ngoài đó ngay cả đối với khóa quản lý. Tiền tố anh em `/api/cli-tools/runtime/*` được cố ý không thể bỏ qua — hãy xem [Route Guard Tiers — Khắc phục phạm vi quản lý](../security/ROUTE_GUARD_TIERS.md#manage-scope-carve-out).
 
 ### Xác thực nguồn gốc
 
@@ -77,7 +79,7 @@ Sau khi xác thực, mọi yêu cầu tới `/api/mcp/*` — các tuyến vận 
 
 - **Không có tiêu đề `Origin`** → được phép. Các máy khách OmniRoute CLI, SDK và IDE không gửi một cái.
 - **`Origin` được phép** → `localhost`, `127.0.0.1` hoặc `[::1]` trên bất kỳ cổng nào hoặc nguồn gốc công khai của chính OmniRoute: `OMNIROUTE_PUBLIC_BASE_URL` / `NEXT_PUBLIC_BASE_URL` / `NEXT_PUBLIC_APP_URL`, nguồn gốc được chuyển tiếp của proxy ngược đáng tin cậy (`OMNIROUTE_TRUST_PROXY`, chỉ khi không có URL cơ sở nào được đặt) hoặc máy chủ loopback/LAN IP trực tiếp. Riêng tiêu đề `Host` không bao giờ tạo nên nguồn gốc đáng tin cậy.
-- **Bất kỳ `Origin` nào khác, bao gồm `null`** → `403` có nội dung lỗi JSON-RPC: `id: null`, `error.code: -32000`, `error.data.code: "INVALID_ORIGIN"`. Phiên bảng thông tin trình bày mã thông báo CSRF hợp lệ vẫn được chấp nhận, giống như đối với các lần ghi bảng thông tin khác.
+- **Bất kỳ `Origin` nào khác, bao gồm `null`** → `403` có nội dung lỗi JSON-RPC: `id: null`, `error.code: -32000`, `error.data.code: "INVALID_ORIGIN"`. Phiên bảng thông tin hiển thị mã thông báo CSRF hợp lệ vẫn được chấp nhận, giống như các lần ghi bảng thông tin khác.
 
 Ứng dụng khách MCP của trình duyệt được cung cấp sau proxy ngược cần `OMNIROUTE_PUBLIC_BASE_URL`; không có danh sách cho phép cho các nguồn gốc khác. CORS preflight (`OPTIONS`) không được kiểm tra nguồn gốc; yêu cầu tiếp theo là.
 
@@ -236,35 +238,26 @@ curl -X DELETE http://localhost:20128/api/settings/notion
 
 Xem [AGENT-SKILLS.md](./AGENT-SKILLS.md) để biết toàn bộ danh mục và cách các agent bên ngoài sử dụng danh mục này.
 
-## Các Framework Liên quan (v3.8.0)
+## Các khung liên quan (v3.8.0)
 
-Danh mục công cụ MCP ở trên (110 công cụ duy nhất, được tính bởi `countUniqueMcpTools()`) được chủ ý
-giới hạn trong các hoạt động định tuyến/bộ nhớ đệm/nén/bộ nhớ/kỹ năng/proxy/nguồn ngữ cảnh khi chạy. Hai
-framework liền kề được cung cấp cùng máy chủ MCP trong v3.8.0 và được ghi lại riêng:
+Khoảng không quảng cáo công cụ MCP ở trên (được tính bằng `countUniqueMcpTools()`) được cố ý đặt trong phạm vi hoạt động routing/cache/compression/memory/skills/proxy/context-source thời gian chạy. Hai khung liền kề được vận chuyển cùng với máy chủ MCP trong v3.8.0 và được ghi lại riêng biệt:
 
-### Cloud Agents
+### Đại lý đám mây
 
-Cloud Agents là các agent lập trình AI chạy ngoài tiến trình (codex-cloud, cursor-cloud, devin, jules), được kết nối với
-OmniRoute thông qua cùng mô hình kết nối dùng cho các nhà cung cấp LLM. Chúng được cung cấp qua
-bề mặt REST riêng (`/api/v1/agents/*`) và **không** thuộc danh mục công cụ MCP
-— việc gọi một Cloud Agent không tiêu thụ phạm vi MCP.
+Tác nhân đám mây là các tác nhân mã hóa AI ngoài quy trình (codex-cloud, con trỏ-cloud, devin, jules) được kết nối với OmniRoute thông qua cùng một mô hình kết nối được sử dụng cho các nhà cung cấp LLM. Chúng được phơi bày qua bề mặt REST của chính chúng (`/api/v1/agents/*`) và** không** một phần của danh mục công cụ MCP — gọi Tác nhân đám mây không tiêu tốn phạm vi MCP.
 
-- Triển khai: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- Thực hiện: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Vòng đời: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
 - Tài liệu: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Guardrails
+### Lan can
 
-Guardrails là các bộ lọc trước/sau khi thực thi (vision-bridge, pii-masker, prompt-injection)
-được áp dụng bên trong quy trình trò chuyện. Chúng chạy trước khi yêu cầu đến lớp công cụ/định tuyến MCP
-và phát ra các vi phạm có cấu trúc tới quy trình kiểm toán; chúng không được gọi như các công cụ MCP.
+Lan can là các bộ lọc pre/post-execution (cầu nối tầm nhìn, pii-masker, tính năng nhắc nhở) được áp dụng bên trong đường dẫn trò chuyện. Chúng chạy trước khi đạt đến lớp MCP tool/route và phát ra các vi phạm có cấu trúc đối với quy trình kiểm tra; chúng không được gọi dưới dạng công cụ MCP.
 
-- Triển khai: `src/lib/guardrails/`.
+- Thực hiện: `src/lib/guardrails/`.
 - Tài liệu: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Khi gỡ lỗi một lệnh gọi MCP có vẻ bị chặn, hãy kiểm tra cả nhật ký kiểm toán MCP
-(các mục `scope_denied:*`) và dấu vết kiểm toán của guardrails — một yêu cầu có thể bị
-guardrail từ chối **trước khi** nó đến lớp thực thi phạm vi MCP.
+Khi gỡ lỗi một cuộc gọi MCP có vẻ bị chặn, hãy kiểm tra cả nhật ký kiểm tra MCP (mục nhập `scope_denied:*` ) và dấu vết kiểm tra lan can — một yêu cầu có thể bị lan can từ chối** trước** nó từng đạt đến lớp thực thi phạm MCP.
 
 ---
 
@@ -430,30 +423,30 @@ Các registry công cụ, prompt và tài nguyên MCP có thể nén phần mô 
 
 ---
 
-## Giảm số lượng công cụ (F4.3)
+## Công cụ Giảm số lượng (F4.3)
 
-Việc nén mô tả giúp thu nhỏ siêu dữ liệu của từng công cụ; **giảm số lượng công cụ** tiến thêm một bước bằng cách giảm _số lượng_ công cụ được công bố. Việc quảng bá ít công cụ hơn trong manifest `tools/list` làm giảm chi phí token trên mỗi yêu cầu mà mô hình của máy khách phải trả cho danh mục công cụ (nén "lớp 5"). Phần triển khai là một bộ lọc thuần túy, không trạng thái trong `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), được tích hợp vào vòng lặp đăng ký trong `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Nén mô tả sẽ thu nhỏ siêu dữ liệu của từng công cụ;** giảm số lượng công cụ** tiến thêm một bước nữa bằng cách giảm bớt _bao nhiêu_ công cụ được công bố. Việc quảng cáo ít công cụ hơn trong tệp kê khai `tools/list` sẽ cắt giảm chi phí mã thông báo cho mỗi yêu cầu mà mô hình của khách hàng phải trả cho danh mục công cụ (nén "lớp 5"). Việc triển khai là một bộ lọc thuần túy, không trạng thái trong `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), được nối vào vòng đăng ký trong `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Tùy chọn bật, mặc định tắt.** Bộ lọc chỉ chạy khi có ít nhất một trong hai biến môi trường được thiết lập; khi không có biến nào được thiết lập, toàn bộ 110 công cụ được công bố mà không thay đổi.
+**Chọn tham gia, tắt theo mặc định.** Bộ lọc chỉ chạy khi ít nhất một trong hai biến môi trường được đặt; không được thiết lập, tất cả 129 công cụ đều được công bố không thay đổi.
 
-| Biến             | Chế độ                                                                                                                        |
-| :--------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Danh sách chặn — tên công cụ được phân tách bằng dấu phẩy và luôn bị loại khỏi `tools/list`                                   |
-| `MCP_TOOL_ALLOW` | Danh sách cho phép — tên công cụ được phân tách bằng dấu phẩy; chỉ các công cụ này được giữ lại, mọi công cụ khác đều bị loại |
+| Biến             | Cách thức                                                                                                             |
+| :--------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Danh sách đen các tên công cụ được phân tách bằng dấu phẩy — luôn bị loại khỏi `tools/list`                           |
+| `MCP_TOOL_ALLOW` | Cho phép liệt kê tên công cụ được phân tách bằng dấu phẩy — ; chỉ những thứ này sống sót, mọi thứ khác đều bị loại bỏ |
 
-`deny` được ưu tiên hơn `allow`. Các tên được phân tách bằng dấu phẩy, khoảng trắng ở đầu và cuối được loại bỏ, đồng thời các mục trống bị bỏ qua. Ví dụ:
+`deny` được ưu tiên hơn `allow`. Tên được phân tách bằng dấu phẩy, được cắt bớt và các mục trống sẽ bị bỏ qua. Ví dụ:
 
 ```bash
-# Loại hai công cụ khỏi danh mục
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Chỉ công bố các công cụ định tuyến + hạn ngạch (chế độ danh sách cho phép)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Cách loại bỏ các công cụ đã lọc:** quá trình đăng ký luôn thành công; sau đó, một công cụ bị hồ sơ từ chối sẽ được gọi `.disable()` trên handle MCP SDK, vì vậy công cụ đó không bao giờ xuất hiện trong `tools/list` nhưng phần kết nối vẫn nguyên vẹn (bật/tắt rõ ràng, không cần đăng ký lại). Trình phân tích cú pháp hồ sơ là `readMcpToolProfileFromEnv(process.env)`, trả về `null` (không lọc) khi cả hai biến đều trống.
+**Cách loại bỏ các công cụ đã lọc:** đăng ký luôn thành công; Sau đó, một công cụ mà hồ sơ từ chối sẽ là `.disable()` d trên tay cầm MCP SDK, vì vậy nó không bao giờ xuất hiện trong `tools/list` nhưng hệ thống dây điện vẫn nguyên vẹn (sạch enable/disable, không đăng ký lại). Trình phân tích cú pháp hồ sơ là `readMcpToolProfileFromEnv(process.env)`, trả về `null` (không lọc) khi cả hai bình đều trống.
 
-Cấu trúc `ToolProfile` phong phú hơn phía sau `reduceToolManifest` cũng hỗ trợ lọc theo phần giao của phạm vi (`allowScopes`, với đối sánh ký tự đại diện kiểu `read:*`) và giới hạn `maxTools` có tính xác định, nhưng hai tùy chọn này cần manifest đầy đủ tại thời điểm đăng ký và hiện **không** được cung cấp thông qua các biến môi trường (một hook ở cấp `tools/list` là hạng mục tiếp theo đang được theo dõi). Có thể dùng `estimateManifestTokens()` để so sánh chi phí token của manifest trước và sau khi rút gọn.
+Hình dạng `ToolProfile` phong phú hơn đằng sau `reduceToolManifest` cũng hỗ trợ lọc giao lộ phạm vi (`allowScopes`, với kết hợp ký tự đại diện `read:*` -style ) và giới hạn `maxTools` xác định, nhưng hai nút đó cần có bảng kê khai đầy đủ tại thời điểm đăng ký và được** không** được hiển thị thông qua các biến môi trường ngày nay (móc `tools/list` -level là phần tiếp theo được theo dõi). `estimateManifestTokens()` có sẵn để so sánh chi phí mã thông báo kê khai trước và sau khi giảm.
 
 ---
 

@@ -245,7 +245,7 @@ Route → CORS preflight → Zod body validation → optional auth
       → API key policy enforcement → handler delegation (open-sse)
 ```
 
-`v1beta/` არის ტყუპების სტილის კომპატ ზედაპირი (თხელი შეფუთვა, რომელიც ითარგმნება იმავე `open-sse/handlers/` მილსადენში).
+`v1beta/` არის ტყუპების სტილის კომპატი ზედაპირი (თხელი შეფუთვა, რომელიც ითარგმნება იმავე `open-sse/handlers/` მილსადენში).
 
 ### 3.2 `src/lib/` — ძირითადი ბიბლიოთეკები
 
@@ -282,7 +282,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `services/`       | ჩაშენებული სერვისების ჩარჩო: `ServiceSupervisor.ts` (ჩვეულებრივი ბავშვის პროცესის ზედამხედველი ოპერაციული ჩაკეტვით, რგოლის ბუფერით, ჯანმრთელობის შემმოწმებელი), `bootstrap.ts` (პროცესის დონის რეგისტრაცია და ავტომატური დაწყება), `registry.ts` (ინსტრუმენტების → ზედამხედველის რუკა), `apiKey.ts` (AES-256-GCM გასაღების მაღაზია), `modelSync.ts` (პერიოდული მოდელის სინქრონიზაცია), `ringBuffer.ts` (5 MB წრიული ჟურნალი WebSocket bufferqm), `types.ts` `healthCheck.ts` `installers/{ninerouter,cliproxy}.ts`(HTTP პროქსი), `embedWsProxy.ts`. იხილეთ `docs/frameworks/EMBEDDED-SERVICES.md`                                                                                       |
 | `agentSkills/`    | Agent Skills კატალოგი + გენერატორი: `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage), `generator.ts` (generateAgentSkills → წერს `skills/{id}/SKILL.md`), `openapiParser.ts` (ამოაქვს REST ბოლო წერტილებს OpenAPI spec-დან), `cliRegistryParser.ts` (ამოაქვს CLI ქვებრძანებები bin/cli-registry), `schemas.ts` (Zod: AgentSkillSchema, SkillCoverageSchema, ListQuerySchema, GenerateBodySchema,AgentSkill, SkillCoverage, SkillMarkdownGeneratorReport `types.ts` მოხმარებული REST მარშრუტებით (`/api/agent-skills/*`), MCP ინსტრუმენტებით (`omniroute_agent_skills_*`) და A2A უნარი `list-capabilities`. იხილეთ [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
-| `skills/`         | უნარების ჩარჩო: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `custom.ts`, `hybrid.ts`, `builtins.ts`, `a2a.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`, პლუს `builtin/browser.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `skills/`         | უნარების ჩარჩო: `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `spend/`          | `batchWriter.ts` (ჩაწერის უკან ბუფერი)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `sync/`           | `bundle.ts`, `tokens.ts` (Cloud Sync)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `system/`         | სისტემის დონის დამხმარეები                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -394,7 +394,7 @@ open-sse/
 ├── transformer/            Responses API ↔ Chat Completions stream transformer
 ├── services/               80+ service modules (combos, fallback, quotas, identity, …)
 ├── utils/                  Streaming helpers, TLS client, AWS SigV4, proxy fetch, …
-└── mcp-server/             MCP server (3 transports, 33 scopes, 110 tools)
+└── mcp-server/             MCP server (3 transports)
 ```
 
 ### 4.1 `open-sse/handlers/`
@@ -419,7 +419,7 @@ open-sse/
 
 ### 4.2 `open-sse/executors/`
 
-170 უმაღლესი დონის შემსრულებელი მოდული (`*.ts` მინუს `base.ts`, `index.ts` და ტესტები — დათვლა `npm run check:docs-counts` ზომები). თითოეული შემსრულებელი კლასი ვრცელდება `BaseExecutor` (`base.ts`), პირდაპირ ან `DefaultExecutor` ან სხვა შემსრულებლის მეშვეობით; დანარჩენი მოდულები არის თითო პროვაიდერის დამხმარეები (ინსტრუმენტების სქემები, fetch/TTS გადამყვანები, უცნაურობის დამმუშავებლები). შემსრულებლები მოიცავს:
+170 უმაღლესი დონის შემსრულებელი მოდული (`*.ts` მინუს `base.ts`, `index.ts` და ტესტები — დათვლა `npm run check:docs-counts` ზომები). ყველა შემსრულებელი კლასი ვრცელდება `BaseExecutor` (`base.ts`), პირდაპირ ან `DefaultExecutor` ან სხვა შემსრულებლის მეშვეობით; დანარჩენი მოდულები არის თითო პროვაიდერის დამხმარეები (ინსტრუმენტების სქემები, fetch/TTS გადამყვანები, უცნაურობის დამმუშავებლები). შემსრულებლები მოიცავს:
 
 `antigravity`, `azure-openai`, `blackbox-web`, `cliproxyapi`, `chatgpt-web-codex`, `cloudflare-ai`, `codex`, `commandCode`, `cursor`, `default`, `devin-cli`, `muse-spark-web`, `nlpcloud`, `opencode`, `perplexity-web`, `petals`, `pollinations`, `qoder`, `vertex` `devin-desktop` `claudeIdentity.ts` იდენტობა ( `index.ts` ) დახმარება.
 
@@ -461,9 +461,9 @@ Hub-and-spoke თარგმანი (OpenAI არის კერა).
 
 ### 4.6 `open-sse/mcp-server/`
 
-- **110 უნიკალური ინსტრუმენტი** სადენიანი `server.ts` ში (45 კანონიკური `schemas/tools.ts` + მეხსიერება, უნარები, GitHub-უნარები, აუზი, გემიფიკაცია, დანამატი, Notion, Obsidian, ლოკალური კორპუსისა და შეკუმშვის მოდულები — კავშირი დათვლილია `countUniqueMcpTools` ით).
+- **ხელსაწყოები** სადენიანი `server.ts` ში: კანონიკური ნაკრები `schemas/tools.ts` ში, პლუს მეხსიერება, უნარები, აგენტ-უნარები, GitHub-უნარები, აუზი, გემიფიკაცია, დანამატი, Notion, Obsidian, ლოკალური კორპუსი, შეკუმშვის და Rosebud მოდულები. `countUniqueMcpTools` ითვლის თითოეული ინსტრუმენტის სახელს ერთხელ.
 - **3 ტრანსპორტი** : stdio, HTTP Streamable, SSE.
-- **33 სფერო** ამოქმედებული გაშვების დროს — საბაზისო სია `src/shared/constants/mcpScopes.ts` ში, სრული ნაკრები არის თითოეული ხელსაწყოს მოდულის მიერ გამოცხადებული სკოპების გაერთიანება.
+- **ფარგლები** გაშვების დროს: საბაზისო სია არის `src/shared/constants/mcpScopes.ts` ში და სრული ნაკრები არის თითოეული ხელსაწყოს მოდულის მიერ გამოცხადებული სკოპების გაერთიანება.
 - აუდიტის ცხრილი: `mcp_tool_audit` (დასახლებული `audit.ts`).
 - ფაილები: `server.ts`, `index.ts`, `httpTransport.ts`, `audit.ts`, `scopeEnforcement.ts`, `runtimeHeartbeat.ts`, `descriptionCompressor.ts`, `schemas/{tools, a2a, audit, index}.ts`, `tools/{advancedTools, compressionTools, memoryTools, skillTools}.ts`, პლუს ტესტები `__tests__/`.
 - იხილეთ [MCP-SERVER.md](../frameworks/MCP-SERVER.md) ინსტრუმენტების სრული კატალოგისთვის.

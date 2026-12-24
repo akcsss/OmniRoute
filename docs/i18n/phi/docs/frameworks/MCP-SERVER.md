@@ -4,9 +4,9 @@
 
 ---
 
-> Server ng Model Context Protocol na may 110 tool para sa mga operasyon ng routing, cache, compression, memory, skills, proxy, pool, Radar, at context source.
+> Model Context Protocol server na may 129 na tool sa buong pagruruta, cache, compression, memory, kasanayan, proxy, pool, Radar, at mga pagpapatakbo ng source ng konteksto.
 >
-> Pinagmumulan ng katotohanan: kinakalkula ng `open-sse/mcp-server/server.ts` ang **110 natatanging tool** gamit ang `countUniqueMcpTools()`: 45 canonical na definition (kabilang ang anim na CCR lifecycle tool, ang agent-skills trio, `omniroute_radar_catalog`, at `omniroute_x_search`), kasama ang memory (3), skills (4), GitHub skills (3), pool (6), gamification (8), plugins (8), Notion (6), Obsidian (22), local corpus (3), at dalawang RTK-only compression tool.
+> Pinagmulan ng katotohanan: binibilang ng `open-sse/mcp-server/server.ts` ang mga natatanging pangalan ng tool na may `countUniqueMcpTools()`. Pinagsasama nito ang mga canonical na kahulugan sa `schemas/tools.ts` sa memorya, mga kasanayan, mga kasanayan sa ahente, mga kasanayan GitHub, pool, gamification, plugin, Notion, Obsidian, lokal na corpus, compression at Rosebud na mga module. Ang isang tool na tinukoy sa higit sa isang module ay binibilang nang isang beses. Para sa kasalukuyang numero, patakbuhin ang `npm run facts -- --key=code.mcpTools` mula sa isang source checkout.
 
 ## Pag-install
 
@@ -41,15 +41,17 @@ omniroute mcp restart                                 # resets active sse/stream
 
 Inilalantad ng MCP server ang tatlong transport, lahat ay sinusuportahan ng parehong pabrika `createMcpServer()` :
 
-| Transportasyon    | saan                                                      | Kailan gagamitin                                               |
-| :---------------- | :-------------------------------------------------------- | :------------------------------------------------------------- |
-| `stdio`           | `open-sse/mcp-server/server.ts`                           | mga pagsasama ng IDE (Claude Desktop, Cursor, atbp.)           |
-| `sse`             | `POST/GET /api/mcp/sse` sa pamamagitan ng `httpTransport` | Browser/agent client na nangangailangan ng stream ng kaganapan |
-| `streamable-http` | `POST/GET/DELETE /api/mcp/stream`                         | Mga multi-session HTTP client (`mcp-session-id` header)        |
+| Transportasyon    | saan                                                      | Kailan gagamitin                                        |
+| :---------------- | :-------------------------------------------------------- | :------------------------------------------------------ |
+| `stdio`           | `open-sse/mcp-server/server.ts`                           | mga pagsasama ng IDE (Claude Desktop, Cursor, atbp.)    |
+| `sse`             | `POST/GET /api/mcp/sse` sa pamamagitan ng `httpTransport` | Browser/agent clients that need an event stream         |
+| `streamable-http` | `POST/GET/DELETE /api/mcp/stream`                         | Mga multi-session HTTP client (`mcp-session-id` header) |
 
 Ang aktibong HTTP transport (`sse` o `streamable-http`) ay pinili ng `mcpTransport` na setting. Ang paglipat ng mga sasakyan ay nagsasara ng mga kasalukuyang session sa kabilang transportasyon.
 
 ### Malayong pag-access (pamahalaan ang saklaw ng bypass)
+
+Ang [asset ng Rosebud at mga tool sa laro](../providers/ROSEBUD.md) ay nangangailangan ng kredensyal sa pamamahala at lokal o LAN na tumatawag. Nalalapat din ang mga paghihigpit sa koneksyon API key.
 
 `/api/mcp/*` ay nasa LOCAL_ONLY tier (`src/server/authz/routeGuard.ts`). Kinikilala ng bantay ng ruta ang loopback at mga pinagkakatiwalaang private-LAN na mga kapantay. Maaaring maabot ng ibang mga kliyente ang mga transport kapag pinagana ang naka-configure `/api/mcp/` bypass at nagpapakita sila ng `Authorization: Bearer <api-key>` na may `mcp:connect`, `manage` o `admin`. Ang isang authenticated na session ng dashboard ay maaari ding matugunan ang bypass na ito.
 
@@ -238,33 +240,24 @@ Tingnan ang [AGENT-SKILLS.md](./AGENT-SKILLS.md) para sa buong catalog at kung p
 
 ## Mga Kaugnay na Framework (v3.8.0)
 
-Ang imbentaryo ng MCP tool sa itaas (110 natatanging tool, kinalkula ng `countUniqueMcpTools()`) ay sadyang
-nilimitahan sa mga operasyon ng runtime routing/cache/compression/memory/skills/proxy/context-source. Dalawang katabing
-framework ang kasama ng MCP server sa v3.8.0 at hiwalay na nakadokumento:
+Ang imbentaryo ng MCP tool sa itaas (binibilang ng `countUniqueMcpTools()`) ay sadyang sinasaklaw sa mga pagpapatakbo routing/cache/compression/memory/skills/proxy/context-source ng runtime. Dalawang katabing framework ang ipinapadala sa tabi ng MCP server sa v3.8.0 at nakadokumento nang hiwalay:
 
-### Mga Cloud Agent
+### Mga Ahente ng Cloud
 
-Ang mga Cloud Agent ay mga out-of-process na AI coding agent (codex-cloud, cursor-cloud, devin, jules) na nakakonekta sa
-OmniRoute sa pamamagitan ng parehong modelo ng koneksyon na ginagamit para sa mga LLM provider. Inilalantad ang mga ito sa pamamagitan ng
-sarili nilang REST surface (`/api/v1/agents/*`) at **hindi** bahagi ng catalog ng MCP tool
-— ang pagtawag sa isang Cloud Agent ay hindi gumagamit ng MCP scope.
+Ang Cloud Agents ay mga out-of-process AI coding agent (codex-cloud, cursor-cloud, devin, jules) na naka-wire sa OmniRoute sa pamamagitan ng parehong modelo ng koneksyon na ginagamit para sa mga provider LLM. Ang mga ito ay nakalantad sa pamamagitan ng kanilang sariling REST surface (`/api/v1/agents/*`) at ay** hindi** bahagi ng MCP tool catalog — na tumatawag sa Cloud Agent ay hindi gumagamit ng MCP scope.
 
-- Implementasyon: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- Pagpapatupad: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Lifecycle: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
 - Dokumentasyon: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Mga Guardrail
+### Mga guardrail
 
-Ang mga Guardrail ay mga filter bago/pagkatapos ng pagpapatupad (vision-bridge, pii-masker, prompt-injection)
-na inilalapat sa loob ng chat pipeline. Tumatakbo ang mga ito bago maabot ang layer ng MCP tool/route
-at nagpapadala ng mga structured violation sa audit pipeline; hindi tinatawag ang mga ito bilang mga MCP tool.
+Ang mga guardrail ay mga pre/post-execution filter (vision-bridge, pii-masker, prompt-injection) na inilapat sa loob ng chat pipeline. Tumatakbo sila bago maabot ang MCP tool/route layer at naglalabas ng mga structured na paglabag sa audit pipeline; hindi sila tinatawag bilang MCP tool.
 
-- Implementasyon: `src/lib/guardrails/`.
+- Pagpapatupad: `src/lib/guardrails/`.
 - Dokumentasyon: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Kapag nagde-debug ng isang MCP call na mukhang na-block, suriin ang MCP audit log
-(mga entry na `scope_denied:*`) at ang guardrails audit trail — maaaring tanggihan ang isang request ng
-isang guardrail **bago** pa nito maabot ang layer ng pagpapatupad ng MCP scope.
+Kapag nagde-debug ng isang MCP call na mukhang naka-block, tingnan ang parehong MCP audit log (`scope_denied:*` entries) at ang guardrails audit trail — isang kahilingan ay maaaring tanggihan ng isang guardrail** dati** ito ay umabot sa MCP scope enforcement layer.
 
 ---
 
@@ -430,30 +423,30 @@ Maaaring i-compress ng mga registry ng tool, prompt, at resource ng MCP ang mga 
 
 ---
 
-## Pagbabawas ng Bilang ng Tool (F4.3)
+## Tool Cardinality Reduction (F4.3)
 
-Pinapaliit ng compression ng paglalarawan ang metadata ng bawat tool; lumalampas pa rito ang **pagbabawas ng bilang ng tool** sa pamamagitan ng pagbawas sa _dami_ ng mga tool na ipinapahayag. Ang pagpapakita ng mas kaunting tool sa manifest na `tools/list` ay nagpapababa sa token cost kada request na binabayaran ng modelo ng client para sa catalog ng tool ("layer 5" compression). Ang implementasyon ay isang purong stateless na filter sa `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), na nakakabit sa registration loop sa `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Pinaliit ng compression ng paglalarawan ang metadata ng bawat tool;** tool-cardinality pagbabawas** nagpapatuloy ng isang hakbang sa pamamagitan ng pagbabawas ng _kung gaano karaming_ mga tool ang inihayag sa lahat. Ang pag-a-advertise ng mas kaunting tool sa `tools/list` manifest ay nakakabawas sa per-request token cost na binabayaran ng modelo ng kliyente para sa tool catalog ("layer 5" compression). Ang pagpapatupad ay isang purong, stateless na filter sa `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), na naka-wire sa registration loop sa `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Opt-in, naka-off bilang default.** Tumatakbo lamang ang filter kapag nakatakda ang kahit isa sa dalawang environment variable; kapag walang nakatakda sa dalawa, ipinapahayag ang lahat ng 110 tool nang walang pagbabago.
+**Mag-opt-in, naka-off bilang default.** Gumagana lang ang filter kapag nakatakda ang hindi bababa sa isa sa dalawang variable ng kapaligiran; na walang nakatakda, lahat ng 129 na tool ay inihayag na hindi nagbabago.
 
-| Variable         | Mode                                                                                                                            |
-| :--------------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| `MCP_TOOL_DENY`  | Blacklist — mga pangalan ng tool na pinaghihiwalay ng kuwit at palaging inaalis sa `tools/list`                                 |
-| `MCP_TOOL_ALLOW` | Allow-list — mga pangalan ng tool na pinaghihiwalay ng kuwit; ang mga ito lamang ang mananatili, at aalisin ang lahat ng iba pa |
+| Variable         | Mode                                                                                                              |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | I-blacklist ang mga pangalan ng tool na pinaghihiwalay ng kuwit ng — na palaging ibinabagsak mula sa `tools/list` |
+| `MCP_TOOL_ALLOW` | Allow-list — comma-separated tool name; ang mga ito lamang ang nabubuhay, lahat ng iba pa ay nahuhulog            |
 
-Mas inuuna ang `deny` kaysa sa `allow`. Pinaghihiwalay ng kuwit ang mga pangalan, inaalis ang sobrang espasyo, at binabalewala ang mga blangkong entry. Mga halimbawa:
+inuuna ang `deny` kaysa `allow`. Ang mga pangalan ay pinaghihiwalay ng kuwit, pinutol, at ang mga walang laman na entry ay binabalewala. Mga halimbawa:
 
 ```bash
-# Alisin ang dalawang tool mula sa catalog
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Ipahayag lamang ang mga tool para sa routing at quota (allow-list mode)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Paano inaalis ang mga na-filter na tool:** palaging matagumpay ang registration; pagkatapos ay `.disable()`d sa MCP SDK handle ang isang tool na tinatanggihan ng profile, kaya hindi ito kailanman lumilitaw sa `tools/list` ngunit nananatiling buo ang wiring (malinis na pag-enable/pag-disable, walang muling registration). Ang profile parser ay `readMcpToolProfileFromEnv(process.env)`, na nagbabalik ng `null` (walang filtering) kapag walang laman ang parehong variable.
+**Paano inaalis ang mga na-filter na tool:** palaging nagtatagumpay ang pagpaparehistro; ang isang tool na tinatanggihan ng profile ay `.disable()` d sa MCP SDK handle, kaya hindi ito lumalabas sa `tools/list` ngunit ang mga wiring ay nananatiling buo (malinis na enable/disable, walang muling pagpaparehistro). Ang profile parser ay `readMcpToolProfileFromEnv(process.env)`, na nagbabalik ng `null` (walang pagsala) kapag ang parehong mga vars ay walang laman.
 
-Sinusuportahan din ng mas kumpletong anyo ng `ToolProfile` sa likod ng `reduceToolManifest` ang scope-intersection filtering (`allowScopes`, na may `read:*`-style na wildcard matching) at isang deterministic na `maxTools` cap, ngunit kailangan ng dalawang kontrol na iyon ang buong manifest sa oras ng registration at **hindi** pa inilalantad sa pamamagitan ng mga environment variable sa kasalukuyan (isang `tools/list`-level hook ang sinusubaybayang susunod na gawain). Magagamit ang `estimateManifestTokens()` upang ihambing ang token cost ng manifest bago at pagkatapos ng pagbabawas.
+Sinusuportahan din ng mas mayamang hugis `ToolProfile` sa likod `reduceToolManifest` ang scope-intersection filtering (`allowScopes`, na may `read:*` -style wildcard na pagtutugma) at isang deterministikong `maxTools` cap, ngunit kailangan ng dalawang knobs na iyon ang buong manifest sa oras ng pagpaparehistro at** hindi** nakalantad sa pamamagitan ng mga variable ng kapaligiran ngayon (ang `tools/list` -level hook ay isang sinusubaybayang follow-up). `estimateManifestTokens()` ay magagamit upang ihambing ang halaga ng manifest token bago at pagkatapos ng pagbabawas.
 
 ---
 

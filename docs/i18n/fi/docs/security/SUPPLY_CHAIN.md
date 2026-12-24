@@ -4,13 +4,13 @@
 
 ---
 
-OmniRoute julkaisee npm + Docker -esineitä. Nämä portit tarjoavat alkuperän, inventaarion (SBOM) ja CVE -skannauksen, kaikki OSS, liitettynä julkaisutyönkulkuihin.** Neuvoa-antava ensin** asennon — he raportoivat nyt, edistävät estämistä ensimmäisen vihreän julkaisun jälkeen.
+OmniRoute julkaisee npm + Docker -esineitä. Nämä portit tarjoavat alkuperän, inventaarion (SBOM) ja CVE -skannauksen, kaikki OSS, liitettynä julkaisutyönkulkuihin.** Neuvoa-antava ensin** ryhti — he raportoivat nyt, edistävät estämistä ensimmäisen vihreän julkaisun jälkeen.
 
 | Portti                | Työkalu                                                                                     | Jossa                                              | Lohkot?                           | Lähtö                                              |
 | --------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------- | -------------------------------------------------- |
 | SLSA alkuperä (npm)   | `npm --provenance` (OIDC)                                                                   | `npm-publish.yml`                                  | vain jos julkaisu epäonnistuu     | merkki npmjs / `npm audit signatures`              |
 | SBOM npm              | `@cyclonedx/cyclonedx-npm`                                                                  | `npm-publish.yml`                                  | vain jos sukupolvi epäonnistuu    | Vapauta resurssi + artefakti                       |
-| SBOM kuva             | `anchore/sbom-action` (syft)                                                                | `docker-publish.yml` (yhdistää)                    | neuvoa-antava                     | CycloneDX artefakti                                |
+| SBOM kuva             | `anchore/sbom-action` (syft)                                                                | `docker-publish.yml` (yhdistää)                    | neuvoa-antava                     | CycloneDX workflow run artefakti                   |
 | SBOM -kuvatodistus    | BuildKit `docker/build-push-action` kautta (`sbom: generator=…`, kiinnitetty syft-skanneri) | `docker-publish.yml` (rakennus, kaikki 4 versiota) | vain jos rakentaminen epäonnistuu | SPDX SBOM on liitetty rekisterin kuvahakemistoon   |
 | Alkuperäkuvatodistus  | BuildKit `docker/build-push-action` kautta (`provenance: mode=max`)                         | `docker-publish.yml` (rakennus, kaikki 4 versiota) | vain jos rakentaminen epäonnistuu | SLSA alkuperä liitteenä rekisterin kuvahakemistoon |
 | Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                                                                 | `docker-publish.yml` (yhdistää)                    | neuvoa-antava                     | SARIF (HIGH+CRITICAL) → Suojaus-välilehti          |
@@ -24,7 +24,7 @@ Kuva CVE ratchet käyttää** kaksi askelta** `docker-publish.yml`:ssä: SARIF v
 
 ## Kuvatodistusten tarkistaminen
 
-Varmennettu SPDX SBOM kattaa viimeisen kuvavaiheen, joka on BuildKit oletus. `merge` -työ käyttää edelleen `anchore/sbom-action` täydentävän CycloneDX SBOM julkaisemiseen työnkulun ajon artefaktina muille versioille kuin `main`.
+Varmennettu SPDX SBOM kattaa viimeisen kuvavaiheen, joka on BuildKit oletus. `merge` -työ käyttää edelleen `anchore/sbom-action` täydentävän CycloneDX SBOM julkaisemiseen työnkulun ajon artefaktina muille versioille kuin `main`. Sitä ei ole liitetty GitHub julkaisuun: työssä on vain `contents: read`, joten toiminnon julkaisun lataus on poistettu käytöstä.
 
 Korvaa `<version>` julkaistulla versiolla, joka sisältää todistuksia, ja suorita nämä komennot.
 
@@ -33,7 +33,7 @@ docker buildx imagetools inspect ghcr.io/cheaper-inference/omniroute:<version> -
 docker buildx imagetools inspect ghcr.io/cheaper-inference/omniroute:<version> --format '{{ json .Provenance }}'
 ```
 
-Samat komennot toimivat `-web`, `-bun` ja `-web-bun` -tunnisteen jälkiliitteiden ja `diegosouzapw/omniroute` -kuvan kanssa Docker Hubissa.
+Samat komennot toimivat `-web`, `-bun` ja `-web-bun` -tunnisteiden jälkiliitteiden ja `diegosouzapw/omniroute` -kuvan kanssa Docker Hubissa.
 
 ## ⚠️ CVE-vaihtelu (osv/Trivy-porttien estäminen)
 

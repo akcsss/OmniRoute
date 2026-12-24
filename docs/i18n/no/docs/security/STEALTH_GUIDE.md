@@ -81,7 +81,7 @@ Når `cliCompatMode` er på, omformer OmniRoute utgående Claude forespørsler s
 
 ### `claudeCodeFingerprint.ts`
 
-Beregner `cc_version` fingeravtrykket med 3 tegn som er innebygd i faktureringsoverskriften:
+Beregner `cc_version` fingeravtrykket på 3 tegn som er innebygd i faktureringsoverskriften:
 
 ```
 SHA256(SALT + msg[4] + msg[7] + msg[20] + version)[:3]
@@ -93,7 +93,7 @@ SHA256(SALT + msg[4] + msg[7] + msg[20] + version)[:3]
 
 ### `claudeCodeCCH.ts` (Client Content Hash)
 
-Tjenersidens integritet sjekk den offisielle Claude koden CLI -beregninger via Bun/Zig. OmniRoute implementeringer med `xxhash-wasm`:
+Tjenersidens integritet sjekk den offisielle Claude koden CLI -beregner via Bun/Zig. OmniRoute implementeringer med `xxhash-wasm`:
 
 1. Serialiser brødteksten med `cch=00000;` plassholder
 2. Bygg hash-visningen med to ren teksterstatninger, i denne rekkefølgen (`hashView()`):
@@ -123,9 +123,9 @@ Brukt på: `system` blokker, alle `messages[].content`, og `tools[].description`
 
 For tredjeparts Anthropic -reléer som bare aksepterer "ekte Claude -kode"-trafikk:
 
-- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.280 (external, sdk-cli)"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.112.1"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.3.0"`
+- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.347 (external, sdk-cli)"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.128.0"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.12.1"`
 - `anthropic-beta = "claude-code-20250219,interleaved-thinking-2025-05-14,effort-2025-11-24"` som standard
 - Per-tilkoblingen "Aktiver redact-thinking beta"-bryteren legger til `redact-thinking-2026-02-12` når en CC -kompatibel oppstrøms spesifikt krever redakterte tenkestrømmer
 - Per-tilkoblingen "Aktiver oppsummert tenkningsvisning"-veksler lagrer `providerSpecificData.requestDefaults.summarizeThinking` og legger til `display: "summarized"` til CC Kompatible tankeforespørsler som ikke allerede har angitt en visningsmodus
@@ -188,7 +188,7 @@ Begge leverandørene autentiserer med Antigravity produktets OAuth økt, som er 
 | `gemini`      | Gemini (Google AI Studio) | Gemini API nøkkel fra Google AI Studio (gratis lag tilgjengelig)                  |
 | `vertex`      | Vertex AI                 | Tjenestekonto JSON, OAuth -tilgangstoken eller Vertex Express API nøkkel (Gemini) |
 
-Disse leverandørene bruker legitimasjon Google problemer for API tilgang, i motsetning til Antigravity -produktøkten. De gjør ikke enhver bruk kompatibel eller fjerner risikoen for håndhevelse: hver er styrt av sine egne vilkår, som operatøren må sjekke for utplassering. For eksempel tillater [Gemini API tilleggsvilkår](https://ai.google.dev/gemini-api/terms) kun betalte tjenester når API klienter gjøres tilgjengelig for brukere i det europeiske økonomiske samarbeidsområdet, Sveits eller Storbritannia, og innhold sendt til ubetalte tjenester kan brukes til å forbedre Google produkter. Vertex AI faller under Google Cloud-vilkårene i stedet ( [Tjenestespesifikke vilkår](https://cloud.google.com/terms/service-terms) ). Priser og kvoter følger disse API vilkårene i stedet for et Antigravity abonnement.
+Disse leverandørene bruker legitimasjon Google problemer for API tilgang, i motsetning til Antigravity -produktøkten. De gjør ikke enhver bruk kompatibel eller fjerner risikoen for håndhevelse: hver er styrt av sine egne vilkår, som operatøren må sjekke for utplassering. For eksempel tillater [Gemini API tilleggsvilkår](https://ai.google.dev/gemini-api/terms) kun betalte tjenester når API klienter gjøres tilgjengelig for brukere i det europeiske økonomiske samarbeidsområdet, Sveits eller Storbritannia, og innhold sendt til ubetalte tjenester kan brukes til å forbedre Google produkter. Vertex AI faller inn under Google Cloud-vilkårene i stedet ( [Tjenestespesifikke vilkår](https://cloud.google.com/terms/service-terms) ). Priser og kvoter følger disse API vilkårene i stedet for et Antigravity abonnement.
 
 Operatører som ønsker å unngå Antigravity -suspensjonene beskrevet ovenfor, bør rute Gemini trafikk gjennom en av disse leverandørene i stedet for `antigravity` / `agy`, etter å ha sjekket at bruken deres samsvarer med leverandørens vilkår.
 
@@ -197,6 +197,30 @@ Berøringspunkter:
 - `open-sse/executors/antigravity.ts` — leser `process.env.ANTIGRAVITY_CREDITS`
 - `src/lib/oauth/providers/antigravity.ts` — legitimasjon rørleggerarbeid
 - Original hendelsesrapport: Diskusjon [#1183](https://github.com/cheaper-inference/OmniRoute/discussions/1183)
+
+### Valgfri Go TLS sidevogn for `cli` profilen
+
+`ANTIGRAVITY_GO_TLS_TRANSPORT_ENABLED` -funksjonsflagget (standard `false`) sender de utgående HTTP forespørslene til `cli` klientprofilen til `antigravity` og `agy` -leverandørene gjennom en liten Go-hjelper, så TLS håndtrykket og HTTP/1.1 innrammingen kommer fra Gos standardbibliotek, slik de gjør for Antigravity CLI selv. Andre kundeprofiler og andre leverandører bruker det aldri. Den ble sendt i #21477 som en opt-in-transport (støttegjennomgang: #22565), og den endrer ikke kontorisikomerknadene ovenfor.
+
+**Støttede miljøer**
+
+- Hjelperen er en separat binær bygd fra `open-sse/native/antigravity-go-tls/` med Go 1.22 eller nyere, for byggevertens plattform når det er Linux, macOS eller Windows på x64 eller arm64. `npm run build` bygger den når `go` er på PATH og kopierer den inn i den frittstående pakken; uten Go, logger byggingen `Antigravity Go TLS sidecar skipped` og fortsetter. I en kildekasse bygger `npm run build:native:antigravity-go-tls` den på plass.
+- Ved oppstart ser OmniRoute etter `open-sse/native/antigravity-go-tls/build/antigravity-go-tls` (`antigravity-go-tls.exe` på Windows) under approten: prosjektroten satt i `next.config.mjs`, eller katalogen til `server.js` i den frittstående konstruksjonen.
+- Bilder bygget fra depotet `Dockerfile` inneholder ikke hjelperen, fordi byggestadiet ikke har noen Go-verktøykjede. Der har flagget ingen effekt.
+
+**Kjente begrensninger**
+
+- Hjelperen starter bare når serveren starter, så å slå på flagget trenger en omstart.
+- Hvis binæren mangler, ikke rapporterer klar innen 5 sekunder, eller avsluttes senere, bruker forespørslene standard `fetch` banen. OmniRoute starter ikke hjelperen på nytt før serveren starter på nytt.
+- En forespørsel bruker også standard `fetch` banen når den går gjennom en reléproxy eller en proxy hvis skjema ikke er `http`, `https`, `socks5` eller `socks5h`, når kroppen er en strøm eller `FormData`, eller når den trenger en tilpasset dispatcher eller DNS pinning.
+- En forespørsel faller tilbake til standard `fetch` banen når den aldri nådde hjelperen, eller når hjelperen rapporterer en feil som viser at ingenting ble sendt oppstrøms: tilkobling avvist, vert ikke funnet, et avvist TLS sertifikat, en ubrukelig proxy-innstilling eller forespørsel om metadata den ikke kan lese. En forespørsel som anroperen kansellerte, en destinasjon blokkert av utgående vakt, og en omdirigering forespørselen ikke tillater mislykkes i stedet. Etter enhver annen feil, inkludert tidsavbrudd, blir bare `GET`, `HEAD` og `OPTIONS` forespørsler forsøkt på nytt; enhver annen forespørsel, for eksempel en chat `POST`, mislykkes i stedet for å bli sendt to ganger.
+- Hjelperen lytter bare på `127.0.0.1`, på en port OS tildeler, og aksepterer bare forespørsler som bærer token OmniRoute passer til den ved oppstart.
+
+Berøringspunkter:
+
+- `open-sse/utils/antigravityGoFetch.ts` — som forespørsler bruker hjelperen, og reservereglene
+- `open-sse/utils/antigravityGoTlsStartup.ts` — binært oppslag og oppstart
+- `scripts/build/build-antigravity-go-tls.mjs` — den valgfrie konstruksjonen
 
 ---
 
@@ -267,14 +291,16 @@ Alle MITM-endepunkter krever administrasjonsautentisering (`requireCliToolsAuth`
 
 | Variabel            | Misligholde                                   |
 | ------------------- | --------------------------------------------- |
-| `CLAUDE_USER_AGENT` | `claude-cli/2.1.280 (external, cli)`          |
-| `CODEX_USER_AGENT`  | `codex-cli/0.155.0 (Windows 10.0.26200; x64)` |
-| `GITHUB_USER_AGENT` | `GitHubCopilotChat/0.54.0`                    |
-| `KIRO_USER_AGENT`   | `AWS-SDK-JS/3.0.0 kiro-ide/1.0.0`             |
+| `CLAUDE_USER_AGENT` | `claude-cli/2.1.347 (external, cli)`          |
+| `CODEX_USER_AGENT`  | `codex-cli/0.177.4 (Windows 10.0.26200; x64)` |
+| `GITHUB_USER_AGENT` | `GitHubCopilotChat/1.0.126`                   |
+| `KIRO_USER_AGENT`   | _(uaktivert; se merknad nedenfor)_            |
 | `QODER_USER_AGENT`  | `Qoder-Cli`                                   |
-| `CURSOR_USER_AGENT` | `Cursor/3.4`                                  |
+| `CURSOR_USER_AGENT` | `Cursor/3.34.23`                              |
 
 Brukes av `open-sse/executors/base.ts::buildHeaders()` via dynamisk oppslag.** Bump disse når leverandører slipper nye CLI versjoner** — foreldede UA -strenger begynner å bli avvist som utdaterte klienter.
+
+Kiro bygger sin identitet i `open-sse/shared/kiroIdentity.ts` (`KiroIDE-<version>-<machineId>`, machineId en hash av kontoidentifikatoren) og bruker `KIRO_USER_AGENT` i `open-sse/executors/kiro.ts` bare når den navngir en Kiro IDE versjon som er nyere enn pinnen. For å følge en Kiro versjon-gulvbump, sett `KIRO_IDE_VERSION` i stedet.
 
 ## Brytere for CLI-kompatibilitetsmodus (`.env.example` del 13)
 

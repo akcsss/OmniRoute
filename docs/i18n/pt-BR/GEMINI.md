@@ -5,7 +5,7 @@
 ---
 
 > **Fonte única da verdade:** todas as regras do projeto para assistentes de IA estão em
-> [`AGENTS.md`](AGENTS.md). Leia-o integralmente antes de qualquer alteração — ele contém as 23 Regras Rígidas,
+> [`AGENTS.md`](../../../AGENTS.md). Leia-o integralmente antes de qualquer alteração — ele contém as 23 Regras Rígidas,
 > os critérios de qualidade, as convenções de código, as regras de localização de arquivos / organização da raiz do repositório, o mapa do repositório
 > e as observações sobre acesso ao ambiente de desenvolvimento local que antes estavam neste arquivo.
 

@@ -20,6 +20,17 @@ Pakkujateülene vaikepoliitika lubab kuni kolm teenusepakkuja katset, proovide u
   - Ühendusele kinnitatud taotlus (`x-omniroute-connection`) jääb sellele alles.
   - Eesliitega ID-d (`provider/model`) ei suunata kunagi ümber teisele pakkujale.
 
-Vooluahela olekud on `closed`, `open` ja `half_open`. Jahutus kavandab piiratud sondi; edukas sond sulgeb ahela ja ebaõnnestunud sond avab selle uuesti.
+## Kuidas tühi mudeli ID valib oma pakkuja
 
-Pakkuja tõrkesiirde töötab lüüsis. Vaadake, [millal OmniRoute ise on lüüsi katkestuse ajal kliendi käitumise jaoks kättesaamatu](architecture/RESILIENCE_GUIDE.md#when-omniroute-itself-is-unreachable).
+Mudeli ID ilma `provider/` eesliiteta läheb mudeli enda tarnijale, kust OmniRoute saab teada. Reeglid kehtivad `resolveModelByProviderInference` (`open-sse/services/model.ts`) ja nimetavad ainult Codex, OpenAI, OpenCode Zen, Claude Code, Anthropic ja Gemini. Ükski reegel ei nimeta sponsori pakkujat; `tests/unit/services/neutrality/bare-claude-maker-preference.test.ts` ebaõnnestub, kui üks seda teeb.
+
+- OpenAI kataloogis olev ID, näiteks `gpt-5.5`, läheb OpenAI sse isegi siis, kui teil pole OpenAI ühendust. Erandiks on Codex. Kui Codex -ühendus on aktiivne, lähevad Codex CLI vaikemudelid, nagu `gpt-5.5`, Codex sse isegi siis, kui OpenAI on samuti ühendatud, ja muud ID-d, mida mõlemad kataloogid jagavad, lähevad Codex kui OpenAI pole ühendatud.
+- Claude Code saab tühjad `claude-*` ID-d ainult siis, kui lülitate sisse**Claude Vaikimisi kood** lülitage Claude koodi pakkuja lehel. Vaikimisi on see välja lülitatud.
+- Claude Code sidekriipsuga ID-d, nagu `claude-sonnet-4-6`, vastavad ka punktiirjoonele, mida teised kataloogid kasutavad (`claude-sonnet-4.6`). Kui üks aktiivne pakkuja esitab punktiirvormi, saab ta päringu. Kui seda teevad mitu ja Anthropic on üks neist, saab Anthropic selle. Vastasel juhul saab selle teenusepakkuja, mille esimesena ühendasite, ja teised muutuvad tõrkesihtmärkideks. Sama millisekundi jooksul loodud ühendused säilitavad kataloogijärjekorra. Kui ükski pole aktiivne, on ID mitmetähenduslik ja vajab eesliidet.
+- Kui reegel ei kehti, teenindab kataloogi järjekorras esimene aktiivne pakkuja ID: OmniRoute sisseehitatud mudelikataloogi järjestus, seejärel pakkujad, kelle sünkroonitud mudelite loendis on ID. Teistest aktiivsetest pakkujatest, kes seda teenindavad, saavad tõrkesihtmärgid (vt ülal). Kui kandidaate on mitu ja ükski pole aktiivne, nurjub taotlus ebaselgeks.
+- Pakkujad, kes loetlevad ID ainult oma sünkroonitud või kohandatud mudelite loendis, on järjestatud teie vanima aktiivse ühenduse alusel, seega juhib teenusepakkuja, mille olete esimesena ühendanud.
+- `provider/model` eesliide võidab alati.
+
+Vooluahela olekud on `closed`, `open` ja `half_open`. Jahutus ajastab piiratud sondi; edukas sond sulgeb ahela ja ebaõnnestunud sond avab selle uuesti.
+
+Pakkuja tõrkesiirde töötab lüüsis. Vaadake [, millal OmniRoute ise ei ole](architecture/RESILIENCE_GUIDE.md#when-omniroute-itself-is-unreachable) lüüsi katkestuse ajal kliendi käitumise jaoks kättesaadav.

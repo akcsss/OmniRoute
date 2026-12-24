@@ -4,9 +4,9 @@
 
 ---
 
-> Server protokola konteksta modela sa 110 alata za rutiranje, keširanje, kompresiju, memoriju, veštine, proksi, pul, Radar i operacije izvora konteksta.
+> Модел Цонтект Протоцол сервер са 129 алата за рутирање, кеш меморију, компресију, меморију, вештине, прокси, скуп, радар и операције извора контекста.
 >
-> Izvor istine: `open-sse/mcp-server/server.ts` izračunava **110 jedinstvenih alata** sa `countUniqueMcpTools()`: 45 kanonskih definicija (uključujući šest CCR alata životnog ciklusa, trio alata za veštine agenta, `omniroute_radar_catalog` i `omniroute_x_search`), plus memorija (3), veštine (4), GitHub veštine (3), pul (6), gamifikacija (8), dodaci (8), Notion (6), Obsidian (22), lokalni korpus (3) i dva alata za kompresiju samo za RTK.
+> Извор истине: `open-sse/mcp-server/server.ts` броји различите називе алата са `countUniqueMcpTools()`. Он спаја канонске дефиниције у `schemas/tools.ts` са модулима меморије, вештина, вештина агента, GitHub вештина, пула, гамификације, додатка, Notion, Obsidian, локалног корпуса, компресије и Росебуд. Алат дефинисан у више од једног модула се рачуна једном. За тренутни број, покрените `npm run facts -- --key=code.mcpTools` из изворног преузимања.
 
 ## Инсталација
 
@@ -37,7 +37,7 @@ omniroute mcp restart                                 # resets active sse/stream
 
 `mcp enable`/`mcp disable` PATCH исти `mcpEnabled` (и опционо `mcpTransport`) подешавање контролне табле се пребацује преко `/api/settings`. `mcp restart` позива `POST /api/mcp/restart`: руши активне `sse`/`streamable-http` сесије тако да се следећи захтев поново иницијализује чисто, враћа `409` ако је MCP онемогућен, и `501` за `stdio` транспорт (стдио клијенти поседују сопствени подпроцес — нема ручке у процесу за поновно покретање).
 
-## Превози
+## Транспортс
 
 MCP сервер открива три транспорта, сви подржани од стране исте `createMcpServer()` фабрике:
 
@@ -50,6 +50,8 @@ MCP сервер открива три транспорта, сви подржа
 Активни HTTP транспорт (`sse` или `streamable-http`) се бира подешавањем `mcpTransport`. Промена транспорта затвара постојеће сесије на другом транспорту.
 
 ### Даљински приступ (заобилажење опсега управљања)
+
+[Средства и алати за игре Росебуд](../providers/ROSEBUD.md) захтевају акредитиве за управљање и локалног или LAN позиваоца. Такође важе ограничења за везу са кључем API.
 
 `/api/mcp/*` је у LOCAL_ONLY нивоу (`src/server/authz/routeGuard.ts`). Заштитник руте препознаје повратну петљу и поуздане приватне ЛАН колеге. Други клијенти могу да дођу до транспорта када је конфигурисани `/api/mcp/` бајпас омогућен и они представљају `Authorization: Bearer <api-key>` са `mcp:connect`, `manage` или `admin`. Овлашћена сесија контролне табле такође може задовољити ово заобилажење.
 
@@ -236,35 +238,26 @@ Definisano u `open-sse/mcp-server/tools/agentSkillTools.ts`. Podržano od strane
 
 Pogledajte [AGENT-SKILLS.md](./AGENT-SKILLS.md) za kompletan katalog i kako ga eksterni agenti koriste.
 
-## Povezani okviri (v3.8.0)
+## Повезани оквири (в3.8.0)
 
-Gorenavedeni inventar MCP alata (110 jedinstvenih alata, izračunato pomoću `countUniqueMcpTools()`) je namerno
-ograničen na operacije rutiranja/keširanja/kompresije/memorije/veština/proksija/kontekst-izvora u toku izvršavanja. Dva susedna
-okvira isporučuju se zajedno sa MCP serverom u v3.8.0 i dokumentovana su zasebno:
+Горе наведени инвентар MCP алата (бројен помоћу `countUniqueMcpTools()`) намерно је ограничен на routing/cache/compression/memory/skills/proxy/context-source операције времена извршавања. Два суседна оквира се испоручују заједно са MCP сервером у в3.8.0 и одвојено су документовани:
 
-### Agenti u oblaku
+### Цлоуд Агентс
 
-Agenti u oblaku su AI agenti za kodiranje van procesa (codex-cloud, cursor-cloud, devin, jules) povezani sa
-OmniRoute-om putem istog modela veze koji se koristi za LLM provajdere. Izloženi su putem
-sopstvenog REST interfejsa (`/api/v1/agents/*`) i **nisu** deo MCP kataloga alata
-— pozivanje Agenta u oblaku ne troši MCP opseg.
+Цлоуд Агенти су AI агенти за кодирање ван процеса (цодек-цлоуд, цурсор-цлоуд, девин, јулес) повезани у OmniRoute преко истог модела везе који се користи за LLM провајдере. Они су изложени преко сопствене REST површине (`/api/v1/agents/*`) и су** не** део каталога MCP алата — који позива Цлоуд Агент не користи MCP опсег.
 
-- Implementacija: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
-- Životni ciklus: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
-- Dokumentacija: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
+- Имплементација: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- Животни циклус: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
+- Документација: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Zaštitne ograde
+### Заштитне ограде
 
-Zaštitne ograde su filteri pre/posle izvršavanja (vision-bridge, pii-masker, prompt-injection)
-primenjeni unutar chat pipeline-a. Oni se izvršavaju pre nego što se dosegne sloj MCP alata/rute
-i emituju strukturirana kršenja u audit pipeline; ne pozivaju se kao MCP alati.
+Заштитне ограде су pre/post-execution филтери (висион-бридге, пии-маскер, промпт-ињецтион) примењени унутар цевовода за ћаскање. Покрећу се пре него што се достигне слој MCP tool/route и емитују структурисана кршења у цевовод ревизије; они се не позивају као MCP алати.
 
-- Implementacija: `src/lib/guardrails/`.
-- Dokumentacija: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
+- Имплементација: `src/lib/guardrails/`.
+- Документација: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Prilikom otklanjanja grešaka u MCP pozivu koji izgleda blokiran, proverite i MCP audit log
-(`scope_denied:*` unosi) i audit trag zaštitnih ograda — zahtev može biti odbijen od strane
-zaštitne ograde **pre** nego što ikada stigne do sloja za primenu MCP opsega.
+Приликом отклањања MCP позиву који изгледа блокиран, проверите и MCP дневник ревизије (`scope_denied:*` уноси) и надзорни траг за заштиту зкд — захтев може бити одбијен од стране заштитне ограде** пре** он икада достигне слој спровођења MCP опсега.
 
 ---
 
@@ -430,18 +423,18 @@ Registri MCP alata, promptova i resursa mogu komprimovati opise u trenutku regis
 
 ---
 
-## Smanjenje kardinalnosti alata (F4.3)
+## Смањење кардиналности алата (Ф4.3)
 
-Kompresija opisa smanjuje metapodatke svakog alata; **smanjenje kardinalnosti alata** ide korak dalje smanjujući _koliko_ alata se uopšte objavljuje. Oglašavanje manjeg broja alata u `tools/list` manifestu smanjuje troškove tokena po zahtevu koje klijentov model plaća za katalog alata ("kompresija sloja 5"). Implementacija je čisti, bezstanja filter u `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), povezan sa petljom registracije u `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Компресија описа смањује метаподатке сваке алатке;** смањење кардиналности алата** иде корак даље смањењем _колико_ алата је уопште најављено. Оглашавање мање алата у манифесту `tools/list` смањује трошак токена по захтеву који клијентов модел плаћа за каталог алата (компресија „слоја 5“). Имплементација је чист филтер без стања у `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), повезан у регистрациону петљу у `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Opt-in, podrazumevano isključeno.** Filter se pokreće samo kada je postavljena bar jedna od dve promenljive okruženja; ako nijedna nije postavljena, svih 110 alata se objavljuje nepromenjeno.
+**Омогући, подразумевано искључено.** Филтер се покреће само када је постављена најмање једна од две променљиве окружења; са ниједним скупом, свих 129 алата је најављено непромењено.
 
-| Varijabla        | Režim                                                                                   |
-| :--------------- | :-------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Crna lista — nazivi alata razdvojeni zarezima koji se uvek izbacuju iz `tools/list`     |
-| `MCP_TOOL_ALLOW` | Bela lista — nazivi alata razdvojeni zarezima; samo ovi opstaju, sve ostalo se izbacuje |
+| Променљива       | Моде                                                                                          |
+| :--------------- | :-------------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Црна листа — назива алата раздвојених зарезима који се увек избацују из `tools/list`          |
+| `MCP_TOOL_ALLOW` | Имена алата раздвојених зарезима — листе допуштења; само ови опстају, све остало је напуштено |
 
-`deny` ima prioritet nad `allow`. Nazivi su razdvojeni zarezima, skraćeni, a prazni unosi se ignorišu. Primeri:
+`deny` има приоритет над `allow`. Имена су раздвојена зарезима, исечена, а празни уноси се игноришу. Примери:
 
 ```bash
 # Drop two tools from the catalog
@@ -451,9 +444,9 @@ MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Kako se filtrirani alati uklanjaju:** registracija uvek uspeva; alat koji profil odbije se zatim `.disable()`-uje na MCP SDK hendlu, tako da se nikada ne pojavljuje u `tools/list`, ali ožičenje ostaje netaknuto (čisto omogućavanje/onemogućavanje, bez ponovne registracije). Parser profila je `readMcpToolProfileFromEnv(process.env)`, koji vraća `null` (bez filtriranja) kada su obe varijable prazne.
+**Како се уклањају филтрирани алати:** регистрација увек успе; алат који профил одбија је тада `.disable()` д на MCP SDK ручки, тако да се никада не појављује у `tools/list`, али ожичење остаје нетакнуто (чист enable/disable, без поновне регистрације). Парсер профила је `readMcpToolProfileFromEnv(process.env)`, који враћа `null` (без филтрирања) када су обе варс празне.
 
-Bogatiji `ToolProfile` oblik iza `reduceToolManifest` takođe podržava filtriranje preseka opsega (`allowScopes`, sa `read:*`-stilom džoker podudaranja) i determinističko ograničenje `maxTools`, ali ta dva podešavanja zahtevaju kompletan manifest u vreme registracije i **nisu** danas izložena putem promenljivih okruženja (kuka na nivou `tools/list` je praćeni nastavak). `estimateManifestTokens()` je dostupan za poređenje troškova tokena manifesta pre i posle smanjenja.
+Богатији `ToolProfile` облик иза `reduceToolManifest` такође подржава филтрирање укрштања опсега (`allowScopes`, са `read:*` -style подударањем џокер знакова) и детерминистичко `maxTools` капа, али та два дугмета захтевају пун манифест у време регистрације и** не** изложени кроз променљиве окружења данас ( `tools/list` -level кука је праћена праћење). `estimateManifestTokens()` је доступан за упоређивање трошкова манифестног токена пре и после смањења.
 
 ---
 

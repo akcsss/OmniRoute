@@ -5,7 +5,7 @@
 ---
 
 > **Vienintelis tiesos šaltinis:** visos projekto taisyklės, skirtos DI asistentams, yra pateiktos
-> [`AGENTS.md`](AGENTS.md). Prieš atlikdami bet kokį pakeitimą, perskaitykite visą failą — jame pateiktos 23 griežtos taisyklės,
+> [`AGENTS.md`](../../../AGENTS.md). Prieš atlikdami bet kokį pakeitimą, perskaitykite visą failą — jame pateiktos 23 griežtos taisyklės,
 > kokybės kontrolės etapai, kodo taisyklės, failų išdėstymo / saugumo reikalavimai saugyklos šakniniam katalogui, saugyklos struktūra
 > ir vietinės kūrimo aplinkos prieigos pastabos, kurios anksčiau buvo pateiktos šiame faile.
 

@@ -4,9 +4,9 @@
 
 ---
 
-> Sava Model Context Protocol nwere ngwaọrụ 110 maka ọrụ ntụgharị ụzọ, cache, mkpakọ, ebe nchekwa, nka, proxy, pool, Radar, na isi mmalite context.
+> Ihe nkesa Protocol Model Context Protocol nwere ngwaọrụ 129 gafere ụzọ ụzọ, cache, mkpakọ, ebe nchekwa, nka, proxy, ọdọ mmiri, Radar, na arụmọrụ isi mmalite.
 >
-> Isi iyi nke eziokwu: `open-sse/mcp-server/server.ts` na-eji `countUniqueMcpTools()` gbakọọ **ngwaọrụ pụrụ iche 110**: nkọwa canonical 45 (gụnyere ngwaọrụ isii maka usoro ndụ CCR, ngwaọrụ atọ nke agent-skills, `omniroute_radar_catalog`, na `omniroute_x_search`), tinyere ebe nchekwa (3), nka (4), nka GitHub (3), pool (6), gamification (8), plugins (8), Notion (6), Obsidian (22), corpus mpaghara (3), na ngwaọrụ mkpakọ abụọ nke bụ naanị maka RTK.
+> Isi mmalite nke eziokwu: `open-sse/mcp-server/server.ts` ji `countUniqueMcpTools()` gụta aha ngwá ọrụ dị iche iche. Ọ na-esonye na nkọwa nke canonical na `schemas/tools.ts` na ebe nchekwa, nka, nka onye nnọchi anya, nka GitHub, ọdọ mmiri, gamification, ngwa mgbakwunye, Notion, Obsidian, corpus mpaghara, mkpakọ na modul Rosebud. Ngwa akọwapụtara n'ihe karịrị otu modul na-agụta otu ugboro. Maka nọmba dị ugbu a, gbaa `npm run facts -- --key=code.mcpTools` site na ndenye ọpụpụ isi mmalite.
 
 ## Nwụnye
 
@@ -51,9 +51,11 @@ A na-ahọpụta njem HTTP na-arụ ọrụ (`sse` ma ọ bụ `streamable-http`
 
 ### Nnweta dịpụrụ adịpụ (jikwaa-njefe ụzọ)
 
-`/api/mcp/*` dị na ọkwa LOCAL_ONLY (`src/server/authz/routeGuard.ts`). Onye nche ụzọ na-amata loopback na ndị ọgbọ nzuzo-LAN ntụkwasị obi. Ndị ahịa ndị ọzọ nwere ike iru ụgbọ njem ahụ mgbe akwadoro ụzọ `/api/mcp/` ahazi ma ha weta `Authorization: Bearer <api-key>` nwere `mcp:connect`, `manage` ma ọ bụ `admin`. Nnọkọ dashboard akwadoro nwekwara ike imeju ngafe a.
+[Akụrụngwa Rosebud na ngwa egwuregwu](../providers/ROSEBUD.md) chọrọ nzere njikwa yana onye na-akpọ mpaghara ma ọ bụ LAN. Amachibidoro igodo igodo API emetụtakwara.
 
-Maka onye ahịa naanị MCP dịpụrụ adịpụ, nye `mcp:connect` gbakwunyere ụdị ngwaọrụ ọ chọrọ; ọmụmaatụ, `mcp:connect` na `read:health` ikike ijikọ na ịkpọ `omniroute_get_health`. Naanị njikọ ahụ anaghị enye ikike ịrụ ọrụ ngwaọrụ. Nlele nyocha nke ngwaọrụ dị mkpa maka igodo HTTP/SSE na-enweghị `manage` ma ọ bụ `admin`, n'agbanyeghị `OMNIROUTE_MCP_ENFORCE_SCOPES`.
+`/api/mcp/*` dị na ọkwa LOCAL_ONLY (`src/server/authz/routeGuard.ts`). Onye nche ụzọ na-amata loopback na ndị ọgbọ nzuzo-LAN ntụkwasị obi. Ndị ahịa ndị ọzọ nwere ike irute ụgbọ njem ahụ mgbe akwadoro ụzọ `/api/mcp/` ahaziri ahazi wee wepụta `Authorization: Bearer <api-key>` nwere `mcp:connect`, `manage` ma ọ bụ `admin`. Nnọkọ dashboard akwadoro nwekwara ike imeju ngafe a.
+
+Maka onye ahịa naanị MCP dịpụrụ adịpụ, nye `mcp:connect` gbakwunyere ụdị ngwaọrụ ọ chọrọ; ọmụmaatụ, `mcp:connect` na `read:health` ikike ijikọ na ịkpọ `omniroute_get_health`. Naanị njikọ ahụ anaghị enye ikike ịrụ ọrụ ngwaọrụ. Nlele nyocha nke akụrụngwa dị mkpa maka igodo HTTP/SSE na-enweghị `manage` ma ọ bụ `admin`, n'agbanyeghị `OMNIROUTE_MCP_ENFORCE_SCOPES`.
 
 ```bash
 # Create an OmniRoute key with mcp:connect and the required tool scopes.
@@ -79,7 +81,7 @@ Mgbe nyochachara, arịrịọ ọ bụla maka `/api/mcp/*` — njem na ụzọ 
 - **ekwenyere `Origin`** → `localhost`, `127.0.0.1` ma ọ bụ `[::1]` n'ọdụ ụgbọ mmiri ọ bụla, ma ọ bụ OmniRoute si ọha na eze: `OMNIROUTE_PUBLIC_BASE_URL` / `NEXT_PUBLIC_BASE_URL` / `NEXT_PUBLIC_APP_URL`, a tụkwasara obi n'aka proxy ebugharị (`OMNIROUTE_TRUST_PROXY`, naanị mgbe enweghị ntọala URL ), ma ọ bụ onye ọbịa loopback/LAN IP kpọmkwem. Onye nkụnye eji isi `Host` naanị anaghị eme ka atụkwasị obi.
 - **`Origin` ọ bụla ọzọ, gụnyere `null`** → `403` nwere ahụ njehie JSON-RPC: `id: null`, `error.code: -32000`, `error.data.code: "INVALID_ORIGIN"`. A ka na-anabata nnọkọ dashboard nke na-egosi akara CSRF ziri ezi, dịka maka dashboard ndị ọzọ na-ede.
 
-Onye ahịa MCP ihe nchọgharị na-eje ozi n'azụ proxy chọrọ `OMNIROUTE_PUBLIC_BASE_URL`; enweghị ndepụta ikike maka mmalite ndị ọzọ. CORS preflight (`OPTIONS`) anaghị enyocha mmalite; arịrịọ na-esote bụ.
+Onye ahịa MCP ihe nchọgharị jere ozi n'azụ proxy chọrọ `OMNIROUTE_PUBLIC_BASE_URL`; enweghị ndepụta ikike maka mmalite ndị ọzọ. CORS preflight (`OPTIONS`) anaghị enyocha mmalite; arịrịọ na-esote bụ.
 
 ## Nhazi IDE
 
@@ -236,35 +238,26 @@ A kọwara ha na `open-sse/mcp-server/tools/agentSkillTools.ts`. `src/lib/agentS
 
 Lee [AGENT-SKILLS.md](./AGENT-SKILLS.md) maka katalọgụ zuru ezu na otu agent ndị dị na mpụga si eji ya.
 
-## Framework Ndị Metụtara Ya (v3.8.0)
+## Framework emetụtara (v3.8.0)
 
-Ndepụta ngwa MCP dị n'elu (ngwa pụrụ iche 110, nke `countUniqueMcpTools()` gbakọrọ) bụ nke e kpachapụrụ anya
-maka ọrụ routing/cache/compression/memory/skills/proxy/context-source n'oge runtime. Framework abụọ dị ya nso
-na-eso sava MCP abịa na v3.8.0 ma nwee dọkụmentị nke ha iche:
+Ngwa ngwa MCP dị n'elu (nke `countUniqueMcpTools()` gụrụ) bụ nke a kpachapụrụ anya maka ịrụ ọrụ routing/cache/compression/memory/skills/proxy/context-source oge ojiri gaa. Ụgbọ mmiri abụọ dị n'akụkụ n'akụkụ sava MCP na v3.8.0 ma dekọọ ya iche:
 
-### Cloud Agents
+### Ndị ọrụ igwe ojii
 
-Cloud Agents bụ agent AI na-ede koodu ndị na-agba ọsọ n'èzí process (codex-cloud, cursor-cloud, devin, jules), nke ejikọrọ na
-OmniRoute site n'otu ụdị njikọ a na-eji maka ndị na-eweta LLM. A na-ekpughe ha site na
-REST interface nke ha (`/api/v1/agents/*`), ha abụghịkwa **akụkụ** nke katalọgụ ngwa MCP
-— ịkpọ Cloud Agent anaghị eri oke MCP.
+Ndị nnọchi anya igwe ojii enweghị usoro AI nzuzo (codex-cloud, cursor-cloud, devin, jules) n'ime OmniRoute site na otu ụdị njikọ ejiri maka ndị na-eweta LLM. A na-ekpughere ha site na elu REST nke ha (`/api/v1/agents/*`) ma bụrụ** ọ bụghị** akụkụ nke MCP ngwá ọrụ katalọgụ — ịkpọ onye ọrụ igwe ojii anaghị eri oke MCP.
 
 - Mmejuputa: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Usoro ndụ: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
-- Dọkụmentị: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
+- akwụkwọ: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Guardrails
+### okporo ụzọ nche
 
-Guardrails bụ nzacha tupu/mgbe mmezu (vision-bridge, pii-masker, prompt-injection)
-nke a na-etinye n'ime usoro chat. Ha na-agba ọsọ tupu e ruo na oyi akwa ngwa/route MCP
-ma na-eziga mmebi iwu a haziri ahazi na usoro audit; anaghị akpọ ha dịka ngwa MCP.
+Ụgbọ okporo ígwè bụ ihe nzacha pre/post-execution (ọhụụ-àkwà mmiri, pii-maker, injection ozugbo) nke etinyere n'ime ọkpọkọ nkata. Ha na-agba ọsọ tupu oyi akwa MCP tool/route ma na-ebute mmebi ahaziri ahazi na pipeline nyocha; A naghị akpọ ha oku dị ka ngwa MCP.
 
 - Mmejuputa: `src/lib/guardrails/`.
-- Dọkụmentị: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
+- akwụkwọ: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Mgbe ị na-achọpụta nsogbu oku MCP nke yiri ka egbochiri ya, lelee ma ndekọ audit MCP
-(ndenye `scope_denied:*`) ma akara audit guardrails — guardrail nwere ike ịjụ arịrịọ
-**tupu** o ruo na oyi akwa na-amanye oke MCP.
+Mgbe ị na-emezigharị oku MCP nke pụtara na akpọchiela, lelee ma MCP audit log (ntinye `scope_denied:*` ) yana trailrails audit trail — nwere ike ịjụ arịrịọ site n'aka ndị nche.** mbụ** ọ na-erute oyi akwa mmanye oke nke MCP.
 
 ---
 
@@ -430,30 +423,30 @@ Ndebanye ngwaọrụ, prompt, na akụ MCP nwere ike ịchịkọta nkọwa n'og
 
 ---
 
-## Mbelata Ọnụọgụ Ngwaọrụ (F4.3)
+## Mbelata Kadịnal Ngwá Ọrụ (F4.3)
 
-Mkpakọ nkọwa na-ebelata metadata nke ngwaọrụ ọ bụla; **mbelata ọnụọgụ ngwaọrụ** na-aga otu nzọụkwụ n'ihu site n'ibelata _ọnụọgụ_ ngwaọrụ a na-akpọsa kpamkpam. Ịkpọsa ngwaọrụ ole na ole na manifest `tools/list` na-ebelata ọnụ ahịa token kwa arịrịọ nke model nke klayenti na-akwụ maka katalọgụ ngwaọrụ (mkpakọ “layer 5”). Mmejuputa ya bụ nzacha dị ọcha, nke na-enweghị state na `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), nke etinyere n'ime loop ndebanye aha dị na `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Mkpakọ nkọwa na-ebelata metadata nke ngwaọrụ ọ bụla;** ngwá ọrụ-cardinality mbelata** na-aga n'ihu otu nzọụkwụ site na mbenata _ole_ ngwaọrụ ekwuputala ma ọlị. Ịkpọsa ngwá ọrụ ole na ole n'ime ihe ngosi `tools/list` na-ebelata akara arịrịọ ọ bụla na-efu ihe nlereanya onye ahịa na-akwụ maka katalọgụ ngwá ọrụ (mkpakọ "layer 5"). Mmejuputa atumatu bu ihe nzacha na-adighi nma na `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), etinyere n'ime akara ndebanye aha na `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**A ga-ahọrọrịrị iji ya, agbanyụrụ ya na ndabara.** Nzacha ahụ na-arụ ọrụ naanị mgbe edobere opekata mpe otu n'ime environment variables abụọ ahụ; mgbe edoghị nke ọ bụla, a na-akpọsa ngwaọrụ 110 niile n'enweghị mgbanwe.
+**Ịbanye, gbanyụọ na ndabara.** Ihe nzacha na-agba naanị mgbe edobere opekata mpe otu n'ime mgbanwe gburugburu ebe obibi; na-enweghị setịpụ, niile 129 ngwá ọrụ na-kwuputa na-agbanweghi agbanwe.
 
-| Variable         | Ụdị ọrụ                                                                                             |
-| :--------------- | :-------------------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Blacklist — aha ngwaọrụ ndị e ji rikoma kewaa nke a na-ewepụ mgbe niile na `tools/list`             |
-| `MCP_TOOL_ALLOW` | Allow-list — aha ngwaọrụ ndị e ji rikoma kewaa; naanị ndị a ka a na-ahapụ, a na-ewepụ ndị ọzọ niile |
+| Na-agbanwe agbanwe | Ụdị                                                                                      |
+| :----------------- | :--------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`    | Aha ngwa ọrụ nkewapụrụ — rịkọm ojii nke a na-ahapụ mgbe niile na `tools/list`            |
+| `MCP_TOOL_ALLOW`   | Kwe ka ndepụta — rikoma-kewapụrụ ngwá ọrụ aha; naanị ndị a dị ndụ, ihe ọ bụla ọzọ na-ada |
 
-`deny` na-ebute ụzọ karịa `allow`. A na-eji rikoma ekewa aha, ewepụ oghere dị n'akụkụ ha, ma leghara ndenye efu anya. Ọmụmaatụ:
+`deny` na-ebute ụzọ karịa `allow`. E kewapụrụ aha rikoma, kpụzie ya na ndenye efu na-eleghara anya. Ọmụmaatụ:
 
 ```bash
-# Wepụ ngwaọrụ abụọ na katalọgụ ahụ
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Kpọsaa naanị ngwaọrụ routing + quota (ụdị allow-list)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Otu e si ewepụ ngwaọrụ ndị a zachara:** ndebanye aha na-aga nke ọma mgbe niile; emesịa, a na-akpọ `.disable()` na handle MCP SDK nke ngwaọrụ profile jụrụ, ya mere ọ naghị apụta na `tools/list`, mana njikọ ya ka na-adịgide (ịgbanye/ịgbanyụ n'ụzọ dị ọcha, enweghị ndebanye aha ọzọ). Parser profile ahụ bụ `readMcpToolProfileFromEnv(process.env)`, nke na-eweghachi `null` (enweghị nzacha) mgbe vars abụọ ahụ tọgbọ chakoo.
+**Otu esi ewepu ngwa nzacha:** ndebanye aha na-aga nke ọma mgbe niile; ngwá ọrụ profaịlụ jụrụ bụ `.disable()` d na aka MCP SDK, yabụ na ọ dịghị mgbe ọ na-apụta na `tools/list` mana wiring na-adịgide ( enable/disable dị ọcha, enweghị ndebanye aha ọzọ). Ihe ntụgharị profaịlụ bụ `readMcpToolProfileFromEnv(process.env)`, nke na-eweghachi `null` (enweghị nzacha) mgbe vars abụọ tọgbọrọ chakoo.
 
-Ọdịdị `ToolProfile` sara mbara nke dị n'azụ `reduceToolManifest` na-akwado nzacha site na njikọ scope (`allowScopes`, yana wildcard matching ụdị `read:*`) na oke `maxTools` a na-ekpebi n'otu ụzọ mgbe niile, mana ntọala abụọ ahụ chọrọ manifest zuru ezu n'oge ndebanye aha, ya mere **anaghị** ekpughe ha site na environment variables ugbu a (hook dị na ọkwa `tools/list` bụ ọrụ nsonazụ a na-esochi). `estimateManifestTokens()` dị iji tụnyere ọnụ ahịa token nke manifest tupu na mgbe emechara mbelata.
+Ụdị `ToolProfile` bara ụba nke dị n'azụ `reduceToolManifest` na-akwadokwa nzacha scope-intersection (`allowScopes`, na `read:*` -style wildcard matching) na okpu `maxTools` deterministic, mana mkpịsị abụọ ahụ chọrọ ngosipụta zuru oke na oge ndebanye aha.** ọ bụghị** ekpughere site na mgbanwe gburugburu ebe obibi taa (nko `tools/list` -level bụ ihe na-esochi ya). `estimateManifestTokens()` dị iji tụnyere ọnụ ahịa ihe ngosi ngosi tupu na mgbe mbelata.
 
 ---
 

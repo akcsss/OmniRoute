@@ -229,34 +229,34 @@ Pemboleh ubah persekitaran berkaitan:
 docker compose up -d --scale redis=0
 ```
 
-## Compose Produksi
+## Karang Pengeluaran
 
-Untuk petikan produksi terpencil yang berjalan bersama persekitaran pembangunan, gunakan `docker-compose.prod.yml`.
+Untuk gambar pengeluaran terpencil yang berjalan bersama dev, gunakan `docker-compose.prod.yml`.
 
-| Butiran                 | Nilai                                                                                          |
-| ----------------------- | ---------------------------------------------------------------------------------------------- |
-| Fail                    | `docker-compose.prod.yml`                                                                      |
-| Port papan pemuka lalai | `PROD_DASHBOARD_PORT=20130` (dipetakan kepada `${DASHBOARD_PORT:-20128}` dalaman)              |
-| Port API lalai          | `PROD_API_PORT=20131`                                                                          |
-| Imej                    | `omniroute:prod` (dibina daripada sasaran `runner-cli`)                                        |
-| Bekas Redis             | `omniroute-redis-prod` (`redis:8.6.2`, volum `redis-prod-data` khusus)                         |
-| Volum data              | `omniroute-prod-data` (bernama, dikekalkan merentas binaan semula)                             |
-| Semakan kesihatan       | `node healthcheck.mjs` + `redis-cli ping`, dengan `depends_on` bergantung pada kesihatan Redis |
+| Perincian               | Nilai                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| Fail                    | `docker-compose.prod.yml`                                                                    |
+| Port papan pemuka lalai | `PROD_DASHBOARD_PORT=20130` (dipetakan ke `${DASHBOARD_PORT:-20128}` dalaman )               |
+| Port API lalai          | `PROD_API_PORT=20131`                                                                        |
+| Imej                    | `omniroute:prod` (dibina daripada sasaran `runner-cli` )                                     |
+| bekas Redis             | `omniroute-redis-prod` (`redis:8.8.5`, volum `redis-prod-data` khusus)                       |
+| Jumlah data             | `omniroute-prod-data` (bernama, berterusan merentasi binaan semula)                          |
+| Pemeriksaan kesihatan   | `node healthcheck.mjs` + `redis-cli ping`, dengan `depends_on` berpagar pada kesihatan Redis |
 
-Cara penggunaan:
+cara menggunakan:
 
 ```bash
-# Bina & mulakan tindanan produksi
+# Build & start the production stack
 docker compose -f docker-compose.prod.yml up -d --build
 
-# Strim log
+# Stream logs
 docker compose -f docker-compose.prod.yml logs -f
 
-# Hentikan tindanan (kekalkan volum)
+# Tear down (keep volumes)
 docker compose -f docker-compose.prod.yml down
 ```
 
-Tindanan produksi berjalan selari dengan compose pembangunan (nama bekas, port dan volum yang berbeza), jadi anda boleh terus membuat perubahan secara setempat sementara produksi kekal berjalan.
+Timbunan prod berjalan selari dengan karang dev (nama bekas, port dan volum yang berbeza), jadi anda boleh terus mengulang secara tempatan semasa pengeluaran kekal.
 
 ## Peringkat Dockerfile
 
@@ -459,10 +459,10 @@ Panel terowong titik akhir (Cloudflare, Tailscale, ngrok) boleh dipaparkan atau 
 
 ## Tag Imej
 
-| Imej                         | Tag      | Saiz    | Penerangan                                                 |
-| ---------------------------- | -------- | ------- | ---------------------------------------------------------- |
-| `cheaperinference/omniroute` | `latest` | ~ 250MB | Tertinggi** diterbitkan** SemVer stabil (bukan git `main`) |
-| `cheaperinference/omniroute` | `3.8.54` | ~ 250MB | Sematkan kelas teg ini untuk GitOps                        |
+| Imej                         | Tag      | Saiz                 | Penerangan                                                 |
+| ---------------------------- | -------- | -------------------- | ---------------------------------------------------------- |
+| `cheaperinference/omniroute` | `latest` | ~ 530 MB dimampatkan | Tertinggi** diterbitkan** SemVer stabil (bukan git `main`) |
+| `cheaperinference/omniroute` | `3.8.54` | ~ 530 MB dimampatkan | Sematkan kelas teg ini untuk GitOps                        |
 
 Imej yang sama diterbitkan ke tiga repositori, dengan ringkasan setiap seni bina yang sama: `cheaperinference/omniroute` (Docker Hub, organisasi Inferens Lebih Murah, dari 3.8.53 pada), `ghcr.io/cheaper-inference/omniroute` dan `diegosouzapw/omniroute` warisan , yang mengekalkan sejarah tarikannya dan masih menerima setiap keluaran. Arahan `diegosouzapw/omniroute` sedia ada terus dikemas kini; menukar nama imej adalah pilihan. Saluran prakeluaran `:next` / `:next-web` di bawah diterbitkan kepada `diegosouzapw/omniroute` dan GHCR sahaja.
 
@@ -523,7 +523,7 @@ docker pull diegosouzapw/omniroute:next
 docker image inspect diegosouzapw/omniroute:next --format '{{index .RepoDigests 0}}'
 ```
 
-Sebelum ujian, sandarkan volum data OmniRoute atau direktori data yang dilekapkan. Untuk melancarkan semula, pulihkan versi stabil yang digunakan sebelum ini atau cerna dan buat semula bekas:
+Sebelum ujian, sandarkan volum data OmniRoute atau direktori data yang diikat. Untuk melancarkan semula, pulihkan versi stabil yang digunakan sebelum ini atau cerna dan buat semula bekas:
 
 ```bash
 docker pull cheaperinference/omniroute:<stable-version>

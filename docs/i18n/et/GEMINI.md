@@ -5,7 +5,7 @@
 ---
 
 > **Ainus tõeallikas:** kõik AI-assistentidele mõeldud projektireeglid asuvad failis
-> [`AGENTS.md`](AGENTS.md). Loe see enne mis tahes muudatuse tegemist täielikult läbi — see sisaldab 23 ranget reeglit,
+> [`AGENTS.md`](../../../AGENTS.md). Loe see enne mis tahes muudatuse tegemist täielikult läbi — see sisaldab 23 ranget reeglit,
 > kvaliteedikontrolle, kooditavasid, failide paigutamise / repositooriumi juurkausta korrashoiu reegleid, repositooriumi kaarti
 > ja kohaliku arenduskeskkonna juurdepääsu märkmeid, mis varem asusid selles failis.
 

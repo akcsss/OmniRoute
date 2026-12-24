@@ -4,9 +4,9 @@
 
 ---
 
-> Model Context Protocoli server 110 tööriistaga marsruutimise, vahemälu, tihendamise, mälu, oskuste, puhverserveri, puuli, Radari ja kontekstiallikate toimingute jaoks.
+> Kontekstiprotokolli mudelserver 129 tööriistaga marsruutimise, vahemälu, tihendamise, mälu, oskuste, puhverserveri, kogumi, radari ja kontekstiallika operatsioonide jaoks.
 >
-> Tõeallikas: `open-sse/mcp-server/server.ts` arvutab funktsiooniga `countUniqueMcpTools()` välja **110 unikaalset tööriista**: 45 kanoonilist definitsiooni (sealhulgas kuus CCR-i elutsükli tööriista, agendioskuste kolmik, `omniroute_radar_catalog` ja `omniroute_x_search`), lisaks mälu (3), oskused (4), GitHubi oskused (3), puul (6), mängustamine (8), pistikprogrammid (8), Notion (6), Obsidian (22), kohalik korpus (3) ja kaks ainult RTK-le mõeldud tihendustööriista.
+> Tõe allikas: `open-sse/mcp-server/server.ts` loendab erinevaid tööriistanimesid koos `countUniqueMcpTools()`. See ühendab `schemas/tools.ts` kanoonilised definitsioonid mälu, oskuste, agentide oskuste, GitHub oskuste, basseini, mängustamise, pistikprogrammi, Notion, Obsidian, kohaliku korpuse, tihendamise ja Rosebudi moodulitega. Rohkem kui ühes moodulis määratletud tööriist läheb arvesse üks kord. Praeguse numbri jaoks käivitage lähtekassast `npm run facts -- --key=code.mcpTools`.
 
 ## Paigaldamine
 
@@ -51,9 +51,11 @@ Aktiivne HTTP transport (`sse` või `streamable-http`) valitakse `mcpTransport` 
 
 ### Kaugjuurdepääs (halda ulatust möödasõit)
 
+[Rosebudi varade ja mängutööriistade jaoks](../providers/ROSEBUD.md) on vaja haldusmandaati ja kohalikku või LAN helistajat. Kehtivad ka API võtmeühenduse piirangud.
+
 `/api/mcp/*` on LOCAL_ONLY astmes (`src/server/authz/routeGuard.ts`). Marsruudivalvur tunneb ära loopbacki ja usaldusväärsed privaat-LAN-i kaaslased. Teised kliendid saavad transportidele jõuda, kui konfigureeritud `/api/mcp/` ümbersõit on lubatud ja nad esitavad `Authorization: Bearer <api-key>` koos `mcp:connect`, `manage` või `admin`. Autenditud armatuurlaua seanss võib ka selle möödaviigu rahuldada.
 
-Ainult MCP-põhise kaugkliendi jaoks andke `mcp:connect` pluss vajalike tööriistade ulatus; näiteks `mcp:connect` ja `read:health` võimaldavad `omniroute_get_health` ühendamist ja helistamist. Ühenduse ulatus üksi ei luba tööriista toiminguid. Tööriista ulatuse kontrollimine on kohustuslik ilma `manage` või `admin` HTTP/SSE klahvide puhul, olenemata `OMNIROUTE_MCP_ENFORCE_SCOPES`.
+Ainult MCP-põhise kaugkliendi jaoks andke `mcp:connect` pluss vajalike tööriistade ulatus; näiteks `mcp:connect` ja `read:health` võimaldavad `omniroute_get_health` ühendamist ja helistamist. Ühenduse ulatus üksi ei luba tööriista toiminguid. Tööriista ulatuse kontrollimine on kohustuslik HTTP/SSE klahvide puhul ilma `manage` või `admin`, olenemata `OMNIROUTE_MCP_ENFORCE_SCOPES`.
 
 ```bash
 # Create an OmniRoute key with mcp:connect and the required tool scopes.
@@ -238,33 +240,24 @@ Vaata [AGENT-SKILLS.md](./AGENT-SKILLS.md) täielikku kataloogi ja seda, kuidas 
 
 ## Seotud raamistikud (v3.8.0)
 
-Eelpool toodud MCP tööriistade nimekiri (110 unikaalset tööriista, arvutatud funktsiooniga `countUniqueMcpTools()`) on tahtlikult
-piiratud käitusaegse ruutimise/vahemälu/tihendamise/mälu/oskuste/proksi/kontekstiallika toimingutega. Kaks kõrvutist
-raamistikku käivad MCP serveriga kaasas versioonis v3.8.0 ning on dokumenteeritud eraldi:
+Ülaltoodud MCP tööriistavaru (loendatakse `countUniqueMcpTools()`) on tahtlikult suunatud käitusaegsetele routing/cache/compression/memory/skills/proxy/context-source toimingutele. Kaks kõrvuti asetsevat raamistikku tarnitakse koos MCP serveriga versioonis 3.8.0 ja need on eraldi dokumenteeritud:
 
 ### Pilveagendid
 
-Pilveagendid on protsessivälised AI koodiagendid (codex-cloud, cursor-cloud, devin, jules), mis on ühendatud
-OmniRoute'iga sama ühendusmudeli kaudu, mida kasutatakse LLM pakkujate puhul. Need on eksponeeritud
-oma REST liidese kaudu (`/api/v1/agents/*`) ja **ei** ole MCP tööriistade kataloogi osa
-— Pilveagendi kutsumine ei tarbi MCP ulatust.
+Pilveagendid on protsessivälised AI kodeerimisagendid (codex-pilv, kursoripilv, devin, jules), mis on ühendatud OmniRoute sama ühendusmudeli kaudu, mida kasutatakse LLM pakkujate jaoks. Need on eksponeeritud oma REST pinna (`/api/v1/agents/*`) kaudu ja on** mitte** MCP tööriistakataloogi osa —, mis kutsub pilveagendit, ei kasuta MCP ulatust.
 
-- Rakendus: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- Teostus: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Elutsükkel: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
 - Dokumentatsioon: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Kaitsepiirded (Guardrails)
+### Kaitsepiirded
 
-Kaitsepiirded on enne/pärast-täitmise filtrid (vision-bridge, pii-masker, prompt-injection),
-mida rakendatakse vestlusahela sees. Need töötavad enne, kui jõutakse MCP tööriista/marsruudi kihini,
-ja saadavad struktureeritud rikkumised auditi ahelasse; neid ei kutsuta MCP tööriistadena.
+Kaitsepiirded on pre/post-execution filtrid (nägemissild, pii-masker, kiire süstimine), mida rakendatakse vestluse torujuhtme sees. Need käivituvad enne MCP tool/route kihini jõudmist ja edastavad auditi torujuhtmele struktureeritud rikkumisi; neid ei kutsuta MCP tööriistadena.
 
-- Rakendus: `src/lib/guardrails/`.
+- Rakendamine: `src/lib/guardrails/`.
 - Dokumentatsioon: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Kui silud MCP kutsungit, mis tundub blokeerituna, kontrolli nii MCP auditi logi
-(`scope_denied:*` kirjed) kui ka kaitsepiirete auditi rada — päring võidakse tagasi lükata
-kaitsepiirde poolt **enne**, kui see jõuab kunagi MCP ulatuse jõustamise kihini.
+Blokeerituna näiva MCP kõne silumisel kontrollige nii MCP auditi logi (`scope_denied:*` kirjed) kui ka piirdekontrolljälge — kaitsepiire võib taotluse tagasi lükata** enne** see jõuab kunagi MCP ulatuse jõustamiskihini.
 
 ---
 
@@ -430,30 +423,30 @@ MCP tööriistade, promptide ja ressursside registrid saavad registreerimise/loe
 
 ---
 
-## Tööriistade arvukuse vähendamine (F4.3)
+## Tööriista kardinaalsuse vähendamine (F4.3)
 
-Kirjelduse tihendamine kahandab iga tööriista metaandmeid; **tööriistade arvukuse vähendamine** läheb sammu kaugemale, vähendades, _mitu_ tööriista üldse teatavaks tehakse. Vähemate tööriistade reklaamimine `tools/list` manifestis kärbib kliendi mudeli poolt tööriistakataloogi eest makstavat token-maksumust päringu kohta ("kihi 5" tihendus). Realisatsioon on puhas, olekuta filter failis `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), mis on ühendatud registreerimistsükliga `createMcpServer()`-is (`open-sse/mcp-server/server.ts`).
+Kirjelduse tihendamine kahandab iga tööriista metaandmeid;** tööriista-kardinaalsuse vähendamine** astub sammu edasi, vähendades _kui palju_ tööriistu üldse välja kuulutatakse. Vähemate tööriistade reklaamimine `tools/list` manifestis vähendab päringupõhiseid kulusid, mille kliendi mudel maksab tööriistakataloogi eest (5. kihi tihendamine). Rakendus on puhas olekuta filter `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), mis on ühendatud `createMcpServer()` (`open-sse/mcp-server/server.ts`) registreerimissilmusesse.
 
-**Sisselülitatav, vaikimisi väljas.** Filter töötab ainult siis, kui vähemalt üks kahest keskkonnamuutujast on seatud; kui mitte kumbki ei ole seatud, teatatakse kõik 110 tööriista muutmata kujul.
+**Lubatud, vaikimisi välja lülitatud.** Filter töötab ainult siis, kui on seatud vähemalt üks kahest keskkonnamuutujast; kui kumbagi komplekti pole, kuulutatakse kõik 129 tööriista muutmata.
 
-| Muutuja          | Režiim                                                                                              |
-| :--------------- | :-------------------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Nimekirja keeld — komadega eraldatud tööriistanimed, mis alati eemaldatakse `tools/list`-ist        |
-| `MCP_TOOL_ALLOW` | Lubatavate nimekiri — komadega eraldatud tööriistanimed; ainult need jäävad, ülejäänud eemaldatakse |
+| Muutuv           | Režiim                                                                                               |
+| :--------------- | :--------------------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Lisage musta nimekirja — komadega eraldatud tööriistanimed, mis alati `tools/list` st välja jäetakse |
+| `MCP_TOOL_ALLOW` | Lubatud — komadega eraldatud tööriistanimed; ainult need jäävad ellu, kõik muu jääb ära              |
 
-`deny` on prioriteetsem kui `allow`. Nimed on komadega eraldatud, trimmitud, ja tühjad kirjed eiratakse. Näited:
+`deny` on `allow` ees prioriteet. Nimed eraldatakse komadega, kärbitakse ja tühje kirjeid eiratakse. Näited:
 
 ```bash
-# Eemalda kataloogist kaks tööriista
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Teata ainult ruutimise + kvoodi tööriistad (lubatavate nimekirja režiim)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Kuidas filtreeritud tööriistad eemaldatakse:** registreerimine õnnestub alati; tööriist, mille profiil tagasi lükkab, seejärel `.disable()`itakse MCP SDK käepidemel, nii et see ei ilmu kunagi `tools/list`-is, kuid ühendus jääb terveks (puhas lubamine/keelamine, pole vajadust uuesti registreerida). Profiili parser on `readMcpToolProfileFromEnv(process.env)`, mis tagastab `null` (filtreerimist ei toimu), kui mõlemad muutujad on tühjad.
+**Filtreeritud tööriistade eemaldamine:** registreerimine õnnestub alati; tööriist, mille profiil tagasi lükkab, on siis `.disable()` d MCP SDK käepidemel, nii et seda ei kuvata kunagi `tools/list`, kuid juhtmestik jääb puutumatuks (puhas enable/disable, ei registreerita uuesti). Profiili parser on `readMcpToolProfileFromEnv(process.env)`, mis tagastab `null` (ilma filtreerimiseta), kui mõlemad muutujad on tühjad.
 
-Rikkalikum `ToolProfile` kuju `reduceToolManifest` taga toetab ka ulatuse-ühisosa filtreerimist (`allowScopes`, `read:*`-stiilis metamärgi vastavusega) ja deterministlikku `maxTools` ülemmäära, kuid need kaks lülitit vajavad registreerimise ajal täielikku manifesti ja need **ei ole** täna keskkonnamuutujate kaudu kättesaadavad (`tools/list`-tasandi konks on jälgitav järeltegevus). `estimateManifestTokens()` on saadaval manifesti token-maksumuse võrdlemiseks enne ja pärast vähendamist.
+`reduceToolManifest` taga olev rikkalikum `ToolProfile` kuju toetab ka ulatuse ja ristumiskoha filtreerimist (`allowScopes`, `read:*` -style metamärkide sobitamisega) ja deterministlikku `maxTools` korki, kuid need kaks nuppu vajavad registreerimisel täielikku manifesti ja on** mitte** täna keskkonnamuutujate kaudu eksponeeritud ( `tools/list` -level konks on jälgitav järg). `estimateManifestTokens()` on saadaval manifesti märgi maksumuse võrdlemiseks enne ja pärast vähendamist.
 
 ---
 

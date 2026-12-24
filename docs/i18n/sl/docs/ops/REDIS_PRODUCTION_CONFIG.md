@@ -102,15 +102,15 @@ hz 10                                # default; 100 for latency‑sensitive
 activedefrag yes                     # auto‑defragment when fragmentation >10%
 ```
 
-**Kompromis za `maxmemory-policy allkeys-lru`:** Vnosi v predpomnilnik za preverjanje avtorizacije so lahko izločeni zaradi pritiska pomnilnika. To je varno — `setCachedApiKey` se ob zgrešitvi vedno znova zapolni in nadomestni SQLite je verodostojen. Skript Lua za omejevanje hitrosti ustvari majhne ključe, ki so po zasnovi kratkotrajni.
+**Kompromis za `maxmemory-policy allkeys-lru`:** Vnosi v predpomnilnik za preverjanje identitete so lahko izločeni zaradi pritiska pomnilnika. To je varno — `setCachedApiKey` se ob zgrešitvi vedno znova zapolni in nadomestni SQLite je verodostojen. Skript Lua za omejevanje hitrosti ustvari majhne ključe, ki so po zasnovi kratkotrajni.
 
 ### 3. Docker Compose Settings
 
-Prod compose (`docker-compose.prod.yml`) uporablja `redis:8.6.2-alpine`. Dodaj:
+Prod compose (`docker-compose.prod.yml`) uporablja `redis:8.8.5-alpine`. Dodaj:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -189,7 +189,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite backback                                                 |
 | `src/lib/quota/redisQuotaStore.ts` | Ločen odjemalec Redis za izbirno shranjevanje kvot                                 |
 | `src/lib/quota/storeFactory.ts`    | Preklaplja med gonilniki kvote `sqlite` in `redis`                                 |
-| `docker-compose.prod.yml`          | Prod Redis vsebnik (slika `redis:8.6.2-alpine`)                                    |
+| `docker-compose.prod.yml`          | Vsebnik Prod Redis (slika `redis:8.8.5-alpine`)                                    |
 | `.env.example`                     | Redis env vars dokumentacija                                                       |
 | `src/app/api/local/redis/`         | poti API za orkestracijo vsebnika za razvijalce                                    |
 | `bin/cli/commands/redis.mjs`       | ukazi CLI za orkestracijo vsebnika za razvijalce                                   |

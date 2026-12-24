@@ -4,9 +4,9 @@
 
 ---
 
-> Serveur Model Context Protocol proposant 110 outils pour les opérations de routage, de cache, de compression, de mémoire, de compétences, de proxy, de pool, de Radar et de sources de contexte.
+> Serveur Model Context Protocol avec 129 outils pour les opérations de routage, de cache, de compression, de mémoire, de compétences, de proxy, de pool, de radar et de source de contexte.
 >
-> Source de référence : `open-sse/mcp-server/server.ts` calcule **110 outils uniques** avec `countUniqueMcpTools()` : 45 définitions canoniques (dont les six outils de cycle de vie CCR, le trio agent-skills, `omniroute_radar_catalog` et `omniroute_x_search`), plus la mémoire (3), les compétences (4), les compétences GitHub (3), le pool (6), la ludification (8), les plugins (8), Notion (6), Obsidian (22), le corpus local (3) et deux outils de compression réservés à RTK.
+> Source de vérité : `open-sse/mcp-server/server.ts` compte les noms d'outils distincts avec `countUniqueMcpTools()`. Il rejoint les définitions canoniques de `schemas/tools.ts` avec les modules mémoire, compétences, compétences d'agent, compétences GitHub, pool, gamification, plugin, Notion, Obsidian, corpus local, compression et Rosebud. Un outil défini dans plusieurs modules compte une fois. Pour le numéro actuel, exécutez `npm run facts -- --key=code.mcpTools` à partir d'une extraction source.
 
 ## Installation
 
@@ -50,6 +50,8 @@ Le serveur MCP expose trois transports, tous soutenus par la même usine `create
 Le transport HTTP actif (`sse` ou `streamable-http`) est sélectionné par le paramètre `mcpTransport`. Le changement de transport ferme les sessions existantes sur l’autre transport.
 
 ### Accès à distance (contournement de la portée de gestion)
+
+L' [actif Rosebud et les outils de jeu](../providers/ROSEBUD.md) nécessitent des informations d'identification de gestion et un appelant local ou LAN. Des restrictions de connexion à la clé API s'appliquent également.
 
 `/api/mcp/*` est dans le niveau LOCAL_ONLY (`src/server/authz/routeGuard.ts`). Le Route Guard reconnaît les homologues de bouclage et de réseau local privé de confiance. D'autres clients peuvent atteindre les transports lorsque le contournement `/api/mcp/` configuré est activé et qu'ils présentent un `Authorization: Bearer <api-key>` avec `mcp:connect`, `manage` ou `admin`. Une session de tableau de bord authentifiée peut également satisfaire à ce contournement.
 
@@ -236,35 +238,26 @@ Définis dans `open-sse/mcp-server/tools/agentSkillTools.ts`. Basés sur `src/li
 
 Consultez [AGENT-SKILLS.md](./AGENT-SKILLS.md) pour découvrir le catalogue complet et la manière dont les agents externes l’utilisent.
 
-## Frameworks associés (v3.8.0)
+## Cadres associés (v3.8.0)
 
-L’inventaire des outils MCP ci-dessus (110 outils uniques, calculés par `countUniqueMcpTools()`) est intentionnellement
-limité aux opérations d’exécution relatives au routage, au cache, à la compression, à la mémoire, aux compétences, au proxy et aux sources de contexte. Deux frameworks adjacents
-sont fournis avec le serveur MCP dans v3.8.0 et font l’objet d’une documentation distincte :
+L'inventaire de l'outil MCP ci-dessus (compté par `countUniqueMcpTools()`) est intentionnellement limité aux opérations d'exécution routing/cache/compression/memory/skills/proxy/context-source. Deux frameworks adjacents sont livrés avec le serveur MCP dans la version 3.8.0 et sont documentés séparément :
 
 ### Agents cloud
 
-Les agents cloud sont des agents de codage IA hors processus (codex-cloud, cursor-cloud, devin, jules) intégrés à
-OmniRoute au moyen du même modèle de connexion que celui utilisé pour les fournisseurs de LLM. Ils sont exposés via
-leur propre interface REST (`/api/v1/agents/*`) et ne font **pas** partie du catalogue d’outils MCP
-— l’appel d’un agent cloud ne consomme aucune portée MCP.
+Les agents cloud sont des agents de codage AI hors processus (codex-cloud, curseur-cloud, devin, jules) connectés à OmniRoute via le même modèle de connexion que celui utilisé pour les fournisseurs LLM. Ils sont exposés via leur propre surface REST (`/api/v1/agents/*`) et sont** pas** une partie du catalogue d'outils MCP — appelant un agent cloud ne consomme pas de portée MCP.
 
-- Implémentation : `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
-- Cycle de vie : `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
+- Implémentation : `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- Cycle de vie : `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
 - Documentation : [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Garde-fous
+### Garde-corps
 
-Les garde-fous sont des filtres pré/post-exécution (vision-bridge, pii-masker, prompt-injection)
-appliqués dans le pipeline de discussion. Ils s’exécutent avant que la couche d’outils/de routage MCP ne soit atteinte
-et émettent des violations structurées vers le pipeline d’audit ; ils ne sont pas invoqués en tant qu’outils MCP.
+Les garde-corps sont des filtres pre/post-execution (vision-bridge, pii-masker, prompt-injection) appliqués à l'intérieur du pipeline de discussion. Ils s'exécutent avant que la couche MCP tool/route ne soit atteinte et émettent des violations structurées vers le pipeline d'audit ; ils ne sont pas invoqués comme outils MCP.
 
 - Implémentation : `src/lib/guardrails/`.
 - Documentation : [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Lors du débogage d’un appel MCP qui semble bloqué, vérifiez à la fois le journal d’audit MCP
-(entrées `scope_denied:*`) et la piste d’audit des garde-fous — une requête peut être rejetée par
-un garde-fou **avant** même d’atteindre la couche d’application des portées MCP.
+Lors du débogage d'un appel MCP qui semble bloqué, vérifiez à la fois le journal d'audit MCP (entrées `scope_denied:*` ) et la piste d'audit des garde-corps — une demande peut être rejetée par un garde-corps.** avant** il atteint toujours la couche d'application de la portée MCP.
 
 ---
 
@@ -430,30 +423,30 @@ Les registres d’outils, de prompts et de ressources MCP peuvent compresser les
 
 ---
 
-## Réduction de la cardinalité des outils (F4.3)
+## Réduction de cardinalité de l'outil (F4.3)
 
-La compression des descriptions réduit les métadonnées de chaque outil ; la **réduction de la cardinalité des outils** va encore plus loin en diminuant le _nombre_ d’outils annoncés. Le fait d’annoncer moins d’outils dans le manifeste `tools/list` réduit le coût en jetons par requête que le modèle du client consacre au catalogue d’outils (compression de « couche 5 »). L’implémentation est un filtre pur et sans état dans `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), intégré à la boucle d’enregistrement dans `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+La compression des descriptions réduit les métadonnées de chaque outil ;** réduction de la cardinalité de l'outil** va encore plus loin en réduisant le _combien_ d'outils annoncés. La publicité de moins d'outils dans le manifeste `tools/list` réduit le coût du jeton par requête que le modèle du client paie pour le catalogue d'outils (compression "couche 5"). L'implémentation est un filtre pur et sans état dans `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), connecté à la boucle d'enregistrement dans `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Activation explicite, désactivé par défaut.** Le filtre ne s’exécute que lorsqu’au moins l’une des deux variables d’environnement est définie ; si aucune ne l’est, les 110 outils sont annoncés sans modification.
+**Opt-in, désactivé par défaut.** Le filtre ne s'exécute que lorsqu'au moins une des deux variables d'environnement est définie ; sans aucun ensemble, les 129 outils sont annoncés inchangés.
 
-| Variable         | Mode                                                                                                                       |
-| :--------------- | :------------------------------------------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Liste noire — noms d’outils séparés par des virgules qui sont toujours retirés de `tools/list`                             |
-| `MCP_TOOL_ALLOW` | Liste d’autorisation — noms d’outils séparés par des virgules ; seuls ceux-ci sont conservés, tous les autres sont retirés |
+| Variable         | Mode                                                                                                            |
+| :--------------- | :-------------------------------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Liste noire des noms d'outils — séparés par des virgules qui sont toujours supprimés de `tools/list`            |
+| `MCP_TOOL_ALLOW` | Liste verte des noms d'outils — séparés par des virgules ; seuls ceux-là survivent, tout le reste est abandonné |
 
-`deny` est prioritaire sur `allow`. Les noms sont séparés par des virgules, les espaces superflus sont supprimés et les entrées vides sont ignorées. Exemples :
+`deny` est prioritaire sur `allow`. Les noms sont séparés par des virgules, tronqués et les entrées vides sont ignorées. Exemples :
 
 ```bash
-# Retirer deux outils du catalogue
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Annoncer uniquement les outils de routage et de quota (mode liste d’autorisation)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Méthode de suppression des outils filtrés :** l’enregistrement réussit toujours ; un outil rejeté par le profil est ensuite désactivé avec `.disable()` sur le handle du SDK MCP. Il n’apparaît donc jamais dans `tools/list`, mais le câblage reste intact (activation/désactivation propre, sans réenregistrement). L’analyseur de profil est `readMcpToolProfileFromEnv(process.env)`, qui renvoie `null` (aucun filtrage) lorsque les deux variables sont vides.
+**Comment les outils filtrés sont supprimés :** l'inscription réussit toujours ; un outil que le profil rejette est alors `.disable()` d sur le handle MCP SDK, donc il n'apparaît jamais dans `tools/list` mais le câblage reste intact ( enable/disable propre, pas de réenregistrement). L'analyseur de profil est `readMcpToolProfileFromEnv(process.env)`, qui renvoie `null` (pas de filtrage) lorsque les deux variables sont vides.
 
-La structure `ToolProfile` plus riche utilisée par `reduceToolManifest` prend également en charge le filtrage par intersection de portées (`allowScopes`, avec correspondance par caractères génériques de type `read:*`) ainsi qu’une limite déterministe `maxTools`. Toutefois, ces deux paramètres nécessitent le manifeste complet au moment de l’enregistrement et ne sont **pas** exposés aujourd’hui au moyen des variables d’environnement (un hook au niveau de `tools/list` fait l’objet d’un suivi). `estimateManifestTokens()` permet de comparer le coût en jetons du manifeste avant et après la réduction.
+La forme `ToolProfile` plus riche derrière `reduceToolManifest` prend également en charge le filtrage d'intersection de portée (`allowScopes`, avec correspondance de caractères génériques `read:*` -style ) et un plafond `maxTools` déterministe, mais ces deux boutons ont besoin du manifeste complet au moment de l'enregistrement et sont** pas** exposé via les variables d'environnement aujourd'hui (un hook `tools/list` -level est un suivi suivi). `estimateManifestTokens()` est disponible pour comparer le coût du jeton manifeste avant et après réduction.
 
 ---
 

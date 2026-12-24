@@ -282,7 +282,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `services/`       | የተከተተ አገልግሎት ማዕቀፍ `ServiceSupervisor.ts` (አጠቃላይ የሕፃን ሂደት ተቆጣጣሪ ከኦፕሬሽን መቆለፊያ ጋር፣ የቀለበት ቋት፣ የጤና አረጋጋጭ)፣ `bootstrap.ts` (የሂደት ደረጃ ምዝገባ እና ራስ-ጀምር)፣ `registry.ts` (የመሳሪያ → ተቆጣጣሪ ካርታ)፣ `apiKey.ts` (AES-256-GCM ቁልፍ ማከማቻ)፣ `modelSync.ts` (በየጊዜው የሞዴል ማመሳሰል)፣ `ringBuffer.ts` (5 MB ክብ ሎግ ቋት)፣ `healthCheck.ts` (HTTP ክብ ሎግ ቋት)፣ `types.ts`( `embedWsProxy.ts` WebSocket ፕሮክሲ)፣ `installers/{ninerouter,cliproxy}.ts`. `docs/frameworks/EMBEDDED-SERVICES.md` ይመልከቱ                                                                                                           |
 | `agentSkills/`    | የወኪል ችሎታ ካታሎግ + ጄኔሬተር `catalog.ts` AgentSkillSchemagetCatalog/getSkillById/filterCatalog/computeCoverage)፣ `generator.ts` (generateAgentSkills → `skills/{id}/SKILL.md` GeneratorReport) `cliRegistryParser.ts` `openapiParser.ts` ( REST CLI SkillMarkdown ከ OpenAPI bin/cli-registry `types.ts` SkillCoverageAgentSkill `schemas.ts` SkillCoverageSchemaListQuerySchemaGenerateBodySchemaZod በ REST መስመሮች (`/api/agent-skills/*`)፣ MCP መሳሪያዎች (`omniroute_agent_skills_*`) እና A2A ችሎታ `list-capabilities` የሚበላ። [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md) ተመልከት. |
-| `skills/`         | የክህሎት ማዕቀፍ `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `custom.ts`, `hybrid.ts`, `builtins.ts`, `a2a.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`, plus `builtin/browser.ts`                                                                                                                                                                                                                                                                                                                                    |
+| `skills/`         | የክህሎት ማዕቀፍ `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `spend/`          | `batchWriter.ts` (ከኋላ ቋት ጻፍ)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `sync/`           | `bundle.ts`፣ `tokens.ts` (ክላውድ ማመሳሰል)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `system/`         | የስርዓት ደረጃ ረዳቶች                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -334,7 +334,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `fallbackPolicy.ts`                        | የመውደቅ ውሳኔ ዛፍ                   |
 | `costRules.ts`                             | የወጪ ስሌት ደንቦች                   |
 | `lockoutPolicy.ts`                         | የሞዴል መቆለፊያ ውሳኔዎች               |
-| `tagRouter.ts`                             | መለያ ላይ የተመሠረተ ማዘዋወር            |
+| `tagRouter.ts`                             | መለያ-ተኮር ማዘዋወር                  |
 | `comboResolver.ts`                         | የተያዘ ጥምር ምርጫ ውል                |
 | `connectionModelRules.ts`                  | በግንኙነት ሞዴል ማጣሪያዎች              |
 | `modelAvailability.ts`                     | የሞዴል ተገኝነት ማረጋገጫ               |
@@ -394,7 +394,7 @@ open-sse/
 ├── transformer/            Responses API ↔ Chat Completions stream transformer
 ├── services/               80+ service modules (combos, fallback, quotas, identity, …)
 ├── utils/                  Streaming helpers, TLS client, AWS SigV4, proxy fetch, …
-└── mcp-server/             MCP server (3 transports, 33 scopes, 110 tools)
+└── mcp-server/             MCP server (3 transports)
 ```
 
 ### 4.1 `open-sse/handlers/`
@@ -461,9 +461,9 @@ open-sse/
 
 ### 4.6 `open-sse/mcp-server/`
 
-- **110 ልዩ መሳሪያዎች** ባለገመድ በ `server.ts` (45 ቀኖናዊ በ `schemas/tools.ts` + ማህደረ ትውስታ፣ ችሎታዎች፣ GitHub-ችሎታ፣ ፑል፣ gamification፣ ተሰኪ፣ Notion፣ Obsidian፣ የአካባቢ-ኮርፐስ እና የማመቂያ ሞጁሎች — ህብረት በ `countUniqueMcpTools` ተቆጥሯል።
+- **መሳሪያዎች** ባለገመድ በ `server.ts`: ቀኖናዊው ስብስብ በ `schemas/tools.ts` እና ማህደረ ትውስታ፣ ችሎታዎች፣ ወኪል-ችሎታዎች፣ GitHub-ችሎታ፣ ፑል፣ gamification፣ ተሰኪ፣ Notion፣ Obsidian፣ አካባቢያዊ-ኮርፐስ፣ መጭመቂያ እና Rosebud ሞጁሎች። `countUniqueMcpTools` የእያንዳንዱን መሳሪያ ስም አንድ ጊዜ ይቆጥራል።
 - **3 ማጓጓዣዎች** : stdio, HTTP Streamable, SSE.
-- **33 ወሰኖች** በ `src/shared/constants/mcpScopes.ts` ውስጥ በ runtime — ቤዝ ዝርዝር ውስጥ ተፈጻሚነት ያለው ፣ ሙሉ ስብስብ በእያንዳንዱ የመሳሪያ ሞጁል የታወጀው የቦታዎች ህብረት ነው።
+- **ወሰኖች** በሥራ ሰዓት ተፈጻሚነት ያለው፡ የመሠረት ዝርዝሩ `src/shared/constants/mcpScopes.ts` ውስጥ ነው፣ እና ሙሉው ስብስብ በእያንዳንዱ መሣሪያ ሞጁል የታወጀው የቦታዎች አንድነት ነው።
 - የኦዲት ሰንጠረዥ `mcp_tool_audit` (በ `audit.ts` ተሞልቷል)።
 - ፋይሎች `server.ts`, `index.ts`, `httpTransport.ts`, `audit.ts`, `scopeEnforcement.ts`, `runtimeHeartbeat.ts`, `descriptionCompressor.ts`, `schemas/{tools, a2a, audit, index}.ts`, `tools/{advancedTools, compressionTools, memoryTools, skillTools}.ts`, plus tests under `__tests__/`.
 - ለሙሉ መሳሪያ ካታሎግ [MCP-SERVER.md](../frameworks/MCP-SERVER.md) ይመልከቱ።

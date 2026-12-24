@@ -471,7 +471,7 @@ Znotraj interaktivne seje:
 
 ## Dolgotrajne naloge
 
-Dve privzeti nastavitvi OmniRoute lahko tiho sabotirata večurne seje Codex CLI. Niti nastavitev Codex CLI — ni v živo na strani OmniRoute. Uporabniki, ki selijo konfiguracijo iz navzgornjih proxyjev, ki pripnejo račune in onemogočijo nedejavne prekinitve, pogosto zadenejo oba in sklepajo, OmniRoute »ne more vzdržati dolge seje«.
+Dve privzeti nastavitvi OmniRoute lahko tiho sabotirata večurne seje Codex CLI. Niti nastavitev Codex CLI — ni v živo na strani OmniRoute. Uporabniki, ki selijo konfiguracijo iz navzgornjih posrednikov, ki pripnejo račune in onemogočijo nedejavne prekinitve, pogosto zadenejo oba in sklepajo, OmniRoute »ne more vzdržati dolge seje«.
 
 | Simptom                                                                                           | Verjeten vzrok                                                              | Gumb                     |
 | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------ |
@@ -491,9 +491,11 @@ Sorodne razprave: [#7126](https://github.com/cheaper-inference/OmniRoute/discuss
 
 > Preimenovano v #7274 iz `codexSessionAffinityTtlMs` samo za Codex. Podedovani ključ je še vedno sprejet kot vzdevek samo za branje; nove konfiguracije morajo uporabljati `sessionAffinityTtlMs`. Afiniteta zdaj velja za** katerikoli** ponudnik, ko je TTL nad `0`, ne samo Codex — glejte [`docs/architecture/RESILIENCE_GUIDE.md`](../architecture/RESILIENCE_GUIDE.md) → Afiniteta seje.
 
+> **Qoder in drugih ponudnikov.** Nastavitev je globalna in pin se hrani na ponudnika, tako da TTL nad `0` prav tako ohrani en račun Qoder za eno sejo. OmniRoute vzame ključ seje iz glave seje (`x-session-id`, `x-codex-session-id`, `x-omniroute-session`, `x-claude-code-session-id`), iz telesa (`metadata.session_id`, `conversation_id`, `session_id`, `prompt_cache_key`) ali drugače iz zgoščene vrednosti prvega uporabniškega sporočila. Z TTL na `0` (privzeto) lahko kombinacija pošlje vsako potezo na drug račun Qoder in poteza, ki se premakne na drug račun, izgubi predpomnilnik pozivov prvega. Na transportu PAT OmniRoute zažene nov proces `qodercli` za vsako zahtevo, tako da afiniteta ohrani račun, ne pa tudi seje odjemalca Qoder. Glejte [Qoder v vodniku za ponudnike](../getting-started/PROVIDERS-GUIDE.md#qoder-choose-the-credential-transport).
+
 **Kaj se pokvari, ko ostane na 0**
 
-Vsak zavoj večobratnega pogovora Codex je neodvisno usmerjen s strategijo aktivne kombinacije in lahko pristane na** drugačen račun na potezo** . To prekine kontinuiteto seje navzgor/prompt-cache. OmniRoute pregleda le glave sej Codex (`x-codex-session-id` / `x-session-id` / `x-omniroute-session`) in polja telesa, kot je `prompt_cache_key` / `session_id`, ko je TTL večji od `0` (`extractSessionAffinityKey` v `src/sse/services/auth.ts`).
+Vsak zavoj večobratnega pogovora Codex je neodvisno usmerjen s strategijo aktivne kombinacije in lahko pristane na** drugačen račun na potezo** . To prekine kontinuiteto seje/predpomnilnika pozivov navzgor. OmniRoute pregleda le glave sej Codex (`x-codex-session-id` / `x-session-id` / `x-omniroute-session`) in polja telesa, kot je `prompt_cache_key` / `session_id`, ko je TTL večji od `0` (`extractSessionAffinityKey` v `src/sse/services/auth.ts`).
 
 **Priporočljivo za večurno posamezno opravilo**
 
@@ -509,7 +511,7 @@ Priglasitev je namerna: onemogočanje afinitete daje prednost uravnoteženju obr
 
 ### 2. Časovna omejitev nedejavnosti toka — ne uniči zavojev tihega razmišljanja
 
-**Privzeto:** `STREAM_IDLE_TIMEOUT_MS = 600000` (10 minut). Podeduje od `REQUEST_TIMEOUT_MS`, ko ni nastavljen; skupna osnovna linija je prav tako 600000. Glejte časovne omejitve [`docs/guides/SETUP_GUIDE.md`](SETUP_GUIDE.md) →.
+**Privzeto:** `STREAM_IDLE_TIMEOUT_MS = 600000` (10 minut). Podeduje od `REQUEST_TIMEOUT_MS`, ko ni nastavljen; skupna osnovna linija je tudi 600000. Glejte časovne omejitve [`docs/guides/SETUP_GUIDE.md`](SETUP_GUIDE.md) →.
 
 **Kaj se pokvari privzeto**
 
@@ -569,7 +571,7 @@ Ko se nedejavni čuvaj sproži, OmniRoute zabeleži vrstico v obliki:
 [STREAM] Idle timeout: no data from codex for 600000ms (model: cx/gpt-5.5)
 ```
 
-Grep za `Idle timeout: no data from` (ali kodo `stream_idle_timeout` / ime napake `StreamIdleTimeoutError`). Segment ponudnika je kateri koli OmniRoute uporabljen za to zahtevo (`codex`, drug ID ponudnika ali `provider`, če ni znan) — ni vedno dobesedni niz `codex`.
+Grep za `Idle timeout: no data from` (ali kodo `stream_idle_timeout` / ime napake `StreamIdleTimeoutError`). Segment ponudnika je kateri koli OmniRoute uporabljen za to zahtevo (`codex`, ID drugega ponudnika ali `provider`, če ni znan) — ni vedno dobesedni niz `codex`.
 
 ---
 

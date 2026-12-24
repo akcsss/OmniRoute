@@ -491,7 +491,6 @@ Malipo ya lango na sera: [QUALITY_GATES.md](QUALITY_GATES.md).
 | `quality/eslint-suppressions.json`       | Ukandamizaji ESLint uliogandishwa unaotumiwa na `npm run lint`                                                                     |
 | `quality/gate-manifest.json`             | Faili ya lango imeangaliwa na `scripts/quality/gate-manifest.mjs`                                                                  |
 | `quality/vitest-exclusions.json`         | Orodha ya karantini kwa `vitest.quarantine.config.ts`                                                                              |
-| `quality/skill-templates/`               | Violezo vya Canonical SKILL.md vilivyoangaliwa na `scripts/quality/check-skill-contract.mjs`                                       |
 | `quality/release-acceptance.schema.json` | Ratiba ya ushahidi wa kukubali kutolewa — [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                             |
 | `release/`                               | Upatanisho wa Changelog na faili ya maelezo asilia ya wreq-js, orodha ya leseni na arifa                                           |
 

@@ -491,8 +491,7 @@ Inventar vrata i pravila: [QUALITY_GATES.md](QUALITY_GATES.md).
 | `quality/eslint-suppressions.json`       | Zamrznuta ESLint potiskivanja koja primjenjuje `npm run lint`                                                                                |
 | `quality/gate-manifest.json`             | Manifest vrata provjerio `scripts/quality/gate-manifest.mjs`                                                                                 |
 | `quality/vitest-exclusions.json`         | Inventar karantene za `vitest.quarantine.config.ts`                                                                                          |
-| `quality/skill-templates/`               | Kanonske SKILL.md predloške provjerio `scripts/quality/check-skill-contract.mjs`                                                             |
-| `quality/release-acceptance.schema.json` | Shema dokaza o puštanju u promet — vidi [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                                         |
+| `quality/release-acceptance.schema.json` | Shema dokaza o puštanju-prihvaćanju — vidi [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                                      |
 | `release/`                               | Usklađivanja dnevnika promjena i izvorni manifest wreq-js, inventar licenci i obavijesti                                                     |
 
 ## `changelog.d/` — fragmenti dnevnika promjena

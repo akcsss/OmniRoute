@@ -5,7 +5,7 @@
 ---
 
 > **Edini vir resnice:** vsa projektna pravila za pomočnike AI so v datoteki
-> [`AGENTS.md`](AGENTS.md). Pred kakršno koli spremembo jo preberite v celoti — vsebuje 23 strogih pravil,
+> [`AGENTS.md`](../../../AGENTS.md). Pred kakršno koli spremembo jo preberite v celoti — vsebuje 23 strogih pravil,
 > merila kakovosti, dogovore glede kode, pravila za umeščanje datotek / urejenost korena repozitorija, zemljevid repozitorija
 > in opombe za dostop do lokalnega razvojnega okolja, ki so bile prej v tej datoteki.
 

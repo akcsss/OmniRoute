@@ -4,9 +4,9 @@
 
 ---
 
-> በራውቲንግ፣ ካሽ፣ መጭመቅ፣ ማህደረ ትውስታ፣ ክህሎቶች፣ ፕሮክሲ፣ ፑል፣ Radar እና የአውድ ምንጭ ክዋኔዎች ዙሪያ 110 መሣሪያዎች ያሉት Model Context Protocol ሰርቨር።
+> የሞዴል አውድ ፕሮቶኮል አገልጋይ ከ129 መሳሪያዎች ጋር በማዘዋወር፣ መሸጎጫ፣ መጭመቂያ፣ ማህደረ ትውስታ፣ ችሎታ፣ ፕሮክሲ፣ ገንዳ፣ ራዳር እና የአውድ ምንጭ ስራዎች።
 >
-> ትክክለኛው የመረጃ ምንጭ፦ `open-sse/mcp-server/server.ts` በ`countUniqueMcpTools()` አማካኝነት **110 ልዩ መሣሪያዎችን** ያሰላል፦ 45 መደበኛ ትርጓሜዎች (ስድስቱን የCCR የሕይወት ዑደት መሣሪያዎች፣ የagent-skills ሶስትዮሽ፣ `omniroute_radar_catalog` እና `omniroute_x_search` ጨምሮ)፣ እንዲሁም ማህደረ ትውስታ (3)፣ ክህሎቶች (4)፣ GitHub ክህሎቶች (3)፣ ፑል (6)፣ የጨዋታ ባህሪያት (8)፣ ተሰኪዎች (8)፣ Notion (6)፣ Obsidian (22)፣ የአካባቢ ኮርፐስ (3) እና ለRTK ብቻ የሆኑ ሁለት የመጭመቂያ መሣሪያዎች።
+> የእውነት ምንጭ `open-sse/mcp-server/server.ts` ከ `countUniqueMcpTools()` ጋር የተለያዩ የመሳሪያ ስሞችን ይቆጥራል። በ `schemas/tools.ts` ውስጥ ያሉትን ቀኖናዊ ትርጓሜዎች ከማስታወሻ፣ ችሎታዎች፣ የወኪል ችሎታዎች፣ GitHub ችሎታዎች፣ ፑል፣ gamification፣ ተሰኪ፣ Notion፣ Obsidian፣ የአካባቢ ኮርፐስ፣ መጭመቂያ እና Rosebud ሞጁሎች ጋር ይቀላቀላል። ከአንድ በላይ ሞጁል ውስጥ የተገለጸ መሳሪያ አንድ ጊዜ ይቆጥራል። ለአሁኑ ቁጥር `npm run facts -- --key=code.mcpTools` ን ከምንጩ ቼክ አሂድ።
 
 ## መጫን
 
@@ -51,6 +51,8 @@ MCP አገልጋይ ሶስት ማጓጓዣዎችን ያጋልጣል፣ ሁሉም
 
 ### የርቀት መዳረሻ (የማስተዳደር-ወሰን ማለፊያ)
 
+የ [Rosebud ንብረት እና የጨዋታ መሳሪያዎች](../providers/ROSEBUD.md) የአስተዳደር ምስክርነት እና የአካባቢ ወይም LAN ደዋይ ያስፈልጋቸዋል። API ቁልፍ ግንኙነት ገደቦችም ተፈጻሚ ይሆናሉ።
+
 `/api/mcp/*` በ LOCAL_ONLY ደረጃ (`src/server/authz/routeGuard.ts`) ውስጥ ነው። የመንገድ ጠባቂው መልሶ መመለስን እና የታመኑ የግል-ላን አቻዎችን ያውቃል። የተዋቀረው `/api/mcp/` ማለፊያ ሲነቃ ሌሎች ደንበኞች ወደ መጓጓዣዎቹ መድረስ ይችላሉ እና `Authorization: Bearer <api-key>` ከ `mcp:connect`፣ `manage` ወይም `admin` ጋር ያቀርባሉ። የተረጋገጠ የዳሽቦርድ ክፍለ ጊዜ ይህንን ማለፊያ ሊያረካ ይችላል።
 
 ለርቀት MCP-ብቻ ደንበኛ `mcp:connect` እና የሚፈልጓቸውን መሳሪያዎች ወሰን ይስጡ። ለምሳሌ፣ `mcp:connect` እና `read:health` የመገናኘት እና የመደወል ፍቃድ `omniroute_get_health`. የግንኙነት ወሰን ብቻውን የመሳሪያ ስራዎችን አይፈቅድም. የ `OMNIROUTE_MCP_ENFORCE_SCOPES` ምንም ይሁን ምን የመሳሪያ-ወሰን ቼኮች ለ HTTP/SSE ቁልፎች ያለ `manage` ወይም `admin` ግዴታ ናቸው።
@@ -73,7 +75,7 @@ curl -i \
 
 ### የመነሻ ማረጋገጫ
 
-ከማረጋገጫ በኋላ፣ ማጓጓዣዎቹን እና የአስተዳደር መንገዶችን እንደ `status`፣ `tools`፣ `audit` እና `restart` — ያሉ የማኔጅመንት መንገዶችን `/api/mcp/*` — ለመጠየቅ የሚቀርብ ማንኛውም `Origin` የደዋዩ ምንም ይሁን ምን (API key፣ CLI token፣ ዳሽቦርድ ክፍለ ጊዜ፣ ወይም ማንነቱ ያልታወቀ ምልልስ ከመግባት ተሰናክሏል) የተረጋገጠ ነው። ይህ የ MCP Streamable HTTP spec የሚያስፈልገው የዲ ኤን ኤስ መልሶ ማገናኘት ጥበቃ ነው።
+ከማረጋገጫ በኋላ፣ ማጓጓዣዎቹን እና የአስተዳደር መንገዶችን እንደ `status`፣ `tools`፣ `audit` እና `restart` — ያሉ የማኔጅመንት መንገዶችን `/api/mcp/*` — ለመጠየቅ የሚቀርብ ማንኛውም `Origin` የደዋዩ ምንም ይሁን ምን (API key፣ CLI token፣ ዳሽቦርድ ክፍለ ጊዜ፣ ወይም ማንነቱ ያልታወቀ ምልልስ ከመግባት ተሰናክሏል) የተረጋገጠ ነው። ይህ MCP Streamable HTTP spec የሚያስፈልገው የዲ ኤን ኤስ መልሶ ማገናኘት ጥበቃ ነው።
 
 - **`Origin` ራስጌ የለም።** → ተፈቅዷል. የ OmniRoute CLI፣ SDK እና IDE ደንበኞች አንድ አይልኩም።
 - **የተፈቀደ `Origin`** → `localhost`፣ `127.0.0.1` ወይም `[::1]` በማንኛውም ወደብ ላይ፣ ወይም የ OmniRoute የራሱ የህዝብ ምንጭ `OMNIROUTE_PUBLIC_BASE_URL` / `NEXT_PUBLIC_BASE_URL` / `NEXT_PUBLIC_APP_URL`፣ የታመነ የተገላቢጦሽ ተኪ የተላለፈ መነሻ (`OMNIROUTE_TRUST_PROXY`፣ ምንም መሰረት URL ሳይዘጋጅ ብቻ)፣ ወይም ቀጥተኛ loopback/LAN IP አስተናጋጅ። የ `Host` ራስጌ ብቻውን መነሻው ታማኝ አያደርገውም።
@@ -237,33 +239,24 @@ curl -X DELETE http://localhost:20128/api/settings/notion
 
 ## ተዛማጅ ማዕቀፎች (v3.8.0)
 
-ከላይ ያለው የMCP መሣሪያ ዝርዝር (110 ልዩ መሣሪያዎች፣ በ`countUniqueMcpTools()` የተሰሉ) ሆን ተብሎ
-በአሂድ ጊዜ ማስተላለፍ/መሸጎጫ/መጭመቅ/ማህደረ ትውስታ/ክህሎቶች/ወኪል አገልጋይ/የአውድ-ምንጭ ክዋኔዎች ላይ የተወሰነ ነው። ሁለት አጎራባች
-ማዕቀፎች ከMCP አገልጋዩ ጎን ለጎን በv3.8.0 ውስጥ ይቀርባሉ፣ እና ለየብቻ ተሰንደዋል፦
+ከላይ ያለው የ MCP መሳሪያ ክምችት (በ `countUniqueMcpTools()` የተቆጠረ) ሆን ተብሎ ለሩጫ ጊዜ routing/cache/compression/memory/skills/proxy/context-source ስራዎች የተዘረጋ ነው። ሁለት አጎራባች ማዕቀፎች ከ MCP አገልጋይ ጋር በv3.8.0 ይጓዛሉ እና ለየብቻ የተመዘገቡ ናቸው
 
 ### የደመና ወኪሎች
 
-የደመና ወኪሎች ከሂደቱ ውጭ የሚሰሩ የAI ኮድ ማዘጋጃ ወኪሎች (codex-cloud, cursor-cloud, devin, jules) ሲሆኑ፣ ለLLM አቅራቢዎች ጥቅም ላይ በሚውለው
-ተመሳሳይ የግንኙነት ሞዴል በኩል ከOmniRoute ጋር ተያይዘዋል። በራሳቸው
-የREST በይነገጽ (`/api/v1/agents/*`) በኩል ይቀርባሉ፣ እና የMCP መሣሪያ ካታሎግ አካል **አይደሉም**
-— የደመና ወኪልን መጥራት የMCP ወሰን አይጠቀምም።
+የክላውድ ኤጀንቶች ከሂደት ውጪ የሆኑ AI ኮድ አድራጊዎች (ኮዴክስ-ደመና፣ ጠቋሚ-ደመና፣ ዴቪን፣ ጁልስ) ወደ OmniRoute በገመድ ለ LLM አቅራቢዎች በሚውልበት ተመሳሳይ የግንኙነት ሞዴል ነው። በራሳቸው REST ገጽ (`/api/v1/agents/*`) በኩል ይጋለጣሉ እና ናቸው።** አይደለም** የክላውድ ወኪልን መጥራት የ MCP መሣሪያ ካታሎግ — ክፍል MCP ወሰን አይፈጅም።
 
-- አተገባበር፦ `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`)።
-- የሕይወት ዑደት፦ `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`።
-- ሰነድ፦ [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md)።
+- ትግበራ `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- የሕይወት ዑደት `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
+- ሰነድ [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### መከላከያዎች
+### የጥበቃ መንገዶች
 
-መከላከያዎች በውይይት ሂደቱ ውስጥ የሚተገበሩ ከአፈጻጸም በፊት/በኋላ ማጣሪያዎች (vision-bridge, pii-masker, prompt-injection)
-ናቸው። የMCP መሣሪያ/መስመር ንብርብር ከመደረሱ በፊት ይሰራሉ፣
-እና የተዋቀሩ ጥሰቶችን ወደ ኦዲት ሂደቱ ይልካሉ፤ እንደ MCP መሣሪያዎች አይጠሩም።
+የጥበቃ መስመሮች በቻት ቧንቧው ውስጥ የሚተገበሩ pre/post-execution ማጣሪያዎች (ራዕይ-ድልድይ፣ፓይ-ማስከር፣ፈጣን መርፌ) ናቸው። የ MCP tool/route ንብርብር ከመድረሱ በፊት ይሮጣሉ እና የተዋቀሩ ጥሰቶችን በኦዲት ቧንቧ መስመር ላይ ያስወጣሉ; እንደ MCP መሳሪያዎች አልተጠሩም።
 
-- አተገባበር፦ `src/lib/guardrails/`።
-- ሰነድ፦ [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md)።
+- ትግበራ `src/lib/guardrails/`.
+- ሰነድ [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-የታገደ የሚመስልን የMCP ጥሪ ሲያርሙ፣ ሁለቱንም የMCP ኦዲት ምዝግብ
-(`scope_denied:*` ግቤቶች) እና የመከላከያዎች ኦዲት መከታተያ ይፈትሹ — ጥያቄው
-የMCP ወሰን ማስፈጸሚያ ንብርብርን ከመድረሱ **በፊት** በመከላከያ ሊቀበል አይችልም።
+የታገደ የመሰለውን MCP ጥሪ ሲያርሙ ሁለቱንም የ MCP ኦዲት ሎግ (`scope_denied:*` ግቤቶች) እና የጥበቃ ሀዲዶች የኦዲት ዱካ — ጥያቄ በጠባቂ ውድቅ ሊደረግ ይችላል** ከዚህ በፊት** መቼም የ MCP ወሰን ማስፈጸሚያ ንብርብር ላይ ይደርሳል።
 
 ---
 
@@ -429,30 +422,30 @@ Wildcard scopes ይደገፋሉ `read:*` ሁሉንም የንባብ ወሰን ይ
 
 ---
 
-## የመሣሪያዎች ብዛት መቀነስ (F4.3)
+## የመሳሪያ ካርዲናዊነት ቅነሳ (F4.3)
 
-የመግለጫ ማመቅ የእያንዳንዱን መሣሪያ ሜታዳታ ይቀንሳል፤ **የመሣሪያዎች ብዛት መቀነስ** ደግሞ _ምን ያህል_ መሣሪያዎች እንደሚታወጁ በመቀነስ አንድ ደረጃ ወደፊት ይሄዳል። በ`tools/list` ማኒፌስት ውስጥ አነስተኛ መሣሪያዎችን ማሳወቅ የደንበኛው ሞዴል ለመሣሪያ ካታሎጉ በእያንዳንዱ ጥያቄ የሚከፍለውን የቶከን ወጪ ("layer 5" ማመቅ) ይቀንሳል። ትግበራው በ`open-sse/mcp-server/toolCardinality.ts` ውስጥ የሚገኝ ሙሉ በሙሉ ከሁኔታ ነጻ የሆነ ማጣሪያ (`reduceToolManifest`) ሲሆን፣ በ`createMcpServer()` (`open-sse/mcp-server/server.ts`) ውስጥ ካለው የምዝገባ ዑደት ጋር ተገናኝቷል።
+መግለጫ መጭመቅ የእያንዳንዱን መሳሪያ ሜታዳታ ይቀንሳል;** መሳሪያ-ካርዲናዊነት መቀነስ** በአጠቃላይ _ስንት_ መሳሪያዎች እንደሚታወጁ በመቀነስ አንድ እርምጃ ወደፊት ይሄዳል። በ `tools/list` መግለጫ ውስጥ ያነሱ መሳሪያዎችን ማስተዋወቅ የጥያቄ ማስመሰያ የደንበኛው ሞዴል ለመሳሪያው ካታሎግ የሚከፍለውን ወጪ ይቀንሳል ("layer 5" compression)። አተገባበሩ በ `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`) ውስጥ፣ በ `createMcpServer()` (`open-sse/mcp-server/server.ts`) ውስጥ ባለው የምዝገባ ዑደት ውስጥ የተገጠመ ንጹህ፣ ሀገር አልባ ማጣሪያ ነው።
 
-**በፍላጎት የሚነቃ ሲሆን፣ በነባሪነት ጠፍቷል።** ማጣሪያው የሚሠራው ከሁለቱ የአካባቢ ተለዋዋጮች ቢያንስ አንዱ ሲዋቀር ብቻ ነው፤ ሁለቱም ካልተዋቀሩ፣ ሁሉም 110 መሣሪያዎች ያለምንም ለውጥ ይታወቃሉ።
+**መርጦ ግባ፣ በነባሪ ጠፍቷል።** ማጣሪያው የሚሰራው ከሁለት የአካባቢ ተለዋዋጮች ቢያንስ አንዱ ሲዘጋጅ ብቻ ነው። ከሁለቱም ስብስብ ጋር, ሁሉም 129 መሳሪያዎች ሳይለወጡ ይታወቃሉ.
 
-| ተለዋዋጭ            | ሁነታ                                                         |
-| :--------------- | :---------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | ጥቁር ዝርዝር — በኮማ የተለዩ እና ሁልጊዜ ከ`tools/list` የሚወገዱ የመሣሪያ ስሞች   |
-| `MCP_TOOL_ALLOW` | የፍቃድ ዝርዝር — በኮማ የተለዩ የመሣሪያ ስሞች፤ እነዚህ ብቻ ይቀራሉ፣ ሌሎቹ በሙሉ ይወገዳሉ |
+| ተለዋዋጭ            | ሁነታ                                                                           |
+| :--------------- | :---------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | በጥቁር መዝገብ — በነጠላ ሰረዝ የተለያዩ የመሳሪያ ስሞች ሁልጊዜ ከ `tools/list` የሚጣሉ                 |
+| `MCP_TOOL_ALLOW` | ፍቀድ-ዝርዝር — በነጠላ ሰረዝ የተለዩ የመሳሪያ ስሞች; በሕይወት የሚተርፉት እነዚህ ብቻ ናቸው ፣ የተቀረው ሁሉ ተጥሏል። |
 
-`deny` ከ`allow` ቅድሚያ ይወስዳል። ስሞች በኮማ ይለያያሉ፣ ዙሪያቸው ያለው ባዶ ቦታ ይወገዳል፣ እና ባዶ ግቤቶች ችላ ይባላሉ። ምሳሌዎች፦
+`deny` ከ `allow` በላይ ቅድሚያ ይሰጣል . ስሞች በነጠላ ሰረዝ የተከፋፈሉ፣ የተከረከሙ እና ባዶ ግቤቶች ችላ ይባላሉ። ምሳሌዎች፡-
 
 ```bash
-# ሁለት መሣሪያዎችን ከካታሎጉ አስወግድ
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# የማዞሪያ እና የኮታ መሣሪያዎችን ብቻ አሳውቅ (የፍቃድ ዝርዝር ሁነታ)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**የተጣሩ መሣሪያዎች የሚወገዱበት መንገድ፦** ምዝገባው ሁልጊዜ በተሳካ ሁኔታ ይጠናቀቃል፤ መገለጫው የማይቀበለው መሣሪያ ከዚያ በMCP SDK መያዣው ላይ `.disable()` ይደረጋል፣ ስለዚህ በ`tools/list` ውስጥ ፈጽሞ አይታይም፣ ነገር ግን ግንኙነቱ ሳይፈርስ ይቆያል (ንጹህ ማንቃት/ማሰናከል፣ ዳግም ምዝገባ የለም)። የመገለጫ ተንታኙ `readMcpToolProfileFromEnv(process.env)` ሲሆን፣ ሁለቱም ተለዋዋጮች ባዶ ሲሆኑ `null` (ምንም ማጣራት የለም) ይመልሳል።
+**የተጣሩ መሳሪያዎች እንዴት እንደሚወገዱ** ምዝገባ ሁልጊዜ ይሳካል; ፕሮፋይሉ ውድቅ የሚያደርገው መሳሪያ በ MCP SDK እጀታ ላይ `.disable()` d ነው፣ ስለዚህ በ `tools/list` ውስጥ በጭራሽ አይታይም ነገር ግን ሽቦው ሳይበላሽ ይቆያል ( enable/disable ንፁህ፣ ዳግም ምዝገባ የለም)። የመገለጫው ተንታኝ `readMcpToolProfileFromEnv(process.env)` ነው፣ እሱም ሁለቱም ቫርሶች ባዶ ሲሆኑ `null` (ማጣራት የለም) ይመልሳል።
 
-ከ`reduceToolManifest` ጀርባ ያለው የበለጸገ `ToolProfile` ቅርጽ የወሰን-መገናኛ ማጣራትን (`allowScopes`፣ ከ`read:*`-ቅጥ የዱር ካርድ ማዛመድ ጋር) እና ተወስኖ የሚደገም `maxTools` ገደብንም ይደግፋል፤ ነገር ግን እነዚህ ሁለት ቅንብሮች በምዝገባ ጊዜ ሙሉውን ማኒፌስት የሚፈልጉ ሲሆን፣ በአሁኑ ጊዜ በአካባቢ ተለዋዋጮቹ በኩል **አልተጋለጡም** (የ`tools/list`-ደረጃ ማያያዣ ለወደፊት ክትትል የሚደረግበት ሥራ ነው)። `estimateManifestTokens()` ማኒፌስቱ ከመቀነሱ በፊትና በኋላ ያለውን የቶከን ወጪ ለማነጻጸር ይገኛል።
+`reduceToolManifest` በስተጀርባ ያለው የበለፀገው `ToolProfile` ቅርፅ እንዲሁ ወሰን-መጋጠሚያ ማጣሪያን ይደግፋል (`allowScopes`፣ `read:*` -style የዱር ካርድ ማዛመድ ጋር) እና የሚወስን `maxTools` ካፕ ፣ ነገር ግን ሁለቱ ቁልፎች በምዝገባ ጊዜ ሙሉ መግለጫ ያስፈልጋቸዋል እና** አይደለም** ዛሬ በአካባቢ ተለዋዋጮች ተጋልጧል (አንድ `tools/list` -level መንጠቆ ክትትል የሚደረግበት ክትትል ነው)። `estimateManifestTokens()` የማኒፌክት ማስመሰያ ዋጋን ከመቀነሱ በፊት እና በኋላ ለማነፃፀር ይገኛል።
 
 ---
 

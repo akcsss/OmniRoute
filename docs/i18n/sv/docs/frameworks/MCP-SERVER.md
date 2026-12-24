@@ -4,9 +4,9 @@
 
 ---
 
-> Model Context Protocol-server med 110 verktyg för routning, cache, komprimering, minne, färdigheter, proxy, pool, Radar och kontextkällåtgärder.
+> Modell Context Protocol-server med 129 verktyg för routing, cache, komprimering, minne, färdigheter, proxy, pool, radar och kontextkälla.
 >
-> Sanningskälla: `open-sse/mcp-server/server.ts` beräknar **110 unika verktyg** med `countUniqueMcpTools()`: 45 kanoniska definitioner (inklusive de sex CCR-livscykelverktygen, trion med agentfärdigheter, `omniroute_radar_catalog` och `omniroute_x_search`), plus minne (3), färdigheter (4), GitHub-färdigheter (3), pool (6), spelifiering (8), insticksprogram (8), Notion (6), Obsidian (22), lokal korpus (3) och två komprimeringsverktyg enbart för RTK.
+> Sanningens källa: `open-sse/mcp-server/server.ts` räknar distinkta verktygsnamn med `countUniqueMcpTools()`. Den förenar de kanoniska definitionerna i `schemas/tools.ts` med modulerna minne, färdigheter, agentfärdigheter, GitHub färdigheter, pool, gamification, plugin, Notion, Obsidian, lokal korpus, komprimering och Rosebud. Ett verktyg definierat i mer än en modul räknas en gång. För det aktuella numret, kör `npm run facts -- --key=code.mcpTools` från en källutcheckning.
 
 ## Installation
 
@@ -44,12 +44,14 @@ MCP servern exponerar tre transporter, alla med stöd av samma `createMcpServer(
 | Transport         | Där                                         | När ska användas                                      |
 | :---------------- | :------------------------------------------ | :---------------------------------------------------- |
 | `stdio`           | `open-sse/mcp-server/server.ts`             | IDE -integrationer (Claude Desktop, Cursor, etc.)     |
-| `sse`             | `POST/GET /api/mcp/sse` via `httpTransport` | Browser/agent -klienter som behöver en händelseström  |
+| `sse`             | `POST/GET /api/mcp/sse` via `httpTransport` | Browser/agent klienter som behöver en händelseström   |
 | `streamable-http` | `POST/GET/DELETE /api/mcp/stream`           | Multi-session HTTP klienter (`mcp-session-id` header) |
 
 Den aktiva HTTP transporten (`sse` eller `streamable-http`) väljs av `mcpTransport` inställningen. Byte av transporter stänger befintliga sessioner på den andra transporten.
 
 ### Fjärråtkomst (manage-scope bypass)
+
+[Rosebud-tillgången och spelverktygen](../providers/ROSEBUD.md) kräver hanteringsuppgifter och en lokal eller LAN -anropare. Anslutningsbegränsningar för API nyckeln gäller också.
 
 `/api/mcp/*` är i LOCAL_ONLY nivån (`src/server/authz/routeGuard.ts`). Rutvakten känner igen loopback och betrodda privata LAN-kamrater. Andra klienter kan nå transporterna när den konfigurerade `/api/mcp/` bypassen är aktiverad och de presenterar en `Authorization: Bearer <api-key>` med `mcp:connect`, `manage` eller `admin`. En autentiserad instrumentpanelsession kan också uppfylla denna förbikoppling.
 
@@ -69,7 +71,7 @@ curl -i \
   https://your-public-host.example/api/mcp/stream
 ```
 
-En extern klient som inte kan uppfylla den aktiverade förbikopplingen returnerar `403 LOCAL_ONLY`. Om du inaktiverar `localOnlyManageScopeBypassEnabled` eller tar bort `/api/mcp/` prefixet inaktiveras den externa ruttåtkomsten även för en hanteringsnyckel. Syskonprefixet `/api/cli-tools/runtime/*` är avsiktligt inte förbipassbart — se [Route Guard Tiers — Manage-scope carve-out](../security/ROUTE_GUARD_TIERS.md#manage-scope-carve-out).
+En extern klient som inte kan uppfylla den aktiverade förbikopplingen returnerar `403 LOCAL_ONLY`. Om du inaktiverar `localOnlyManageScopeBypassEnabled` eller tar bort `/api/mcp/` prefixet inaktiveras den externa ruttåtkomsten även för en hanteringsnyckel. Syskonprefixet `/api/cli-tools/runtime/*` är avsiktligt inte förbikopplingsbart — se [Route Guard Tiers — Manage-scope carve-out](../security/ROUTE_GUARD_TIERS.md#manage-scope-carve-out).
 
 ### Ursprungsvalidering
 
@@ -238,16 +240,11 @@ Se [AGENT-SKILLS.md](./AGENT-SKILLS.md) för hela katalogen och hur externa agen
 
 ## Relaterade ramverk (v3.8.0)
 
-Inventeringen av MCP-verktyg ovan (110 unika verktyg, beräknat av `countUniqueMcpTools()`) är avsiktligt
-avgränsad till åtgärder för routning, cachelagring, komprimering, minne, färdigheter, proxy och kontextkällor under körning. Två närliggande
-ramverk levereras tillsammans med MCP-servern i v3.8.0 och dokumenteras separat:
+MCP -verktygets inventering ovan (räknat av `countUniqueMcpTools()`) är avsiktligt omfånget till runtime routing/cache/compression/memory/skills/proxy/context-source operationer. Två intilliggande ramverk levereras tillsammans med MCP servern i v3.8.0 och dokumenteras separat:
 
 ### Molnagenter
 
-Molnagenter är AI-kodningsagenter utanför processen (codex-cloud, cursor-cloud, devin, jules) som är anslutna till
-OmniRoute genom samma anslutningsmodell som används för LLM-leverantörer. De exponeras via
-sitt eget REST-gränssnitt (`/api/v1/agents/*`) och ingår **inte** i MCP-verktygskatalogen
-— att anropa en molnagent förbrukar inte någon MCP-omfattning.
+Molnagenter är AI kodningsagenter som inte är i drift (codex-moln, markörmoln, devin, jules) kopplade till OmniRoute genom samma anslutningsmodell som används för LLM leverantörer. De exponeras via sin egen REST yta (`/api/v1/agents/*`) och är** inte** del av MCP -verktygskatalogen — som anropar en molnagent förbrukar inte ett MCP omfång.
 
 - Implementering: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Livscykel: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
@@ -255,16 +252,12 @@ sitt eget REST-gränssnitt (`/api/v1/agents/*`) och ingår **inte** i MCP-verkty
 
 ### Skyddsräcken
 
-Skyddsräcken är filter före/efter körning (vision-bridge, pii-masker, prompt-injection)
-som tillämpas inuti chattflödet. De körs innan MCP-verktygs-/routningslagret nås
-och skickar strukturerade överträdelser till granskningsflödet; de anropas inte som MCP-verktyg.
+Skyddsräcken är pre/post-execution filter (vision-bridge, pii-masker, prompt-injection) applicerade inuti chattpipeline. De körs innan MCP tool/route lagret nås och avger strukturerade överträdelser till granskningspipelinen; de anropas inte som MCP verktyg.
 
 - Implementering: `src/lib/guardrails/`.
 - Dokumentation: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-När du felsöker ett MCP-anrop som verkar vara blockerat ska du kontrollera både MCP-granskningsloggen
-(`scope_denied:*`-poster) och skyddsräckenas granskningsspår — en begäran kan avvisas av
-ett skyddsräcke **innan** den når MCP-lagret för tillämpning av omfattningar.
+När du felsöker ett MCP -anrop som verkar blockerat, kontrollera både MCP -granskningsloggen (`scope_denied:*` poster) och guardrails revisionsspår — en begäran kan avvisas av ett räcke** före** den når någonsin MCP scope verkställighetslagret.
 
 ---
 
@@ -430,30 +423,30 @@ MCP-register för verktyg, prompter och resurser kan komprimera beskrivningar vi
 
 ---
 
-## Minskning av verktygskardinalitet (F4.3)
+## Verktygets kardinalitetsminskning (F4.3)
 
-Beskrivningskomprimering minskar metadata för varje verktyg; **minskning av verktygskardinalitet** går ett steg längre genom att minska _hur många_ verktyg som över huvud taget annonseras. Genom att annonsera färre verktyg i manifestet `tools/list` minskar tokenkostnaden per begäran som klientens modell betalar för verktygskatalogen (komprimering på ”lager 5”). Implementationen är ett rent, tillståndslöst filter i `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), integrerat i registreringsloopen i `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Beskrivningskomprimering krymper varje verktygs metadata;** minskning av verktygskardinalitet** går ett steg längre genom att minska _hur många_ verktyg som överhuvudtaget annonseras. Att annonsera färre verktyg i `tools/list` manifestet minskar tokenkostnaden per begäran som kundens modell betalar för verktygskatalogen ("lager 5"-komprimering). Implementeringen är ett rent, tillståndslöst filter i `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), kopplat till registreringsslingan i `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Aktiveras uttryckligen och är inaktiverat som standard.** Filtret körs endast när minst en av två miljövariabler har angetts. Om ingen av dem har angetts annonseras alla 110 verktyg oförändrade.
+**Opt-in, av som standard.** Filtret körs bara när minst en av två miljövariabler är inställda; med ingen av uppsättningarna meddelas alla 129 verktyg oförändrade.
 
-| Variabel         | Läge                                                                                      |
-| :--------------- | :---------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Svartlista — kommaseparerade verktygsnamn som alltid tas bort från `tools/list`           |
-| `MCP_TOOL_ALLOW` | Tillåtelselista — kommaseparerade verktygsnamn; endast dessa behålls, allt annat tas bort |
+| Variabel         | Läge                                                                                 |
+| :--------------- | :----------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Svartlista — -kommaseparerade verktygsnamn som alltid tas bort från `tools/list`     |
+| `MCP_TOOL_ALLOW` | Tillåt-lista — kommaseparerade verktygsnamn; bara dessa överlever, allt annat släpps |
 
-`deny` har företräde framför `allow`. Namnen är kommaseparerade, omgivande blanksteg tas bort och tomma poster ignoreras. Exempel:
+`deny` har prioritet över `allow`. Namn är kommaseparerade, trimmade och tomma poster ignoreras. Exempel:
 
 ```bash
-# Ta bort två verktyg från katalogen
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Annonsera endast verktygen för routning och kvoter (läge med tillåtelselista)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Så tas filtrerade verktyg bort:** registreringen lyckas alltid. Ett verktyg som profilen avvisar inaktiveras därefter med `.disable()` på MCP SDK-referensen, så att det aldrig visas i `tools/list`, samtidigt som kopplingarna förblir intakta (ren aktivering/inaktivering utan omregistrering). Profiltolken är `readMcpToolProfileFromEnv(process.env)`, som returnerar `null` (ingen filtrering) när båda variablerna är tomma.
+**Hur filtrerade verktyg tas bort:** registreringen lyckas alltid; ett verktyg som profilen avvisar är sedan `.disable()` d på MCP SDK handtaget, så det visas aldrig i `tools/list` men ledningarna förblir intakta (ren enable/disable, ingen omregistrering). Profilparsern är `readMcpToolProfileFromEnv(process.env)`, som returnerar `null` (ingen filtrering) när båda vars är tomma.
 
-Den mer omfattande `ToolProfile`-strukturen bakom `reduceToolManifest` stöder även filtrering genom skärningsmängder av omfång (`allowScopes`, med jokerteckenmatchning av typen `read:*`) och en deterministisk gräns med `maxTools`, men dessa två inställningar behöver hela manifestet vid registreringstillfället och exponeras **inte** via miljövariablerna i dag (en hook på `tools/list`-nivå är en planerad uppföljning). `estimateManifestTokens()` kan användas för att jämföra manifestets tokenkostnad före och efter minskningen.
+Den rikare `ToolProfile` formen bakom `reduceToolManifest` stöder också scope-skärningsfiltrering (`allowScopes`, med `read:*` -style jokerteckenmatchning) och ett deterministiskt `maxTools` tak, men dessa två rattar behöver hela manifestet vid registreringstidpunkten och är** inte** exponeras genom miljövariablerna idag (en `tools/list` -level krok är en spårad uppföljning). `estimateManifestTokens()` är tillgänglig för att jämföra manifest-tokenkostnaden före och efter reduktion.
 
 ---
 

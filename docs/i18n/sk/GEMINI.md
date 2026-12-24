@@ -5,7 +5,7 @@
 ---
 
 > **Jediný zdroj pravdy:** všetky projektové pravidlá pre asistentov AI sa nachádzajú v
-> [`AGENTS.md`](AGENTS.md). Pred vykonaním akejkoľvek zmeny si ho prečítajte celý — obsahuje 23 záväzných pravidiel,
+> [`AGENTS.md`](../../../AGENTS.md). Pred vykonaním akejkoľvek zmeny si ho prečítajte celý — obsahuje 23 záväzných pravidiel,
 > kontroly kvality, konvencie kódu, pravidlá umiestňovania súborov/hygieny koreňového adresára repozitára, mapu repozitára
 > a poznámky k prístupu do lokálneho vývojového prostredia, ktoré sa predtým nachádzali v tomto súbore.
 

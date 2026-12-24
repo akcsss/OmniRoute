@@ -5,7 +5,7 @@
 ---
 
 > **Fírinne aon fhoinse amháin:** rith an tionscadail go léir d'oiríontaí AI atá i
-> [`AGENTS.md`](AGENTS.md). Léigh é ina iomláine sula ndéanann tú aon athrú — tá na 23 Rialacha Crua,
+> [`AGENTS.md`](../../../AGENTS.md). Léigh é ina iomláine sula ndéanann tú aon athrú — tá na 23 Rialacha Crua,
 > geataí cáilíochta, comhshrianta cód, rialacha glanadh suímh comhaid / fréamh stórtha, léarscáil an stórtha
 > agus nótaí rochtana forbartha áitiúla ann a bhí sa chomhad seo roimhe seo.
 

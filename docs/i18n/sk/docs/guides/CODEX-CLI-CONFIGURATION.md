@@ -473,7 +473,7 @@ V interaktívnej relácii:
 
 ## Dlhodobé úlohy
 
-Dve predvolené hodnoty OmniRoute môžu ticho sabotovať viachodinové relácie Codex CLI. Ani nastavenie Codex CLI — je živé na strane OmniRoute. Používatelia, ktorí migrujú konfiguráciu z upstream serverov proxy, ktoré pripájajú účty a deaktivujú prerušenia nečinnosti, často zasiahnu oboje a dospejú k záveru, OmniRoute „nedokáže udržať dlhú reláciu“.
+Dve predvolené hodnoty OmniRoute môžu ticho sabotovať viachodinové relácie Codex CLI. Ani nastavenie Codex CLI — je živé na strane OmniRoute. Používatelia, ktorí migrujú konfiguráciu z upstream proxy serverov, ktoré pripínajú účty a deaktivujú prerušenia nečinnosti, často zasiahnu oboje a dospejú k záveru, OmniRoute „nemôže udržať dlhú reláciu“.
 
 | Symptóm                                                                                      | Pravdepodobná príčina                                                                          | Gombík                   |
 | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------ |
@@ -492,6 +492,8 @@ Súvisiace diskusie: [#7126](https://github.com/cheaper-inference/OmniRoute/disc
 - Alebo nastavenia PATCH so vstupom `sessionAffinityTtlMs`** milisekúnd** ( rozsah Zod `0`–`86_400_000`, teda do 24 hodín)
 
 > Premenovaný v #7274 z kódexu `codexSessionAffinityTtlMs`. Starý kľúč je stále akceptovaný ako alias iba na čítanie; nové konfigurácie by mali používať `sessionAffinityTtlMs`. Afinita sa teraz vzťahuje na** akékoľvek** poskytovateľ, keď je TTL nad `0`, nielen Codex — pozri [`docs/architecture/RESILIENCE_GUIDE.md`](../architecture/RESILIENCE_GUIDE.md) → afinitu relácie.
+
+> **Qoder a ďalších poskytovateľov.** Toto nastavenie je globálne a kód PIN sa uchováva pre každého poskytovateľa, takže TTL nad `0` tiež uchováva jeden účet Qoder pre jednu reláciu. OmniRoute preberá kľúč relácie z hlavičky relácie (`x-session-id`, `x-codex-session-id`, `x-omniroute-session`, `x-claude-code-session-id`), z tela (`metadata.session_id`, `conversation_id`, `session_id`, `prompt_cache_key`) alebo inak z hashu prvej správy používateľa. So TTL na `0` (predvolené nastavenie) môže combo poslať každé kolo na iný účet Qoder a otočenie, ktoré sa presunie na iný účet, stratí vyrovnávaciu pamäť prvého z nich. Na prenose PAT OmniRoute spustí nový proces `qodercli` pre každú požiadavku, takže afinita zachová účet, ale nie reláciu klienta Qoder. Pozrite si [Qoder v príručke pre poskytovateľov](../getting-started/PROVIDERS-GUIDE.md#qoder-choose-the-credential-transport).
 
 **Čo sa zlomí, keď zostane na 0**
 
@@ -517,7 +519,7 @@ Prihlásenie je zámerné: zakázanie afinity uprednostňuje vyrovnávanie zaťa
 
 Codex uvažovanie / otáčanie nástroja, ktoré zostane tiché viac ako 10 minút** žiadny skutočný upstream kus** je násilne zatvorený strážnym psom SSE nečinnosti (`open-sse/utils/stream.ts`). Klient často vidí, že sa holé spojenie — zhoduje „automaticky zastavené bez akéhokoľvek upozornenia“.
 
-Kritický detail: syntetický SSE OmniRoute** tep sa neresetuje** nečinné hodiny. `lastChunkTime` aktualizuje iba skutočný upstream časť tela. Tichý model, ktorý stále „premýšľa“, vyzerá z pohľadu strážneho psa identicky so zaseknutým proti prúdu.
+Kritický detail: syntetický SSE OmniRoute** tep sa neresetuje** nečinné hodiny. `lastChunkTime` aktualizuje iba skutočný upstream časti tela. Tichý model, ktorý stále „premýšľa“, vyzerá z pohľadu strážneho psa identicky so zaseknutým proti prúdu.
 
 Súvisiaca nečinnosť tela Undici: `FETCH_BODY_TIMEOUT_MS` (tiež predvolene na rovnakú 10-minútovú základnú líniu; `0` ju zakáže). Pri streamovaní sa `FETCH_TIMEOUT_MS` vzťahuje iba na nastavenie pripojenia / prvé hlavičky — keď je stream aktívny, zastavenia sa riadia `STREAM_IDLE_TIMEOUT_MS` a `FETCH_BODY_TIMEOUT_MS`.
 
@@ -571,7 +573,7 @@ Keď sa spustí strážny pes nečinnosti, OmniRoute zaznamená čiaru v tvare:
 [STREAM] Idle timeout: no data from codex for 600000ms (model: cx/gpt-5.5)
 ```
 
-Grep pre `Idle timeout: no data from` (alebo kód `stream_idle_timeout` / názov chyby `StreamIdleTimeoutError`). Segment poskytovateľa je akékoľvek OmniRoute použité pre danú požiadavku (`codex`, ID iného poskytovateľa alebo `provider`, ak je neznáme) — to nie je vždy doslovný reťazec `codex`.
+Grep pre `Idle timeout: no data from` (alebo kód `stream_idle_timeout` / názov chyby `StreamIdleTimeoutError`). Segment poskytovateľa je akýkoľvek OmniRoute použitý pre danú požiadavku (`codex`, ID iného poskytovateľa alebo `provider`, ak je neznáme) — to nie je vždy doslovný reťazec `codex`.
 
 ---
 

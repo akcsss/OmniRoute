@@ -120,9 +120,9 @@ Aplikuje sa na: bloky `system`, všetky `messages[].content` a `tools[].descript
 
 Pre relé Anthropic tretích strán, ktoré akceptujú iba prenos „skutočného kódu Claude “:
 
-- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.280 (external, sdk-cli)"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.112.1"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.3.0"`
+- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.347 (external, sdk-cli)"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.128.0"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.12.1"`
 - `anthropic-beta = "claude-code-20250219,interleaved-thinking-2025-05-14,effort-2025-11-24"` štandardne
 - Prepínač „Enable redact-thinking beta“ pre jednotlivé pripojenia pridáva `redact-thinking-2026-02-12` keď kompatibilita CC upstream špecificky vyžaduje zredigované toky myslenia.
 - Prepínač „Povoliť zobrazenie súhrnného myslenia“ pre jednotlivé pripojenia ukladá `providerSpecificData.requestDefaults.summarizeThinking` a pridáva `display: "summarized"` do CC kompatibilných požiadaviek myslenia, ktoré ešte nenastavili režim zobrazenia
@@ -159,7 +159,7 @@ Presadzovanie proti prúdu je zapnuté** strana Google** , ničomu nemôže Omni
 
 **Odporúčaná poloha:**
 
-1. Ponechajte predvolenú `ANTIGRAVITY_CREDITS=off`, pokiaľ prevádzkovateľ výslovne neakceptuje riziko plateného kreditu a vymáhania účtu. `retry` odošle normálnu požiadavku ako prvú a vloží kredity maximálne raz po oprávnenej kvóte 429; `always` vloží kredity na prvú žiadosť.
+1. Ponechajte predvolenú `ANTIGRAVITY_CREDITS=off`, pokiaľ prevádzkovateľ výslovne neakceptuje riziko plateného kreditu a vymáhania účtu. `retry` odošle normálnu žiadosť ako prvú a vloží kredity maximálne raz po oprávnenej kvóte 429; `always` vloží kredity na prvú žiadosť.
 2. **Rozložte zaťaženie medzi poskytovateľov pomocou funkcie Auto-Combo** (`model: "auto"` alebo `kr/glm/etc` -combo) namiesto nasýtenia jedného účtu Antigravity.
 3. **Nastavte limity RPM na pripojenie** na stránke úprav poskytovateľa Antigravity (Dashboard → Providers → Antigravity → connection → rate limit). 30 – 60 RPM je obhájiteľná horná hranica pre trvalé používanie.
 4. **Používajte stabilné, operátorom riadené upstream siete** a vyhýbajte sa zdieľaniu jedného účtu medzi nesúvisiacimi používateľmi alebo pracovnými záťažami.
@@ -176,13 +176,13 @@ Pozastavenie nie je obmedzené na prekročenie kreditu. Správy z novembra 2026 
 Please submit an appeal to continue using this product.
 ```
 
-Obaja poskytovatelia sa autentifikujú pomocou relácie OAuth produktu Antigravity, čo je prípad, na ktorý sa pred pridaním pripojenia varuje upozornenie na rizikovom paneli („Tento poskytovateľ používa váš oficiálny produkt session/OAuth, ktorý nie je autorizovaný na používanie proxy/router “). Žiadne z vyššie uvedených odporúčaní neoprávňuje toto použitie; iba znižujú návštevnosť jedného účtu.
+Obaja poskytovatelia sa autentifikujú pomocou relácie OAuth produktu Antigravity, čo je prípad, na ktorý sa pred pridaním pripojenia varuje upozornenie na rizikovom paneli („Tento poskytovateľ používa váš oficiálny produkt session/OAuth, ktorý nie je autorizovaný na používanie proxy/router “). Žiadne z vyššie uvedených odporúčaní nepovoľuje toto použitie; len znižujú návštevnosť jedného účtu.
 
-**Autorizované rozhrania API pre modely Gemini.** Google ponúka programový prístup k Gemini prostredníctvom svojho APIs, ktorý OmniRoute podporuje ako bežní poskytovatelia kľúčov API:
+**Autorizované rozhrania API pre modely Gemini.** Google ponúka programový prístup k Gemini prostredníctvom svojho APIs, ktorý OmniRoute podporuje ako bežných poskytovateľov kľúčov API:
 
 | ID poskytovateľa | Názov informačného panela | Poverenie                                                                         |
 | ---------------- | ------------------------- | --------------------------------------------------------------------------------- |
-| `gemini`         | Gemini (Google AI Studio) | kľúč Gemini API zo štúdia Google AI (k dispozícii je bezplatná úroveň)            |
+| `gemini`         | Gemini (Google AI Studio) | kľúč Gemini API zo štúdia Google AI (dostupná bezplatná úroveň)                   |
 | `vertex`         | Vertex AI                 | Servisný účet JSON, prístupový token OAuth alebo kľúč Vertex Express API (Gemini) |
 
 Títo poskytovatelia používajú problémy s povereniami Google na prístup API, na rozdiel od relácie produktu Antigravity. Nie sú v súlade s každým použitím ani neodstraňujú riziko presadzovania: každé sa riadi vlastnými podmienkami, ktoré musí prevádzkovateľ pri ich nasadení skontrolovať. Napríklad [dodatočné zmluvné podmienky Gemini API](https://ai.google.dev/gemini-api/terms) povoľujú iba platené služby, keď sú klienti API sprístupnení používateľom v Európskom hospodárskom priestore, Švajčiarsku alebo Spojenom kráľovstve a obsah odoslaný do neplatených služieb možno použiť na zlepšenie produktov Google. Vertex AI spadá pod podmienky Google Cloud namiesto toho ( [Podmienky špecifické pre službu](https://cloud.google.com/terms/service-terms) ). Ceny a kvóty sa riadia týmito podmienkami API a nie predplatným Antigravity.
@@ -194,6 +194,30 @@ Dotykové body:
 - `open-sse/executors/antigravity.ts` — číta `process.env.ANTIGRAVITY_CREDITS`
 - `src/lib/oauth/providers/antigravity.ts` — poverenie inštalatérstvo
 - Pôvodná správa o incidente: Diskusia [#1183](https://github.com/cheaper-inference/OmniRoute/discussions/1183)
+
+### Voliteľný postranný vozík Go TLS pre profil `cli`
+
+Príznak funkcie `ANTIGRAVITY_GO_TLS_TRANSPORT_ENABLED` (predvolené `false`) odosiela odchádzajúce požiadavky HTTP klientskeho profilu `cli` poskytovateľov `antigravity` a `agy` cez malého pomocníka Go, takže handshake TLS a rámcovanie HTTP/1.1 pochádzajú zo štandardnej knižnice Go, ako to robia v prípade samotného Antigravity CLI. Iné profily klientov a iní poskytovatelia ho nikdy nepoužívajú. Posielalo sa v #21477 ako voliteľný transport (kontrola podpory: #22565) a nemení to vyššie uvedené poznámky o riziku účtu.
+
+**Podporované prostredia**
+
+- Pomocník je samostatný binárny súbor vytvorený zo `open-sse/native/antigravity-go-tls/` s Go 1.22 alebo novším pre platformu hostiteľa zostavenia, ak je to Linux, macOS alebo Windows na x64 alebo arm64. `npm run build` ho vytvorí, keď je `go` na PATH a skopíruje ho do samostatného balíka; bez Go sa zostava zaznamená `Antigravity Go TLS sidecar skipped` a pokračuje. V pokladni zdroja ho `npm run build:native:antigravity-go-tls` vytvorí na mieste.
+- Pri spustení OmniRoute hľadá `open-sse/native/antigravity-go-tls/build/antigravity-go-tls` (`antigravity-go-tls.exe` na Windows) pod koreňom aplikácie: koreň projektu nastavený v `next.config.mjs` alebo adresár `server.js` v samostatnom zostavení.
+- Obrázky vytvorené z úložiska `Dockerfile` neobsahujú pomocníka, pretože fáza zostavenia nemá žiadny reťazec nástrojov Go. Tam vlajka nemá žiadny účinok.
+
+**Známe obmedzenia**
+
+- Pomocník sa spustí iba pri spustení servera, takže zapnutie príznaku vyžaduje reštart.
+- Ak binárny súbor chýba, nehlási pripravenosť do 5 sekúnd alebo sa ukončí neskôr, požiadavky používajú štandardnú cestu `fetch`. OmniRoute nereštartuje pomocníka, kým sa server nereštartuje.
+- Požiadavka tiež používa štandardnú cestu `fetch`, keď prechádza cez server proxy alebo server proxy, ktorého schéma nie je `http`, `https`, `socks5` alebo `socks5h`, keď je jej telom stream alebo `FormData`, alebo keď potrebuje vlastného dispečera alebo pripnutie DNS.
+- Požiadavka sa vráti späť na štandardnú cestu `fetch`, keď sa nikdy nedostala k pomocníkovi, alebo keď pomocník nahlási chybu, ktorá ukazuje, že sa nič neposlalo proti prúdu: pripojenie odmietnuté, hostiteľ sa nenašiel, odmietnutý certifikát TLS, nepoužiteľné nastavenie servera proxy alebo metadáta požiadavky, ktoré nedokáže prečítať. Namiesto toho zlyhá požiadavka, ktorú volajúci zrušil, cieľ zablokovaný odchádzajúcemu strážcovi a presmerovanie, ktoré žiadosť neumožňuje. Po akejkoľvek inej chybe, vrátane časových limitov, sa zopakujú iba požiadavky `GET`, `HEAD` a `OPTIONS` ; akákoľvek iná požiadavka, ako napríklad chat `POST`, zlyhá namiesto toho, aby bola odoslaná dvakrát.
+- Pomocník počúva iba na `127.0.0.1`, na porte, ktorý OS priradí, a akceptuje iba požiadavky, ktoré pri spustení prenášajú token OmniRoute.
+
+Dotykové body:
+
+- `open-sse/utils/antigravityGoFetch.ts` — ktorý požaduje použitie pomocníka, a záložné pravidlá
+- `open-sse/utils/antigravityGoTlsStartup.ts` — binárne vyhľadávanie a spustenie
+- `scripts/build/build-antigravity-go-tls.mjs` — voliteľná zostava
 
 ---
 
@@ -266,14 +290,16 @@ Všetky koncové body MITM vyžadujú autentifikáciu pre správu (`requireCliTo
 
 | Variabilné          | Predvolené                                    |
 | ------------------- | --------------------------------------------- |
-| `CLAUDE_USER_AGENT` | `claude-cli/2.1.280 (external, cli)`          |
-| `CODEX_USER_AGENT`  | `codex-cli/0.155.0 (Windows 10.0.26200; x64)` |
-| `GITHUB_USER_AGENT` | `GitHubCopilotChat/0.54.0`                    |
-| `KIRO_USER_AGENT`   | `AWS-SDK-JS/3.0.0 kiro-ide/1.0.0`             |
+| `CLAUDE_USER_AGENT` | `claude-cli/2.1.347 (external, cli)`          |
+| `CODEX_USER_AGENT`  | `codex-cli/0.177.4 (Windows 10.0.26200; x64)` |
+| `GITHUB_USER_AGENT` | `GitHubCopilotChat/1.0.126`                   |
+| `KIRO_USER_AGENT`   | _(nenastavené; pozri poznámku nižšie)_        |
 | `QODER_USER_AGENT`  | `Qoder-Cli`                                   |
-| `CURSOR_USER_AGENT` | `Cursor/3.4`                                  |
+| `CURSOR_USER_AGENT` | `Cursor/3.34.23`                              |
 
 Spotrebované `open-sse/executors/base.ts::buildHeaders()` prostredníctvom dynamického vyhľadávania.** Zvýšte ich, keď poskytovatelia vydajú nové verzie CLI** — zastaralé reťazce UA začínajú byť odmietané ako zastaraní klienti.
+
+Kiro vytvára svoju identitu v `open-sse/shared/kiroIdentity.ts` (`KiroIDE-<version>-<machineId>`, machineId hash identifikátora účtu) a aplikuje `KIRO_USER_AGENT` v `open-sse/executors/kiro.ts` iba vtedy, keď pomenúva verziu Kiro IDE novšiu ako pin. Ak chcete sledovať nerovnosti podlahy verzie Kiro, nastavte namiesto toho `KIRO_IDE_VERSION`.
 
 ## Prepínače režimu kompatibility CLI (`.env.example`, časť 13)
 

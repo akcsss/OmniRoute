@@ -491,6 +491,8 @@ Powiązane dyskusje: [#7126](https://github.com/cheaper-inference/OmniRoute/disc
 
 > Zmieniono nazwę na #7274 z `codexSessionAffinityTtlMs` dostępnego wyłącznie w Kodeksie. Starszy klucz jest nadal akceptowany jako alias tylko do odczytu; nowe konfiguracje powinny używać `sessionAffinityTtlMs`. Powinowactwo ma teraz zastosowanie do** każdy** dostawca, gdy TTL znajdzie się powyżej `0`, nie tylko Codex — zobacz [`docs/architecture/RESILIENCE_GUIDE.md`](../architecture/RESILIENCE_GUIDE.md) → Powinowactwo sesji.
 
+> **Qoder i inni dostawcy.** Ustawienie ma charakter globalny, a kod PIN jest zachowywany dla każdego dostawcy, więc TTL powyżej `0` utrzymuje również jedno konto Qoder na jedną sesję. OmniRoute pobiera klucz sesji z nagłówka sesji (`x-session-id`, `x-codex-session-id`, `x-omniroute-session`, `x-claude-code-session-id`), z treści (`metadata.session_id`, `conversation_id`, `session_id`, `prompt_cache_key`) lub z skrótu pierwszej wiadomości użytkownika. Z TTL na `0` (domyślnie), kombinacja może wysłać każdą turę na inne konto Qoder, a tura, która przenosi się na inne konto, traci pamięć podręczną pierwszego. W transporcie PAT OmniRoute rozpoczyna nowy proces `qodercli` dla każdego żądania, więc powinowactwo utrzymuje konto, ale nie sesję klienta Qoder. Zobacz [Qoder w Przewodniku dostawców](../getting-started/PROVIDERS-GUIDE.md#qoder-choose-the-credential-transport).
+
 **Co się psuje, gdy pozostaje na poziomie 0**
 
 Każda tura wieloturowej rozmowy Codex jest kierowana niezależnie przez aktywną strategię kombi i może wylądować na** inne konto na turę** . To przerywa ciągłość sesji/pamięci podręcznej monitu. OmniRoute konsultuje tylko nagłówki sesji Codex (`x-codex-session-id` / `x-session-id` / `x-omniroute-session`) i pola treści, takie jak `prompt_cache_key` / `session_id` gdy TTL jest większe niż `0` (`extractSessionAffinityKey` w `src/sse/services/auth.ts`).
@@ -556,10 +558,10 @@ FETCH_BODY_TIMEOUT_MS=0
 
 | Pokrętło                 | Wysyłka domyślna  | Zmiany w tym przewodniku?                                                                        |
 | ------------------------ | ----------------- | ------------------------------------------------------------------------------------------------ |
-| `sessionAffinityTtlMs`   | `0` (wyłączone)   | **NIE** — pozostaje opcjonalna (równoważenie obciążenia a ciągłość; zobacz Dyskusja #5718)       |
+| `sessionAffinityTtlMs`   | `0` (wyłączone)   | **NIE** — pozostaje opcją opt-in (równoważenie obciążenia a ciągłość; zobacz Dyskusja #5718)     |
 | `STREAM_IDLE_TIMEOUT_MS` | `600000` (10 min) | **NIE** — pozostaje 10 minut dla ruchu ogólnego; operatorzy long Codex podnoszą go lub wyłączają |
 
-Globalne odwrócenie dowolnego ustawienia domyślnego zmieniłoby zachowanie każdego klienta instancji, nie tylko Codex. Udokumentuj pokrętła; pozostaw ustawienia domyślne w spokoju, dopóki wyraźna decyzja operatora nie powie inaczej.
+Globalne odwrócenie dowolnego ustawienia domyślnego zmieniłoby zachowanie każdego klienta instancji, nie tylko Codex. Udokumentuj pokrętła; pozostaw wartości domyślne w spokoju, dopóki wyraźna decyzja operatora nie powie inaczej.
 
 ### Diagnozowanie cięć jałowych
 
@@ -569,7 +571,7 @@ Kiedy uruchamia się watchdog bezczynności, OmniRoute rejestruje linię w kszta
 [STREAM] Idle timeout: no data from codex for 600000ms (model: cx/gpt-5.5)
 ```
 
-Grep dla `Idle timeout: no data from` (lub kod `stream_idle_timeout` / nazwa błędu `StreamIdleTimeoutError`). Segment dostawcy to dowolny element OmniRoute użyty w tym żądaniu (`codex`, identyfikator innego dostawcy lub `provider`, jeśli nieznany). — nie zawsze jest to dosłowny ciąg znaków `codex`.
+Grep dla `Idle timeout: no data from` (lub kod `stream_idle_timeout` / nazwa błędu `StreamIdleTimeoutError`). Segment dostawcy to cokolwiek, czego OmniRoute użył dla tego żądania (`codex`, identyfikator innego dostawcy lub `provider`, jeśli nieznany). — nie zawsze jest to dosłowny ciąg znaków `codex`.
 
 ---
 

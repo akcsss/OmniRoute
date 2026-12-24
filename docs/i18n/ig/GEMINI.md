@@ -5,7 +5,7 @@
 ---
 
 > **Naanị isi mmalite nke eziokwu:** iwu niile nke ọrụ ngo maka ndị enyemaka AI dị na
-> [`AGENTS.md`](AGENTS.md). Gụọ ya n'uju tupu mgbanwe ọ bụla — ọ nwere Iwu Siri Ike 23,
+> [`AGENTS.md`](../../../AGENTS.md). Gụọ ya n'uju tupu mgbanwe ọ bụla — ọ nwere Iwu Siri Ike 23,
 > ụzọ nnwale ogo, ụkpụrụ koodu, iwu maka ebe a ga-edobe faịlụ / idebe mgbọrọgwụ repo ọcha, maapụ ebe nchekwa ahụ
 > na nkọwa nnweta maka mmepe mpaghara ndị dịbu na faịlụ a.
 

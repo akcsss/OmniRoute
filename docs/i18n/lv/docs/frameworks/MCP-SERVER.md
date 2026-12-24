@@ -4,9 +4,9 @@
 
 ---
 
-> Model Context Protocol serveris ar 110 rīkiem maršrutēšanas, kešatmiņas, saspiešanas, atmiņas, prasmju, starpniekservera, pūla, Radar un konteksta avotu operācijām.
+> Modeļa konteksta protokola serveris ar 129 rīkiem maršrutēšanas, kešatmiņas, saspiešanas, atmiņas, prasmju, starpniekservera, pūla, radara un konteksta avota operācijām.
 >
-> Patiesības avots: `open-sse/mcp-server/server.ts` aprēķina **110 unikālus rīkus**, izmantojot `countUniqueMcpTools()`: 45 kanoniskās definīcijas (tostarp sešus CCR dzīves cikla rīkus, aģenta prasmju trio, `omniroute_radar_catalog` un `omniroute_x_search`), kā arī atmiņas (3), prasmju (4), GitHub prasmju (3), pūla (6), spēļošanas (8), spraudņu (8), Notion (6), Obsidian (22), lokālā korpusa (3) un divus tikai RTK paredzētus saspiešanas rīkus.
+> Patiesības avots: `open-sse/mcp-server/server.ts` saskaita atšķirīgus rīku nosaukumus ar `countUniqueMcpTools()`. Tas apvieno `schemas/tools.ts` kanoniskās definīcijas ar atmiņas, prasmēm, aģentu prasmēm, GitHub prasmēm, pūliņu, spēļu veidošanu, spraudni, Notion, Obsidian, lokālo korpusu, saspiešanu un Rosebud moduļiem. Rīks, kas definēts vairākos moduļos, tiek skaitīts vienreiz. Pašreizējam numuram palaidiet `npm run facts -- --key=code.mcpTools` no avota kases.
 
 ## Uzstādīšana
 
@@ -51,9 +51,11 @@ Aktīvā HTTP transportēšana (`sse` vai `streamable-http`) tiek atlasīta ar `
 
 ### Attālā piekļuve (pārvaldīt tvēruma apiešanu)
 
+[Rosebud īpašumam un spēļu rīkiem](../providers/ROSEBUD.md) ir nepieciešami pārvaldības akreditācijas dati un vietējais vai LAN zvanītājs. Ir spēkā arī API atslēgas savienojuma ierobežojumi.
+
 `/api/mcp/*` atrodas LOCAL_ONLY līmenī (`src/server/authz/routeGuard.ts`). Maršruta aizsargs atpazīst atpakaļcilpas un uzticamus privātā LAN līdziniekus. Citi klienti var sasniegt transportēšanu, kad ir iespējots konfigurētais `/api/mcp/` apvedceļš un viņi uzrāda `Authorization: Bearer <api-key>` ar `mcp:connect`, `manage` vai `admin`. Šo apiešanu var apmierināt arī autentificēta informācijas paneļa sesija.
 
-Attālinātam tikai MCP klientam piešķiriet `mcp:connect` plus nepieciešamo rīku apjomu; piemēram, `mcp:connect` un `read:health` ļauj izveidot savienojumu un izsaukt `omniroute_get_health`. Savienojuma darbības joma vien neļauj izmantot instrumenta darbības. Rīka darbības jomas pārbaudes ir obligātas HTTP/SSE taustiņiem bez `manage` vai `admin` neatkarīgi no `OMNIROUTE_MCP_ENFORCE_SCOPES`.
+Attālinātam tikai MCP klientam piešķiriet `mcp:connect` plus nepieciešamo rīku apjomu; piemēram, `mcp:connect` un `read:health` ļauj izveidot savienojumu un izsaukt `omniroute_get_health`. Savienojuma joma vien neļauj izmantot instrumenta darbības. Rīka darbības jomas pārbaudes ir obligātas HTTP/SSE taustiņiem bez `manage` vai `admin` neatkarīgi no `OMNIROUTE_MCP_ENFORCE_SCOPES`.
 
 ```bash
 # Create an OmniRoute key with mcp:connect and the required tool scopes.
@@ -69,7 +71,7 @@ curl -i \
   https://your-public-host.example/api/mcp/stream
 ```
 
-Ārējais klients, kas nevar apmierināt iespējoto apiešanu, atgriež `403 LOCAL_ONLY`. Atspējojot `localOnlyManageScopeBypassEnabled` vai noņemot `/api/mcp/` prefiksu, tiek atspējota šī ārējā maršruta piekļuve pat pārvaldības atslēgai. Māsas un māsas prefikss `/api/cli-tools/runtime/*` ar nolūku nav apiets. — skatiet [Maršruta apsardzes līmeņus — Pārvaldīt darbības jomu](../security/ROUTE_GUARD_TIERS.md#manage-scope-carve-out).
+Ārējais klients, kas nevar apmierināt iespējoto apiešanu, atgriež `403 LOCAL_ONLY`. Atspējojot `localOnlyManageScopeBypassEnabled` vai noņemot `/api/mcp/` prefiksu, tiek atspējota šī ārējā maršruta piekļuve pat pārvaldības atslēgai. Māsas un māsas prefikss `/api/cli-tools/runtime/*` ar nolūku nav apiets — skat. [Route Guard Tiers — Manage-cope carve-out](../security/ROUTE_GUARD_TIERS.md#manage-scope-carve-out).
 
 ### Izcelsmes apstiprināšana
 
@@ -238,24 +240,24 @@ Pilnu katalogu un informāciju par to, kā ārējie aģenti to izmanto, skatiet 
 
 ## Saistītie ietvari (v3.8.0)
 
-Iepriekš minētais MCP rīku inventārs (110 unikāli rīki, aprēķināts ar `countUniqueMcpTools()`) ir apzināti ierobežots līdz izpildlaika maršrutēšanas/kešatmiņas/saspiešanas/atmiņas/prasmju/starpniekservera/konteksta avota darbībām. Divi blakus ietvari tiek piegādāti kopā ar MCP serveri v3.8.0 versijā un ir dokumentēti atsevišķi:
+Iepriekš minētais MCP rīku krājums (ko uzskaita ar `countUniqueMcpTools()`) ir ar nolūku attiecināts uz izpildlaika routing/cache/compression/memory/skills/proxy/context-source darbībām. Divas blakus esošās sistēmas tiek piegādātas kopā ar MCP serveri v3.8.0 un tiek dokumentētas atsevišķi:
 
-### Mākoņa aģenti
+### Mākoņu aģenti
 
-Mākoņa aģenti ir ārpusprocesa AI programmēšanas aģenti (codex-cloud, cursor-cloud, devin, jules), kas ir savienoti ar OmniRoute, izmantojot to pašu savienojuma modeli, ko izmanto LLM nodrošinātāji. Tie ir pieejami, izmantojot savu REST saskarni (`/api/v1/agents/*`), un **nav** MCP rīku kataloga daļa — mākoņa aģenta izsaukšana nepatērē MCP tvērumu.
+Mākoņa aģenti ir ārpusprocesa AI kodēšanas aģenti (codex-cloud, cursor-cloud, devin, jules), kas ir pievienoti OmniRoute izmantojot to pašu savienojuma modeli, ko izmanto LLM nodrošinātājiem. Tie ir pakļauti caur savu REST virsmu (`/api/v1/agents/*`) un ir** nē** MCP rīku kataloga daļa — kas izsauc mākoņa aģentu, nepatērē MCP tvērumu.
 
-- Implementācija: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- Īstenošana: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Dzīves cikls: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
 - Dokumentācija: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Aizsargmehānismi
+### Aizsargmargas
 
-Aizsargmehānismi ir pirms/pēc izpildes filtri (vision-bridge, pii-masker, prompt-injection), kas tiek lietoti tērzēšanas konveijerā. Tie darbojas, pirms tiek sasniegts MCP rīku/maršrutu slānis, un audita konveijeram izvada strukturētus pārkāpumus; tie netiek izsaukti kā MCP rīki.
+Aizsargmargas ir pre/post-execution filtri (redzes tilts, pii-masker, tūlītēja injekcija), kas tiek lietoti tērzēšanas cauruļvada iekšpusē. Tie darbojas, pirms tiek sasniegts MCP tool/route slānis, un izdala strukturētus pārkāpumus audita cauruļvadam; tie netiek izsaukti kā MCP rīki.
 
-- Implementācija: `src/lib/guardrails/`.
+- Īstenošana: `src/lib/guardrails/`.
 - Dokumentācija: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Atkļūdojot MCP izsaukumu, kas šķiet bloķēts, pārbaudiet gan MCP audita žurnālu (`scope_denied:*` ierakstus), gan aizsargmehānismu audita ceļu — pieprasījumu var noraidīt aizsargmehānisms **pirms**, tas vispār sasniedz MCP tvēruma izpildes slāni.
+Atkļūdojot MCP izsaukumu, kas šķiet bloķēts, pārbaudiet gan MCP audita žurnālu (`scope_denied:*` ierakstus), gan aizsargmargu audita izsekojamību — aizsargmarga var noraidīt pieprasījumu.** pirms tam** tas kādreiz sasniedz MCP tvēruma izpildes slāni.
 
 ---
 
@@ -421,30 +423,30 @@ MCP rīku, uzvedņu un resursu reģistri reģistrēšanas/saraksta izveides laik
 
 ---
 
-## Rīku kardinalitātes samazināšana (F4.3)
+## Rīka kardinalitātes samazināšana (F4.3)
 
-Apraksta saspiešana samazina katra rīka metadatus; **rīku kardinalitātes samazināšana** iet vēl vienu soli tālāk, samazinot _kopējo paziņoto rīku skaitu_. Mazāka rīku skaita reklamēšana `tools/list` manifestā samazina katra pieprasījuma marķieru izmaksas, ko klienta modelis maksā par rīku katalogu (“5. slāņa” saspiešana). Implementācija ir tīrs, bezstāvokļa filtrs failā `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), kas pievienots reģistrācijas ciklam funkcijā `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Apraksta saspiešana samazina katra rīka metadatus;** instrumenta-kardinalitātes samazināšana** iet vienu soli tālāk, samazinot _cik_ rīku vispār tiek paziņots. Reklamējot mazāk rīku `tools/list` manifestā, tiek samazinātas katra pieprasījuma pilnvaras izmaksas, ko klienta modelis maksā par rīku katalogu ("5. slāņa" saspiešana). Ieviests ir tīrs bezstāvokļa filtrs `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), kas ir pievienots reģistrācijas cilpai `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Pēc izvēles, pēc noklusējuma izslēgts.** Filtrs darbojas tikai tad, ja ir iestatīts vismaz viens no diviem vides mainīgajiem; ja neviens nav iestatīts, visi 110 rīki tiek paziņoti bez izmaiņām.
+**Izvēlēties, izslēgts pēc noklusējuma.** Filtrs darbojas tikai tad, ja ir iestatīts vismaz viens no diviem vides mainīgajiem; ja neviens nav iestatīts, visi 129 rīki tiek paziņoti nemainīgi.
 
-| Mainīgais        | Režīms                                                                                                       |
-| :--------------- | :----------------------------------------------------------------------------------------------------------- |
-| `MCP_TOOL_DENY`  | Melnais saraksts — ar komatiem atdalīti rīku nosaukumi, kas vienmēr tiek izņemti no `tools/list`             |
-| `MCP_TOOL_ALLOW` | Atļauju saraksts — ar komatiem atdalīti rīku nosaukumi; tiek saglabāti tikai šie, viss pārējais tiek izņemts |
+| Mainīgs          | Režīms                                                                                                      |
+| :--------------- | :---------------------------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Iekļaujiet melnajā sarakstā ar komatu atdalītus rīku nosaukumus —, kas vienmēr tiek atmesti no `tools/list` |
+| `MCP_TOOL_ALLOW` | Atļautu sarakstu — ar komatu atdalīti rīku nosaukumi; izdzīvo tikai šie, viss pārējais tiek nomests         |
 
-`deny` ir prioritāte pār `allow`. Nosaukumi tiek atdalīti ar komatiem, apgrieztas atstarpes tiek noņemtas, un tukšie elementi tiek ignorēti. Piemēri:
+`deny` ir prioritāte pār `allow`. Vārdi tiek atdalīti ar komatu, apgriezti, un tukšie ieraksti tiek ignorēti. Piemēri:
 
 ```bash
-# Izņemiet no kataloga divus rīkus
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Paziņojiet tikai maršrutēšanas + kvotu rīkus (atļauju saraksta režīms)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Kā filtrētie rīki tiek izņemti:** reģistrācija vienmēr ir veiksmīga; rīks, ko profils noraida, pēc tam MCP SDK apstrādes objektā tiek atspējots ar `.disable()`, tāpēc tas nekad neparādās `tools/list`, bet savienojums paliek neskarts (tīra iespējošana/atspējošana, bez atkārtotas reģistrācijas). Profila parsētājs ir `readMcpToolProfileFromEnv(process.env)`, kas atgriež `null` (bez filtrēšanas), ja abi mainīgie ir tukši.
+**Kā tiek noņemti filtrētie rīki:** reģistrācija vienmēr izdodas; rīks, ko profils noraida, pēc tam ir `.disable()` d uz MCP SDK roktura, tāpēc tas nekad neparādās `tools/list`, bet elektroinstalācija paliek neskarta (tīra enable/disable, bez atkārtotas reģistrācijas). Profila parsētājs ir `readMcpToolProfileFromEnv(process.env)`, kas atgriež `null` (bez filtrēšanas), ja abi parametri ir tukši.
 
-Bagātīgākā `ToolProfile` struktūra, kas ir pamatā `reduceToolManifest`, atbalsta arī filtrēšanu pēc tvērumu krustpunkta (`allowScopes`, ar `read:*` tipa aizstājējzīmju atbilstību) un deterministisku `maxTools` ierobežojumu, taču šiem diviem iestatījumiem reģistrācijas laikā ir nepieciešams pilns manifests, un tie pašlaik **nav pieejami** caur vides mainīgajiem (kā turpmāks uzdevums tiek izsekots `tools/list` līmeņa āķis). `estimateManifestTokens()` ir pieejams, lai salīdzinātu manifesta marķieru izmaksas pirms un pēc samazināšanas.
+Bagātīgākā `ToolProfile` forma aiz `reduceToolManifest` atbalsta arī tvēruma un krustojuma filtrēšanu (`allowScopes`, ar `read:*` -style aizstājējzīmju saskaņošanu) un deterministisku `maxTools` vāciņu, taču šīm divām pogām reģistrācijas laikā ir nepieciešams pilns manifests, un tās ir** nē** mūsdienās ir pakļauti vides mainīgajiem ( `tools/list` -level āķis ir izsekots turpinājums). `estimateManifestTokens()` ir pieejams, lai salīdzinātu manifesta marķiera izmaksas pirms un pēc samazināšanas.
 
 ---
 

@@ -231,34 +231,34 @@ Das **Deaktivieren von Redis** wird nicht empfohlen (der Rate-Limiter wechselt a
 docker compose up -d --scale redis=0
 ```
 
-## Produktions-Compose
+## Produktion komponieren
 
-Verwenden Sie `docker-compose.prod.yml` für einen isolierten Produktions-Snapshot, der parallel zur Entwicklungsumgebung ausgeführt wird.
+Für einen isolierten Produktions-Snapshot, der neben dev ausgeführt wird, verwenden Sie `docker-compose.prod.yml`.
 
-| Detail                         | Wert                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Datei                          | `docker-compose.prod.yml`                                                                         |
-| Standardmäßiger Dashboard-Port | `PROD_DASHBOARD_PORT=20130` (dem internen `${DASHBOARD_PORT:-20128}` zugeordnet)                  |
-| Standardmäßiger API-Port       | `PROD_API_PORT=20131`                                                                             |
-| Image                          | `omniroute:prod` (aus dem Target `runner-cli` erstellt)                                           |
-| Redis-Container                | `omniroute-redis-prod` (`redis:8.6.2`, dediziertes Volume `redis-prod-data`)                      |
-| Daten-Volume                   | `omniroute-prod-data` (benannt, bleibt über Neuerstellungen hinweg erhalten)                      |
-| Healthchecks                   | `node healthcheck.mjs` + `redis-cli ping`, wobei `depends_on` vom Redis-Integritätsstatus abhängt |
+| Detail                  | Wert                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| Datei                   | `docker-compose.prod.yml`                                                                             |
+| Standard-Dashboard-Port | `PROD_DASHBOARD_PORT=20130` (auf internes `${DASHBOARD_PORT:-20128}` abgebildet)                      |
+| Standard- API Port      | `PROD_API_PORT=20131`                                                                                 |
+| Bild                    | `omniroute:prod` (aus `runner-cli` Ziel erstellt)                                                     |
+| Redis Container         | `omniroute-redis-prod` (`redis:8.8.5`, dediziertes `redis-prod-data` Volume)                          |
+| Datenvolumen            | `omniroute-prod-data` (benannt, bleibt über Neuerstellungen hinweg bestehen)                          |
+| Gesundheitschecks       | `node healthcheck.mjs` + `redis-cli ping`, wobei `depends_on` auf die Gesundheit Redis beschränkt ist |
 
-Verwendung:
+Anwendung:
 
 ```bash
-# Produktions-Stack erstellen und starten
+# Build & start the production stack
 docker compose -f docker-compose.prod.yml up -d --build
 
-# Logs fortlaufend anzeigen
+# Stream logs
 docker compose -f docker-compose.prod.yml logs -f
 
-# Herunterfahren (Volumes beibehalten)
+# Tear down (keep volumes)
 docker compose -f docker-compose.prod.yml down
 ```
 
-Der Produktions-Stack wird parallel zum Entwicklungs-Compose ausgeführt (mit unterschiedlichen Containernamen, Ports und Volumes), sodass Sie lokal weiterarbeiten können, während die Produktionsumgebung aktiv bleibt.
+Der Prod-Stack läuft parallel zum Dev-Compose (verschiedene Containernamen, Ports und Volumes), sodass Sie lokal weiter iterieren können, während die Produktion läuft.
 
 ## Dockerfile-Stufen
 
@@ -442,7 +442,7 @@ volumes:
   omniroute-data:
 ```
 
-Caddy legt die Standard-Weiterleitungsheader für den Upstream-Container fest. OmniRoute verwendet `NEXT_PUBLIC_BASE_URL` als kanonischen öffentlichen Ursprung für OAuth -Rückrufe und generierte öffentliche Links; Authentifizierte Dashboard-Schreibvorgänge verwenden Anfragen gleichen Ursprungs plus sitzungsgebundenen CSRF Schutz. Aktivieren Sie `OMNIROUTE_TRUST_PROXY` nur für erweiterte Bereitstellungen, bei denen Sie möchten, dass OmniRoute den öffentlichen Ursprung absichtlich aus vertrauenswürdigen weitergeleiteten Headern und nicht aus einer expliziten Konfiguration ableitet.
+Caddy legt die Standard-Weiterleitungsheader für den Upstream-Container fest. OmniRoute verwendet `NEXT_PUBLIC_BASE_URL` als kanonischen öffentlichen Ursprung für OAuth -Rückrufe und generierte öffentliche Links; Authentifizierte Dashboard-Schreibvorgänge verwenden Anfragen gleichen Ursprungs plus sitzungsgebundenen CSRF Schutz. Aktivieren Sie `OMNIROUTE_TRUST_PROXY` nur für erweiterte Bereitstellungen, bei denen Sie absichtlich möchten, dass OmniRoute den öffentlichen Ursprung aus vertrauenswürdigen weitergeleiteten Headern statt aus expliziter Konfiguration ableitet.
 
 ## Cloudflare Quick Tunnel
 
@@ -461,10 +461,10 @@ Endpunkt-Tunnelbereiche (Cloudflare, Tailscale, ngrok) können unter `Settings �
 
 ## Bild-Tags
 
-| Bild                         | Etikett  | Größe    | Beschreibung                                                  |
-| ---------------------------- | -------- | -------- | ------------------------------------------------------------- |
-| `cheaperinference/omniroute` | `latest` | ~ 250 MB | Höchste** veröffentlicht** stabiles SemVer (nicht git `main`) |
-| `cheaperinference/omniroute` | `3.8.54` | ~ 250 MB | Pinne diese Tag-Klasse für GitOps                             |
+| Bild                         | Etikett  | Größe                | Beschreibung                                                  |
+| ---------------------------- | -------- | -------------------- | ------------------------------------------------------------- |
+| `cheaperinference/omniroute` | `latest` | ~ 530 MB komprimiert | Höchste** veröffentlicht** stabiles SemVer (nicht git `main`) |
+| `cheaperinference/omniroute` | `3.8.54` | ~ 530 MB komprimiert | Pinne diese Tag-Klasse für GitOps                             |
 
 Dieselben Bilder werden in drei Repositories mit denselben Digests pro Architektur veröffentlicht: `cheaperinference/omniroute` (Docker Hub, die Cheaper Inference-Organisation, ab 3.8.53), `ghcr.io/cheaper-inference/omniroute` und das alte `diegosouzapw/omniroute`, das seinen Pull-Verlauf beibehält und dennoch jede Veröffentlichung erhält. Vorhandene `diegosouzapw/omniroute` -Bereitstellungen werden ständig aktualisiert; Das Ändern des Bildnamens ist optional. Der unten aufgeführte Vorabversionskanal `:next` / `:next-web` wird nur für `diegosouzapw/omniroute` und GHCR veröffentlicht.
 
@@ -476,7 +476,7 @@ OmniRoute veröffentlicht separate Docker Kanäle für stabile Releases, aktive 
 
 | Kanal                           | Quelle                                    | Wandlungsfähigkeit                | Empfohlene Verwendung                                                                                                                                      |
 | ------------------------------- | ----------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `:<version>` / `:<version>-web` | Signed/versioned -Veröffentlichung        | Unveränderlich                    | Produktionsbereitstellungen, die eine genaue Version festlegen                                                                                             |
+| `:<version>` / `:<version>-web` | Signed/versioned Veröffentlichung         | Unveränderlich                    | Produktionsbereitstellungen, die eine genaue Version festlegen                                                                                             |
 | `:latest` / `:latest-web`       | Höchste** veröffentlicht** stabile SemVer | Veränderbarer stabiler Zeiger     | Folgt stabilen Versionen** nach** Ein SemVer -Veröffentlichungsjob, — ausführt** nicht** Verfolgen Sie `main` oder unveröffentlichte `release/v*` -Commits |
 | `:next` / `:next-web`           | Aktueller Standard- `release/v*` Zweig    | Veränderbarer Vorabversionszeiger | Testen von Fixes, die im aktiven Release-Zweig gelandet sind, sich aber noch nicht in einem stabilen Release befinden                                      |
 | `:main` / `:main-web`           | `main` -Filiale                           | Veränderbarer Entwicklungszeiger  | Nur Entwicklungs- und Integrationstests                                                                                                                    |
@@ -534,7 +534,7 @@ docker compose up -d
 
 Ein Release-Branch-Build kann niemals `latest` verschieben; Nur eine geeignete stabile semantische Version darf den stabilen Zeiger hochstufen. Die `next` Images behalten die Release-Image-Inspektion und das Blocking-CRITICAL-Vulnerability-Gate bei.
 
-**`latest` ist keine Währungsgarantie für Git.** Zusammengeführte Fixes auf `main` oder im aktiven `release/v*` Zweig sind** nicht** in `:latest`, bis ein stabiles SemVer Image veröffentlicht wird und der Veröffentlichungsjob `:latest` fördert (gleicher Digest wie SemVer). Wenn `latest` eingefroren aussieht, während GitHub den Fix bereits anzeigt, ziehen Sie `:next`, um den Release-Zweig zu testen, oder warten Sie auf das SemVer -Tag.
+**`latest` ist keine Währungsgarantie für Git.** Zusammengeführte Fixes auf `main` oder im aktiven `release/v*` Zweig sind** nicht** in `:latest`, bis ein stabiles SemVer Image veröffentlicht wird und der Veröffentlichungsjob `:latest` fördert (gleicher Digest wie SemVer). Wenn `latest` eingefroren aussieht, während GitHub bereits den Fix anzeigt, ziehen Sie `:next`, um den Release-Zweig zu testen, oder warten Sie auf das SemVer -Tag.
 
 | Du willst                                                                                                 | Verwenden                          |
 | --------------------------------------------------------------------------------------------------------- | ---------------------------------- |

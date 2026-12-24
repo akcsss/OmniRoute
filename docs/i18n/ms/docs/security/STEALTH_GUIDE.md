@@ -120,9 +120,9 @@ Digunakan pada: blok `system`, semua `messages[].content`, dan `tools[].descript
 
 Untuk geganti Anthropic pihak ketiga yang hanya menerima trafik "Kod Claude sebenar":
 
-- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.280 (external, sdk-cli)"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.112.1"`
-- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.3.0"`
+- `CLAUDE_CODE_COMPATIBLE_USER_AGENT = "claude-cli/2.1.347 (external, sdk-cli)"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_PACKAGE_VERSION = "0.128.0"`
+- `CLAUDE_CODE_COMPATIBLE_STAINLESS_RUNTIME_VERSION = "v26.12.1"`
 - `anthropic-beta = "claude-code-20250219,interleaved-thinking-2025-05-14,effort-2025-11-24"` secara lalai
 - Togol setiap sambungan "Dayakan suntingan beta" menambah `redact-thinking-2026-02-12` apabila CC Serasi huluan memerlukan aliran pemikiran yang disunting secara khusus
 - Togol setiap sambungan "Dayakan paparan pemikiran ringkas" menyimpan `providerSpecificData.requestDefaults.summarizeThinking` dan menambahkan `display: "summarized"` pada CC Permintaan pemikiran serasi yang belum menetapkan mod paparan
@@ -153,7 +153,7 @@ Penguatkuasaan huluan sedang dijalankan** sebelah Google** , tiada apa yang Omni
 
 **Mengapa ini menarik pengesanan penyalahgunaan dengan lebih agresif daripada penggunaan peringkat percuma sahaja:**
 
-- Perbelanjaan automatik yang berterusan untuk satu akaun Google berbeza daripada kuota-kuota-dan-hentian peringkat percuma.
+- Perbelanjaan automatik yang berterusan untuk satu akaun Google dibenderakan secara berbeza daripada kuota-kuota-dan-hentian peringkat percuma.
 - Lebihan kredit tidak mempunyai siling kadar, jadi pelanggan yang tersalah konfigurasi boleh membakar beberapa ratus USD dalam beberapa minit dan kelihatan seperti jualan semula kunci API atau trafik bot.
 - Berbilang pengguna OmniRoute yang mencapai kredit lebihan secara selari daripada IP luaran yang sama menggabungkan isyarat.
 
@@ -161,7 +161,7 @@ Penguatkuasaan huluan sedang dijalankan** sebelah Google** , tiada apa yang Omni
 
 1. Kekalkan `ANTIGRAVITY_CREDITS=off` lalai melainkan pengendali secara eksplisit menerima kredit berbayar dan risiko penguatkuasaan akaun. `retry` menghantar permintaan biasa dahulu dan menyuntik kredit paling banyak sekali selepas kuota yang layak 429; `always` menyuntik kredit pada permintaan pertama.
 2. **Sebarkan beban ke seluruh penyedia melalui Auto-Kombo** (`model: "auto"` atau `kr/glm/etc` -combo) dan bukannya memenuhi satu akaun Antigravity.
-3. **Tetapkan had RPM setiap sambungan** dalam halaman edit pembekal Antigravity (Papan pemuka → Providers → Antigravity → sambungan had kadar → ). 30–60 RPM ialah batas atas yang boleh dipertahankan untuk kegunaan berterusan.
+3. **Tetapkan had RPM setiap sambungan** dalam halaman edit penyedia Antigravity (Papan pemuka → Providers → Antigravity → sambungan had kadar → ). 30–60 RPM ialah batas atas yang boleh dipertahankan untuk kegunaan berterusan.
 4. **Gunakan rangkaian huluan yang stabil dan dikawal oleh pengendali** dan elakkan berkongsi satu akaun merentas pengguna atau beban kerja yang tidak berkaitan.
 5. **Jika diharamkan** : rayuan melalui `support.google.com` → "Pulihkan akses Workspace/Account " dengan `quota_exceeded` / `service disabled` badan tindak balas Google yang tepat dihantar. Pemulihan tidak dijamin.
 
@@ -194,6 +194,30 @@ Titik sentuh:
 - `open-sse/executors/antigravity.ts` — membaca `process.env.ANTIGRAVITY_CREDITS`
 - paip kelayakan `src/lib/oauth/providers/antigravity.ts` —
 - Laporan kejadian asal: Perbincangan [#1183](https://github.com/cheaper-inference/OmniRoute/discussions/1183)
+
+### Go TLS sidecar pilihan untuk profil `cli`
+
+Bendera ciri `ANTIGRAVITY_GO_TLS_TRANSPORT_ENABLED` ( `false` lalai ) menghantar permintaan HTTP keluar profil klien `cli` penyedia `antigravity` dan `agy` melalui pembantu Go yang kecil, jadi jabat tangan TLS dan pembingkaian HTTP/1.1 datang daripada perpustakaan standard Go, seperti yang dilakukan untuk Antigravity CLI itu sendiri. Profil pelanggan lain dan pembekal lain tidak pernah menggunakannya. Ia dihantar dalam #21477 sebagai pengangkutan ikut serta (semakan sokongan: #22565), dan ia tidak mengubah nota risiko akaun di atas.
+
+**Persekitaran yang disokong**
+
+- Helper ialah binari berasingan yang dibina daripada `open-sse/native/antigravity-go-tls/` dengan Go 1.22 atau lebih baharu, untuk platform hos binaan apabila itu ialah Linux, macOS atau Windows pada x64 atau arm64. `npm run build` membinanya apabila `go` berada pada PATH dan menyalinnya ke dalam berkas kendiri; tanpa Go, binaan log `Antigravity Go TLS sidecar skipped` dan diteruskan. Dalam pembayaran sumber, `npm run build:native:antigravity-go-tls` membinanya di tempatnya.
+- Pada permulaan, OmniRoute mencari `open-sse/native/antigravity-go-tls/build/antigravity-go-tls` (`antigravity-go-tls.exe` pada Windows) di bawah akar apl: akar projek ditetapkan dalam `next.config.mjs` atau direktori `server.js` dalam binaan kendiri.
+- Imej yang dibina daripada `Dockerfile` repositori tidak mengandungi pembantu, kerana peringkat binaan tidak mempunyai rantai alat Go. Di sana bendera tidak mempunyai kesan.
+
+**Batasan yang diketahui**
+
+- Pembantu bermula hanya apabila pelayan but, jadi menghidupkan bendera perlu dimulakan semula.
+- Jika binari tiada, tidak melaporkan sedia dalam masa 5 saat, atau keluar kemudian, permintaan menggunakan laluan `fetch` standard. OmniRoute tidak memulakan semula pembantu sehingga pelayan dimulakan semula.
+- Permintaan juga menggunakan laluan `fetch` standard apabila ia melalui proksi geganti atau proksi yang skemanya bukan `http`, `https`, `socks5` atau `socks5h`, apabila isinya ialah strim atau `FormData`, atau apabila ia memerlukan penghantar tersuai atau penyematan DNS.
+- Permintaan kembali ke laluan `fetch` standard apabila ia tidak pernah sampai kepada pembantu atau apabila pembantu melaporkan ralat yang menunjukkan tiada apa-apa dihantar ke huluan: sambungan ditolak, hos tidak ditemui, sijil TLS yang ditolak, tetapan proksi yang tidak boleh digunakan atau permintaan metadata yang tidak dapat dibaca. Permintaan pemanggil dibatalkan, destinasi disekat oleh pengawal keluar dan ubah hala permintaan itu tidak membenarkan gagal. Selepas sebarang ralat lain, tamat masa disertakan, hanya permintaan `GET`, `HEAD` dan `OPTIONS` dicuba semula; sebarang permintaan lain, seperti sembang `POST`, gagal dan bukannya dihantar dua kali.
+- Pembantu hanya mendengar pada `127.0.0.1`, pada port yang diberikan oleh OS dan hanya menerima permintaan yang membawa token OmniRoute yang dihantar kepadanya semasa permulaan.
+
+Titik sentuh:
+
+- `open-sse/utils/antigravityGoFetch.ts` — yang meminta menggunakan pembantu, dan peraturan sandaran
+- `open-sse/utils/antigravityGoTlsStartup.ts` — carian binari dan permulaan
+- `scripts/build/build-antigravity-go-tls.mjs` — binaan pilihan
 
 ---
 
@@ -264,14 +288,16 @@ Semua titik akhir MITM memerlukan pengesahan pengurusan (`requireCliToolsAuth`).
 
 | Pembolehubah        | Lalai                                         |
 | ------------------- | --------------------------------------------- |
-| `CLAUDE_USER_AGENT` | `claude-cli/2.1.280 (external, cli)`          |
-| `CODEX_USER_AGENT`  | `codex-cli/0.155.0 (Windows 10.0.26200; x64)` |
-| `GITHUB_USER_AGENT` | `GitHubCopilotChat/0.54.0`                    |
-| `KIRO_USER_AGENT`   | `AWS-SDK-JS/3.0.0 kiro-ide/1.0.0`             |
+| `CLAUDE_USER_AGENT` | `claude-cli/2.1.347 (external, cli)`          |
+| `CODEX_USER_AGENT`  | `codex-cli/0.177.4 (Windows 10.0.26200; x64)` |
+| `GITHUB_USER_AGENT` | `GitHubCopilotChat/1.0.126`                   |
+| `KIRO_USER_AGENT`   | _(tidak ditetapkan; lihat nota di bawah)_     |
 | `QODER_USER_AGENT`  | `Qoder-Cli`                                   |
-| `CURSOR_USER_AGENT` | `Cursor/3.4`                                  |
+| `CURSOR_USER_AGENT` | `Cursor/3.34.23`                              |
 
 Digunakan oleh `open-sse/executors/base.ts::buildHeaders()` melalui carian dinamik.** Bantah ini apabila pembekal mengeluarkan versi CLI baharu** rentetan UA basi — mula ditolak sebagai pelanggan lapuk.
+
+Kiro membina identitinya dalam `open-sse/shared/kiroIdentity.ts` (`KiroIDE-<version>-<machineId>`, machineId a pengecam akaun) dan menggunakan `KIRO_USER_AGENT` dalam `open-sse/executors/kiro.ts` hanya apabila ia menamakan versi Kiro IDE yang lebih baharu daripada pin. Untuk mengikuti bonjolan lantai versi Kiro, tetapkan `KIRO_IDE_VERSION`.
 
 ## Togol Mod Keserasian CLI (`.env.example` bahagian 13)
 

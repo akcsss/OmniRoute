@@ -478,22 +478,21 @@ Oja ẹnu-ọna ati awọn ilana: [QUALITY_GATES.md](QUALITY_GATES.md).
 
 ## `config/` — ti ikede ti ikede ati ipo ẹnu-bode
 
-| Ona                                      | Idi                                                                                                                  |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `i18n.json` / `i18n-schema.json`         | Awọn agbegbe atilẹyin (orisun ti kika agbegbe) ati ero wọn                                                           |
-| `payloadRules.json`                      | Awọn ofin isanwo oke (`open-sse/services/payloadRules.ts`)                                                           |
-| `cli-tools-manifest.json`                | Ifihan ti awọn irinṣẹ CLI ti o le ṣepọ (`bin/cli/cli-manifest.mjs`)                                                  |
-| `alibaba-free-tier-allowlist.json`       | Alibaba free-ipele awoṣe allowlist                                                                                   |
-| `ci/toolchain.json`                      | CI toolchain awọn ẹya                                                                                                |
-| `quality/quality-baseline.json`          | Ipilẹ ratchet olona-metiriki (agbegbe, awọn ikilọ, ẹda-iwe,…)                                                        |
-| `quality/*-baseline.json`                | Awọn ipilẹ ti o tutunini fun awọn ẹnu-ọna kọọkan (idiju, iṣiṣẹpọ, iwọn faili, awọn ege titẹ tẹẹrẹ, iṣawari idanwo,…) |
-| `quality/*-allowlist.json`               | Awọn atokọ ẹnu-ọna (awọn igbẹkẹle, awọn iwe-aṣẹ, ikasi AI, awọn idanwo arakunrin-igbagbe,…)                          |
-| `quality/eslint-suppressions.json`       | Awọn ipanu ESLint tio tutunini ti a lo nipasẹ `npm run lint`                                                         |
-| `quality/gate-manifest.json`             | Ifihan ẹnu-ọna ti a ṣayẹwo nipasẹ `scripts/quality/gate-manifest.mjs`                                                |
-| `quality/vitest-exclusions.json`         | Oja iyasọtọ fun `vitest.quarantine.config.ts`                                                                        |
-| `quality/skill-templates/`               | Awọn awoṣe SKILL.md Canonical ti ṣayẹwo nipasẹ `scripts/quality/check-skill-contract.mjs`                            |
-| `quality/release-acceptance.schema.json` | Itusilẹ-gbigba ẹri ero — wo [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                             |
-| `release/`                               | Changelog reconciliations ati awọn wreq-js abinibi farahan, iwe-ašẹ oja ati awọn akiyesi                             |
+| Ona                                      | Idi                                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `i18n.json` / `i18n-schema.json`         | Awọn agbegbe atilẹyin (orisun ti kika agbegbe) ati ero wọn                                                          |
+| `payloadRules.json`                      | Awọn ofin isanwo oke (`open-sse/services/payloadRules.ts`)                                                          |
+| `cli-tools-manifest.json`                | Ifihan ti awọn irinṣẹ CLI ti o le ṣepọ (`bin/cli/cli-manifest.mjs`)                                                 |
+| `alibaba-free-tier-allowlist.json`       | Alibaba free-ipele awoṣe allowlist                                                                                  |
+| `ci/toolchain.json`                      | CI toolchain awọn ẹya                                                                                               |
+| `quality/quality-baseline.json`          | Ipilẹ ratchet olona-metiriki (agbegbe, awọn ikilọ, ẹda-iwe,…)                                                       |
+| `quality/*-baseline.json`                | Awọn ipilẹ ti o tutunini fun awọn ẹnu-ọna kọọkan (idiju, iṣiṣẹpọ, iwọn faili, awọn ege titẹ titẹ, iṣawari idanwo,…) |
+| `quality/*-allowlist.json`               | Awọn atokọ ẹnu-ọna (awọn igbẹkẹle, awọn iwe-aṣẹ, ikasi AI, awọn idanwo arakunrin-igbagbe,…)                         |
+| `quality/eslint-suppressions.json`       | Awọn ipanu ESLint tio tutunini ti a lo nipasẹ `npm run lint`                                                        |
+| `quality/gate-manifest.json`             | Ifihan ẹnu-ọna ti a ṣayẹwo nipasẹ `scripts/quality/gate-manifest.mjs`                                               |
+| `quality/vitest-exclusions.json`         | Oja iyasọtọ fun `vitest.quarantine.config.ts`                                                                       |
+| `quality/release-acceptance.schema.json` | Itusilẹ-gbigba ẹri ero — wo [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                            |
+| `release/`                               | Changelog reconciliations ati awọn wreq-js abinibi farahan, iwe-ašẹ oja ati awọn akiyesi                            |
 
 ## `changelog.d/` — changelog ajẹkù
 

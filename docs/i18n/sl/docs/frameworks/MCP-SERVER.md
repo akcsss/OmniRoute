@@ -4,9 +4,9 @@
 
 ---
 
-> Strežnik Model Context Protocol s 110 orodji za operacije usmerjanja, predpomnilnika, stiskanja, pomnilnika, veščin, posredniškega strežnika, nabora, Radarja in virov konteksta.
+> Model strežnika Context Protocol s 129 orodji za usmerjanje, predpomnilnik, stiskanje, pomnilnik, spretnosti, proxy, bazen, radar in operacije izvora konteksta.
 >
-> Verodostojni vir: `open-sse/mcp-server/server.ts` izračuna **110 edinstvenih orodij** s funkcijo `countUniqueMcpTools()`: 45 kanoničnih definicij (vključno s šestimi orodji življenjskega cikla CCR, trojico agent-skills, `omniroute_radar_catalog` in `omniroute_x_search`), poleg tega pa še orodja za pomnilnik (3), veščine (4), veščine GitHub (3), nabor (6), igrifikacijo (8), vtičnike (8), Notion (6), Obsidian (22), lokalni korpus (3) in dve orodji za stiskanje, namenjeni izključno RTK.
+> Vir resnice: `open-sse/mcp-server/server.ts` šteje različna imena orodij z `countUniqueMcpTools()`. Združuje kanonične definicije v `schemas/tools.ts` s pomnilnikom, veščinami, veščinami agenta, veščinami GitHub, bazenom, igrificiranjem, vtičnikom, Notion, Obsidian, lokalnim korpusom, stiskanjem in moduli Rosebud. Orodje, definirano v več kot enem modulu, šteje enkrat. Za trenutno številko zaženite `npm run facts -- --key=code.mcpTools` iz preverjanja vira.
 
 ## Namestitev
 
@@ -50,6 +50,8 @@ Strežnik MCP izpostavlja tri transporte, vse podpira ista tovarna `createMcpSer
 Aktivni transport HTTP (`sse` ali `streamable-http`) je izbran z nastavitvijo `mcpTransport`. Preklop transporta zapre obstoječe seje na drugem transportu.
 
 ### Oddaljeni dostop (manage-scope bypass)
+
+[Sredstvo Rosebud in orodja za igre](../providers/ROSEBUD.md) zahtevajo poverilnico za upravljanje in lokalnega ali LAN klicatelja. veljajo tudi omejitve povezave z ključem API.
 
 `/api/mcp/*` je na ravni LOCAL_ONLY (`src/server/authz/routeGuard.ts`). Stražar poti prepozna povratno zanko in zaupanja vredne vrstnike zasebnega omrežja LAN. Drugi odjemalci lahko dosežejo transporte, ko je konfiguriran obvod `/api/mcp/` omogočen in predložijo `Authorization: Bearer <api-key>` z `mcp:connect`, `manage` ali `admin`. Preverjena seja nadzorne plošče lahko prav tako zadosti temu obvodu.
 
@@ -235,35 +237,26 @@ Opredeljena v `open-sse/mcp-server/tools/agentSkillTools.ts`. Podprta z `src/lib
 
 Za celoten katalog in navodila, kako ga uporabljajo zunanji agenti, glejte [AGENT-SKILLS.md](./AGENT-SKILLS.md).
 
-## Sorodna ogrodja (v3.8.0)
+## Povezana ogrodja (v3.8.0)
 
-Zgornji inventar orodij MCP (110 edinstvenih orodij, izračunanih s `countUniqueMcpTools()`) je namenoma
-omejen na izvajalne operacije usmerjanja/predpomnjenja/stiskanja/pomnilnika/veščin/posredniškega strežnika/vira konteksta. Dve sosednji
-ogrodji sta v v3.8.0 dobavljeni skupaj s strežnikom MCP in dokumentirani ločeno:
+Zgornji popis orodij MCP (šteto z `countUniqueMcpTools()`) je namerno omejen na operacije routing/cache/compression/memory/skills/proxy/context-source med izvajanjem. Dva sosednja ogrodja sta dobavljena skupaj s strežnikom MCP v različici 3.8.0 in sta dokumentirana ločeno:
 
 ### Agenti v oblaku
 
-Agenti v oblaku so zunanji agenti AI za programiranje (codex-cloud, cursor-cloud, devin, jules), povezani z
-OmniRoute prek istega modela povezave, ki se uporablja za ponudnike LLM. Izpostavljeni so prek
-lastnega vmesnika REST (`/api/v1/agents/*`) in **niso** del kataloga orodij MCP
-— klic agenta v oblaku ne uporablja obsega MCP.
+Agenti v oblaku so kodirni agenti AI zunaj procesa (codex-cloud, cursor-cloud, devin, jules), povezani v OmniRoute prek istega modela povezave, ki se uporablja za ponudnike LLM. Izpostavljeni so prek lastne površine REST (`/api/v1/agents/*`) in so** ne** del kataloga orodij MCP — ki kliče agenta v oblaku, ne uporablja obsega MCP.
 
-- Implementacija: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
+- Izvedba: `src/lib/cloudAgent/` (`registry.ts`, `agents/codex.ts`, `agents/cursor.ts`, `agents/devin.ts`, `agents/jules.ts`).
 - Življenjski cikel: `createTask`, `getStatus`, `approvePlan`, `sendMessage`, `listSources`.
 - Dokumentacija: [docs/frameworks/CLOUD_AGENT.md](./CLOUD_AGENT.md).
 
-### Varovalni mehanizmi
+### Zaščitne ograje
 
-Varovalni mehanizmi so filtri pred izvedbo in po njej (vision-bridge, pii-masker, prompt-injection),
-ki se uporabljajo znotraj cevovoda klepeta. Izvedejo se, preden je dosežena plast orodij/usmerjanja MCP,
-in v revizijski cevovod oddajajo strukturirane kršitve; ne kličejo se kot orodja MCP.
+Zaščitne ograje so filtri pre/post-execution (vision-bridge, pii-masker, prompt-injection), ki se uporabljajo znotraj cevovoda klepeta. Zaženejo se, preden je dosežena plast MCP tool/route, in oddajajo strukturirane kršitve v revizijski cevovod; niso priklicana kot orodja MCP.
 
-- Implementacija: `src/lib/guardrails/`.
+- Izvedba: `src/lib/guardrails/`.
 - Dokumentacija: [docs/security/GUARDRAILS.md](../security/GUARDRAILS.md).
 
-Pri odpravljanju napak klica MCP, ki se zdi blokiran, preverite tako revizijski dnevnik MCP
-(vnose `scope_denied:*`) kot revizijsko sled varovalnih mehanizmov — zahtevo lahko varovalni mehanizem zavrne
-**preden** sploh doseže plast uveljavljanja obsega MCP.
+Ko odpravljate napake pri klicu MCP, ki je videti blokiran, preverite revizijski dnevnik MCP (vnosi `scope_denied:*` ) in nadzorno sled zaščitnih ograj — zahtevo lahko zavrne zaščitna ograja** prej** kdaj doseže plast izvajanja obsega MCP.
 
 ---
 
@@ -429,30 +422,30 @@ Registri orodij, pozivov in virov MCP lahko ob registraciji oziroma izpisu stisn
 
 ---
 
-## Zmanjšanje kardinalnosti orodij (F4.3)
+## Zmanjšanje kardinalnosti orodja (F4.3)
 
-Stiskanje opisov zmanjša metapodatke posameznega orodja; **zmanjšanje kardinalnosti orodij** gre še korak dlje, saj zmanjša _število_ orodij, ki so sploh objavljena. Oglaševanje manjšega števila orodij v manifestu `tools/list` zmanjša strošek žetonov na zahtevo, ki ga model odjemalca plača za katalog orodij (stiskanje »5. plasti«). Implementacija je čisti filter brez stanja v `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), ki je vključen v registracijsko zanko v `createMcpServer()` (`open-sse/mcp-server/server.ts`).
+Stiskanje opisa skrči metapodatke vsakega orodja;** zmanjšanje kardinalnosti orodja** gre še korak dlje z zmanjšanjem _koliko_ orodij je sploh objavljenih. Oglaševanje manjšega števila orodij v manifestu `tools/list` zmanjša stroške žetona na zahtevo, ki jih odjemalčev model plača za katalog orodij (stiskanje »plast 5«). Izvedba je čisti filter brez stanja v `open-sse/mcp-server/toolCardinality.ts` (`reduceToolManifest`), povezan z registracijsko zanko v `createMcpServer()` (`open-sse/mcp-server/server.ts`).
 
-**Izbirno, privzeto izklopljeno.** Filter se izvede samo, kadar je nastavljena vsaj ena od dveh okoljskih spremenljivk; če ni nastavljena nobena, se vseh 110 orodij objavi nespremenjenih.
+**Možno, privzeto izklopljeno.** Filter deluje le, če je nastavljena vsaj ena od dveh spremenljivk okolja; brez nobenega kompleta je vseh 129 orodij objavljenih nespremenjenih.
 
-| Spremenljivka    | Način                                                                                             |
-| :--------------- | :------------------------------------------------------------------------------------------------ |
-| `MCP_TOOL_DENY`  | Črni seznam — z vejicami ločena imena orodij, ki so vedno odstranjena iz `tools/list`             |
-| `MCP_TOOL_ALLOW` | Seznam dovoljenih — z vejicami ločena imena orodij; ohranijo se samo ta, vsa druga so odstranjena |
+| Spremenljivka    | Način                                                                                    |
+| :--------------- | :--------------------------------------------------------------------------------------- |
+| `MCP_TOOL_DENY`  | Črni seznam z vejicami ločenih imen orodij —, ki so vedno izpuščena iz `tools/list`      |
+| `MCP_TOOL_ALLOW` | Seznam dovoljenih — z vejicami ločena imena orodij; samo ti preživijo, vse ostalo odpade |
 
 `deny` ima prednost pred `allow`. Imena so ločena z vejicami, obrezana, prazni vnosi pa so prezrti. Primeri:
 
 ```bash
-# Odstrani dve orodji iz kataloga
+# Drop two tools from the catalog
 MCP_TOOL_DENY="omniroute_get_health,omniroute_list_combos" omniroute --mcp
 
-# Objavi samo orodja za usmerjanje in kvote (način seznama dovoljenih)
+# Announce only the routing + quota tools (allow-list mode)
 MCP_TOOL_ALLOW="omniroute_route_request,omniroute_check_quota" omniroute --mcp
 ```
 
-**Kako so filtrirana orodja odstranjena:** registracija vedno uspe; orodje, ki ga profil zavrne, je nato onemogočeno z `.disable()` na ročici kompleta MCP SDK, zato se nikoli ne pojavi v `tools/list`, povezave pa ostanejo nedotaknjene (čisto omogočanje/onemogočanje brez ponovne registracije). Razčlenjevalnik profila je `readMcpToolProfileFromEnv(process.env)`, ki vrne `null` (brez filtriranja), kadar sta obe spremenljivki prazni.
+**Kako se odstranijo filtrirana orodja:** registracija vedno uspe; orodje, ki ga profil zavrne, je nato `.disable()` d na ročaju MCP SDK, tako da se nikoli ne prikaže v `tools/list`, vendar ožičenje ostane nedotaknjeno (čist enable/disable, brez ponovne registracije). Razčlenjevalnik profila je `readMcpToolProfileFromEnv(process.env)`, ki vrne `null` (brez filtriranja), ko sta obe spremenljivki prazni.
 
-Bogatejša oblika `ToolProfile`, na kateri temelji `reduceToolManifest`, podpira tudi filtriranje s presekom obsegov (`allowScopes`, z ujemanjem nadomestnih znakov v slogu `read:*`) in deterministično omejitev `maxTools`, vendar ti dve nastavitvi ob registraciji potrebujeta celoten manifest in danes **nista** dostopni prek okoljskih spremenljivk (integracijska točka na ravni `tools/list` je načrtovana kot nadaljnja naloga). `estimateManifestTokens()` je na voljo za primerjavo stroška žetonov manifesta pred zmanjšanjem in po njem.
+Bogatejša oblika `ToolProfile` za `reduceToolManifest` podpira tudi filtriranje presečišča obsega (`allowScopes` z ujemanjem nadomestnih znakov `read:*` -style ) in deterministično zgornjo mejo `maxTools`, vendar ta dva gumba potrebujeta celoten manifest ob času registracije in sta** ne** danes izpostavljeni prek spremenljivk okolja (kavelj `tools/list` -level je sledeno nadaljevanje). `estimateManifestTokens()` je na voljo za primerjavo stroškov manifestnega žetona pred in po zmanjšanju.
 
 ---
 

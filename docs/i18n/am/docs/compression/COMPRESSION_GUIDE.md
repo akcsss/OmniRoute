@@ -369,6 +369,12 @@ const strategy = getCacheAwareStrategy("aggressive", ctx);
 
 OpenRouter እንደ መሸጎጫ አቅራቢ የሚቆጠረው ለ `anthropic/*` ሞዴሎች ብቻ ነው Claude ኮድ ጥያቄዎች `cache_control` መግቻ ነጥቦቻቸውን (ቢበዛ 4) ይጠብቃሉ እና ጠባቂው ቅድመ ቅጥያውን ይጠብቃል፣ ሁሉም ሌሎች OpenRouter ቤተሰብ (`openai/`፣ `google/`፣ `qwen/`፣ …) ተራቁተው እና ሳይጠበቁ ይቆያሉ።
 
+#### ቅድመ ቅጥያ መረጋጋት (የሚሽከረከሩ ክፍተቶች)
+
+አቅራቢው የተሸጎጠ ቅድመ ቅጥያ በይዘት ይመሳሰላል፣ መግቻ ነጥቡ በተቀመጠበት — ሳይሆን መግቻ ነጥቡ የትኛው ቅድመ ቅጥያ እንደተሸጎጠ ይወስናል።** ፈጽሞ** . አንድ ደንበኛ በየማዞሪያው መቋረጫ ነጥቡን ሲያንቀሳቅስ (Claude ኮድ ከሁለተኛ ወደ መጨረሻው መልእክት ይጠቁማል) ምልክት በተደረገበት ብሎክ ላይ የተለየ ባህሪ ያለው ለውጥ ጠቋሚው እየገፋ ሲሄድ ቀደምት መልእክቶቹ የሚለወጡ አካልን ይፈጥራል። አቅራቢው የሚዛመደው እስከ መጨረሻው መግቻ ነጥብ ድረስ ብቻ ነው አሁንም — ጋር የሚዛመደው ብዙውን ጊዜ ስርዓቱ — ይጠይቃል እና ከዚያ በኋላ ሁሉንም ነገር እንደገና ያስከፍላል።
+
+መጨናነቅ ስለዚህ መቆየት አለበት ሀ** የይዘቱ ንጹህ ተግባር** `cache_control` ባልተዳሰሰው በኩል የሚወሰድ ሜታዳታ ነው፣ ብሎክን ለመዝለል በፍፁም አይደለም። ያ ደንብ የመልእክት ሞተሮችን ያገናኛል; `session-dedup` (ይህ ክፍለ ጊዜ አስቀድሞ የተላከ ይዘት)፣ `read-lifecycle` (ከቆይታ በኋላ read/write ያንኑ መንገድ ከነካ በኋላ) እና ተራማጅ እርጅና (የመዞር ርቀት) የመልእክቱ ተግባራት ብቻ አይደሉም፣ ለዚህም ነው እነዚያ መታወቂያዎች ከመወሰኛ ማስታወሻ ደብተር (`open-sse/services/compression/resultMemo.ts:59`) ውጭ የሆኑት። `open-sse/services/compression/engines/rtk/index.ts` ምልክት የተደረገበትን `tool_result` በዚህ ምክንያት ልክ እንደሌላ ምልክት ጨምቆ (regression: `tests/unit/compression/rtk-cache-control-preserve.test.ts`)፣ እና የቀጥታ ዞን (`liveZone.ts`) የቀዘቀዘ፣ ባይት-መረጋጋት ቅድመ ቅጥያ እንደገና በመጠቀም እና የአሁኑን የጥያቄ አመልካቾችን ብቻ በመደራረብ አንድ ደረጃ ላይ ያስፈጽማል።
+
 ### ፕሮግረሲቭ እርጅና
 
 ረጅም ንግግሮች ብዙ የመልእክት ማዞሪያዎችን ይሰበስባሉ፣ ነገር ግን የቆዩ ተራዎች ብዙም ተዛማጅ ይሆናሉ። የ `progressiveAging.ts` ሞጁል** መልእክቶችን በተራ ርቀት ዝቅ ያደርጋል** (ከንግግሩ መጨረሻ የሚለካው ርቀት)። በተላኩ ነባሪዎች (`verbatim: 2, light: 2, moderate: 3`):
@@ -456,22 +462,24 @@ Caveman ውፅዓት ሁነታ ነው** መርጦ መግባት** . ከታመቀ 
 
 እያንዳንዱ ዘይቤ ሦስት የጥንካሬ ደረጃዎች — `lite`፣ `full`፣ `ultra` — ይልካል እና እያንዳንዱ ደረጃ የሚጨርሰው በተጋራው የድንበር አንቀጽ (`SHARED_BOUNDARIES` in `outputMode.ts`) ነው፣ እሱም የኮድ ብሎኮችን፣ የፋይል መንገዶችን፣ ትዕዛዞችን፣ ስህተቶችን እና URLs በትክክል ያስቀምጣል። የ `terse-prose` እና `terse-cjk` ደረጃ ጽሑፎች ለዚያ ዝርዝር መለያዎችን ይጨምራሉ።
 
-`terse-cjk` በሁለት ቦታዎች ላይ ወደ `zh` አከባቢ-የተከለለ ነው። የመጭመቂያ ቅንጅቶች ገጹ ረድፉን የሚዘረዝረው ዳሽቦርዱ UI ቋንቋ ቻይንኛ ሲሆን (`zh-CN` ወይም `zh-TW`) ሲሆን `applyOutputStyles()` የሚያስገባው የጥያቄው መፍትሄ የተገኘ ቋንቋ ሲሆን (ከዚህ በታች ያለውን የቋንቋ ምርጫ ይመልከቱ) `zh` ነው። ረድፉን መደበቅ የተቀመጠ `terse-cjk` ምርጫን አያጸዳውም፡ ቅንጅቶቹ API ማንኛውንም የቅጥ መታወቂያ ይቀበላል እና ሌሎች ቅጦችን በገጹ ላይ ማስቀመጥ ያስቀምጣል። በተጠየቀ ጊዜ፣ የ `applyOutputStyles()` ቋንቋ ፍተሻ ብቸኛው የአካባቢ በር ነው።
+`terse-cjk` በሁለት ቦታዎች ላይ ወደ `zh` አከባቢ-የተገባ ነው። የመጭመቂያ ቅንጅቶች ገጹ ረድፉን የሚዘረዝረው ዳሽቦርዱ UI ቋንቋ ቻይንኛ ሲሆን (`zh-CN` ወይም `zh-TW`) ሲሆን `applyOutputStyles()` የሚያስገባው የጥያቄው መፍትሄ የተገኘ ቋንቋ ሲሆን (ከዚህ በታች ያለውን የቋንቋ ምርጫ ይመልከቱ) `zh` ነው። ረድፉን መደበቅ የተቀመጠ `terse-cjk` ምርጫን አያጸዳውም፡ ቅንጅቶቹ API ማንኛውንም የቅጥ መታወቂያ ይቀበላል እና ሌሎች ቅጦችን በገጹ ላይ ማስቀመጥ ያስቀምጣል። በተጠየቀ ጊዜ፣ የ `applyOutputStyles()` ቋንቋ ፍተሻ ብቸኛው የአካባቢ በር ነው።
 
 #### መርፌ እንዴት እንደሚሰራ
 
 `applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`) ምርጫውን በካታሎግ ላይ ይፈታል (የማይታወቁ መታወቂያዎች እና የአካባቢ-ተዛማጅ ቅጦች ተጥለዋል ፣ በጭራሽ ስህተት የለም ፣ ምንም አይነት ዘይቤ የማይፈታ ምርጫ አካል ሳይለወጥ ፣ እንደ `no_styles` ተዘለለ) ፣ የተመረጠውን መመሪያ በካታሎግ ቅደም ተከተል ያጣምራል ፣ የድንበር አንቀጽን ይጨምራል።** አንድ ጊዜ** (ከደህንነት አንቀጽ፣ `SAFETY_BOUNDARIES` ወይም ትርጉሙ፣ `less-code` ወይም `ponytail` ሲመረጥ) እና እገዳውን በነጠላ idempotency ማርከር (`[OmniRoute Output Styles]`) ይጀምራል፣ ስለዚህ እንደገና ማመልከት ምንም-op ነው። የተፈታው ቋንቋ (ከዚህ በታች ያለውን የቋንቋ ምርጫ ይመልከቱ) ትርጉም ሲኖረው፣ ከእንግሊዝኛ ይልቅ የተተረጎመው መመሪያ ነው የሚወጋው።
 
-On a body with a non-empty `messages` array, the idempotency check runs before the content bypass: when the `[OmniRoute Output Styles]` marker is already in the top-level `system` field (a string or a content-block array) or in a system message with string content, the body is left unchanged as `already_applied` and no keyword check runs. Otherwise a content bypass (`shouldBypassCavemanOutputMode()` in `open-sse/services/compression/outputMode.ts`) checks the text of the last three messages, whatever their role, and skips the styles for the whole turn when that text matches its security, irreversible-action or clarification keywords, or an order-sensitive sequence: `first`, `then`, `after that`, `before`, `rollback` or `backup` followed within 240 characters by `delete`, `drop`, `migrate`, `deploy` or `release`. The bypass runs while the **Auto-Clarity Bypass** toggle (`cavemanOutputMode.autoClarity`, on by default) is on; turning the toggle off skips the keyword check.
+የአካላዊ አቅም ማረጋገጫው ከይዘቱ ማለፊያ በፊት ይሰራል። የ `[OmniRoute Output Styles]` ማርከር ቀደም ሲል በከፍተኛ ደረጃ `system` መስክ፣ የሥርዓት መልእክት ከሕብረቁምፊ ይዘት ጋር ከታየ፣ ወይም ምላሾች `instructions` መስክ ለተዛማጅ የጥያቄ ቅርጸት ሰውነቱ ሳይለወጥ እንደ `already_applied` ይቀራል። የ** ራስ-ግልጽነት ማለፊያ** መቀያየር (`cavemanOutputMode.autoClarity`፣ በነባሪ) የሰው ተጠቃሚ ጽሑፍን ለደህንነት፣ የማይቀለበስ-እርምጃ፣ ማብራርያ ወይም የትዕዛዝ-sensitive ቁልፍ ቃላትን ይፈትሻል። የረዳት ምላሾችን፣ የመሣሪያ ውፅዓትን እና `<system-reminder>` ክፍሎችን በተጠቃሚ ጽሁፍ ውስጥ ይዘልላል። ዋናው አስታዋሽ ጽሑፍ አሁንም በአምሳያው ላይ ይደርሳል። በነባሪ የቅርብ ጊዜው የሰው ጽሑፍ በእያንዳንዱ ዙር ላይ ይወስናል። `cavemanOutputMode.cacheStableDecision` ሲበራ (በነባሪ፣ በ `PUT /api/settings/compression` አቀናብር)፣ ኢላማው ፈጣን መሸጎጫን የሚደግፍ ወይም መሸጎጫ ምልክት የያዘ ጥያቄ የመጀመሪያው የሰው ጥያቄ የውይይቱን ምርጫ እንዲያዘጋጅ ያስችለዋል። በኋላ ላይ የጽሑፍ መጠየቂያዎች ተመሳሳይ የስርዓት ቅድመ ቅጥያ እና የአጻጻፉን የደህንነት ወሰኖች ያስቀምጡ። ራስ-ግልጽነትን ማጥፋት የቁልፍ ቃል ፍተሻን ይዘላል። የመልቲሞዳል መሰረትን ለመጠበቅ ሚዲያዎችን የሚጠይቁ ጥያቄዎች አሁንም የቅጥ መርፌን ይዘላሉ።
 
-ማለፊያው መዞሪያው እንዲያልፍ ሲፈቅድ፣ `placeSystemInstruction()` (ተመሳሳይ ፋይል)፣ አዲስ `messages[0]` ፈጽሞ የማይፈጥር፣ እገዳውን በመጀመሪያዎቹ ውስጥ ያስቀምጣቸዋል፡-
+ማለፊያው ከመልእክቶች ጋር መዞርን ሲፈቅድ `placeSystemInstruction()` የመጀመሪያውን ተዛማጅ ቦታ ይጠቀማል፡-
 
 1. የሕብረቁምፊ ይዘት ያለው መሪ የስርዓት መልእክት፡ እገዳው ከጽሑፉ በኋላ ተያይዟል።
 2. ከፍተኛ-ደረጃ `system` መስክ፡ እገዳው ከሕብረቁምፊ ጽሑፍ በኋላ ተያይዟል ወይም እንደ አዲስ የጽሑፍ እገዳ ወደ የይዘት ማገድ ድርድር ታክሏል።
 3. የመጀመሪያው በኋላ የስርዓት መልእክት ከሕብረቁምፊ ይዘት ጋር፡ እገዳው ከጽሑፉ በኋላ ተያይዟል።
-4. ከላይ ከተጠቀሱት ውስጥ አንዳቸውም አይደሉም: እገዳው በ `messages` መጨረሻ ላይ ወደ አዲስ የስርዓት መልእክት ይገባል.
+4. መሸጎጫ Claude መልዕክቶች ያለ የስርዓት መጠየቂያ፣ `cacheStableDecision` ነቅቷል፡ አዲሱ ከፍተኛ ደረጃ `system` መስክ እገዳውን በቅድመ-ቅጥያው ውስጥ ያስቀምጣል።
+5. መሸጎጫ የሚችል የውይይት ማጠናቀቂያ ጥያቄ ያለ የስርዓት መጠየቂያ፣ `cacheStableDecision` ነቅቷል፡ መሪ የስርዓት መልእክት ብሎክውን በተመሳሳይ ቦታ እንዲይዝ ያደርገዋል።
+6. ያለበለዚያ ተከታይ የስርዓት መልእክት ያክሉ። Claude ትርጉም የሚይዘው በመንገዱ የሥርዓት ዙር ፖሊሲ መሠረት ነው።
 
-`messages` አደራደር በሌለው አካል ላይ (ወይም በባዶ)፣ ምንም የይዘት ማለፊያ አይሄድም እና ከፍተኛ ደረጃ ያለው `system` መስክ አይመከርም። ማገጃው የተገጠመለት ከሕብረቁምፊ `instructions` መስክ ጽሑፍ በኋላ ነው፣ያ መስክ አስቀድሞ `[OmniRoute Output Styles]` ማርከርን ካልያዘ በስተቀር፣በዚህ ሁኔታ አካሉ ሳይቀየር `already_applied` ሆኖ ይቀራል። አካሉ ሕብረቁምፊ `instructions` መስክ ከሌለው ነገር ግን `input` (ሕብረቁምፊ ወይም ድርድር) ሲይዝ እገዳው `instructions` ይሆናል፣ ይህም መስክ የተያዘውን ማንኛውንም የሕብረቁምፊ ያልሆነ እሴት ይተካል። ሕብረቁምፊ `instructions` መስክ ወይም ሕብረቁምፊ ወይም ድርድር `input` የሌለው አካል ሳይለወጥ ይቀራል እና `no_messages` ሆኖ ይዘላል.
+ለምላሾች አካል፣ራስ-ግልጽነት `input` ሕብረቁምፊን ይፈትሻል ወይም የሰው ተጠቃሚው የ `input` ድርድር ይቀየራል። እገዳው በ `instructions` ሕብረቁምፊ ላይ ተያይዟል፣ ወይም አካሉ `input` ከተሸከመ እና ምንም `instructions` ሕብረቁምፊ ከሌለው `instructions` ይሆናል። ሕብረቁምፊ `instructions` መስክ ወይም ሕብረቁምፊ ወይም ድርድር `input` የሌለው አካል ሳይለወጥ ይቀራል እና `no_messages` እንደ ይዘላል.
 
 #### እንዴት ማንቃት እንደሚቻል
 
@@ -488,13 +496,13 @@ On a body with a non-empty `messages` array, the idempotency check runs before t
 
 Back-compat `outputStyles` ባዶ ሳለ፣ የድሮው `cavemanOutputMode.enabled` ካርታ ወደ `terse-prose` በ `cavemanOutputMode.intensity` ያዘጋጃል። ከዚያም እገዳው በ `[OmniRoute Output Styles]` ማርከር ይጀምራል፣ የትሩፋት `applyCavemanOutputMode()` ኢንጀክተር `[OmniRoute Caveman Output Mode]` በፃፈበት። ከጠቋሚው በታች፣ ጽሑፉ በ en፣ pt-BR፣ es፣ de, fr, it, ru, id እና vi ውስጥ ካለው የርስት መርፌ ጋር ይዛመዳል፤ በጃ እና zh ከድንበር አንቀፅ በፊት አንድ ተጨማሪ ቦታ ይይዛል። `terse-prose` ወደ pt-BR, es, de, fr, it, ru, zh, ja, id እና vi ይተረጎማል, ስለዚህ የተፈታ ቋንቋ `hu` የሆነ ጥያቄ የቅርስ ኢንጀክተሩ የሃንጋሪውን የተጠቀመበት የእንግሊዝኛ ጽሑፍ ያገኛል።
 
-የውጤት አይነት የቋንቋ ምርጫ (`resolveOutputStyleLanguage()` in `outputStyles/apply.ts`): `languageConfig.enabled` ሲበራ፣ `autoDetect` በጥያቄው `messages` ድርድር ውስጥ የቅርብ ጊዜውን የተጠቃሚ መልእክት ናሙና ያሳያል (የሕብረቁምፊ ይዘት ወይም የይዘቱ ክፍሎቹ `text` ) እና በላዩ ላይ የ Caveman ሞተር መፈለጊያ (`detectCompressionLanguage()`) ያስኬዳል። ፈላጊው ከሃን ቁምፊዎች ጋር ለጽሑፍ `zh` ይመልሳል እና ምንም ካና የለም; ያለበለዚያ የትኛውንም `it`፣ `pt-BR`፣ `es`፣ `de`፣ `fr`፣ `ru`፣ `ja`፣ `hu` እና `id` በጣም ፍንጭ ያለው ይመልሳል ፣ እና `en` ምንም ተዛማጅ — ጽሑፍ ካልመድበው እንግሊዘኛ ያገኛል ፣ በጭራሽ `defaultLanguage`፣ እና `vi` በጭራሽ አይታወቅም ምንም እንኳን የስታይል መርከብ `vi` ጽሑፍ። ምላሾች API አካል ተራውን በ `input` ይጠብቃል፣ ይህም ለናሙና አልተወሰደም፣ ስለዚህ `defaultLanguage` ያገኛል፣ ከዚያም እንግሊዝኛ። በ `messages` ውስጥ ምንም የተጠቃሚ መልእክት ጽሑፍ ከሌለው ወይም `autoDetect` ጠፍቶ ከሆነ `defaultLanguage` ይተገበራል ፣ ከዚያ እንግሊዝኛ። `languageConfig.enabled` ጠፍቶ፣ ቋንቋው እንግሊዘኛ — ነው የማመቂያ ጥምር ለጥያቄው እስካልተተገበረ ድረስ (ለጥያቄው ማዘዋወር ጥምር የተመደበ ጥምር፣ ወይም ነባሪው መጭመቂያ ኮምቦ chatCore አብሮ በተሰራው ለተደራራቢ ቧንቧው ተመልሶ ይወድቃል)፡ ጥምር መተግበር ለጥያቄው `languageConfig.enabled` ያበራና `defaultLanguage` ከጥምርው የዋጋ ጥቅል ያዘጋጃል (በሌላ መልኩ አንዱ የተቀመጠ የቋንቋ ጥቅል ከሆነ) የ combo የመጀመሪያ ጥቅል፣ ወደ `en` ነባሪ የሆነ፣ የተቀመጠ `autoDetect` (በነባሪ) አሁንም ተፈጻሚ ይሆናል። የ Caveman ግቤት ሞተር የደንብ-ጥቅል ቋንቋውን በተለየ መልኩ — በጽሑፍ ክፍል ይመርጣል እና በራስ-አግኝቶ ጠፍቷል፣ `enabledPacks` ላይ ይዘጋል።
+የውጤት አይነት የቋንቋ ምርጫ (`resolveOutputStyleLanguage()` in `outputStyles/apply.ts`): በ `languageConfig.enabled` በርቶ፣ `autoDetect` የሰዎችን ተጠቃሚ ጽሑፍ ከ `messages` ወይም ምላሾች `input` ናሙና እና የ Caveman ሞተር ቋንቋ ማወቂያን (`detectCompressionLanguage()`) ያስኬዳል። የቅርብ ጊዜውን የጽሑፍ ማዘዣ የተጠቃሚ ጥያቄ ያነባል፣ ወይም የመጀመሪያው `cavemanOutputMode.cacheStableDecision` ሲበራ መሸጎጫ ጥያቄ ላይ ነው። ፈላጊው ከሃን ቁምፊዎች ጋር ለጽሑፍ `zh` ይመልሳል እና ምንም kana; ያለበለዚያ የትኛውንም `it`፣ `pt-BR`፣ `es`፣ `de`፣ `fr`፣ `ru`፣ `ja`፣ `hu` እና `id` በጣም ፍንጭ ይመልሳል፣ እና `en` የትኛውም — ጽሁፍ የማይዛመድ ከሆነ እንግሊዘኛ ያገኛል፣ በጭራሽ `defaultLanguage`፣ እና `vi` በጭራሽ አይታወቅም ምንም እንኳን ዘይቤዎች ጽሑፍ `vi` ። ጥያቄው የሰው ተጠቃሚ ጽሑፍ ከሌለው ወይም `autoDetect` ጠፍቶ፣ `defaultLanguage` ተፈጻሚ ይሆናል፣ ከዚያ እንግሊዝኛ። በ `languageConfig.enabled` ጠፍቶ፣ ቋንቋው እንግሊዝኛ — ነው፣ የማመቂያ ጥምር ለጥያቄው እስካልተተገበረ ድረስ (ለጥያቄው ማዞሪያ ጥምር የተመደበ ጥምር፣ ወይም ነባሪው መጭመቂያ ጥምር chatCore አብሮ ለተሰራው ለተደረደረ የቧንቧ መስመር ተመልሶ ይወድቃል)፡ ጥምር መተግበር ለጥያቄው `languageConfig.enabled` ያበራል እና `defaultLanguage` ከኮምቦው የቋንቋ ጥቅሎች ያዘጋጃል፣ ካልሆነ የተቀመጠበት የቋንቋ እሽግ (የተቀመጠው ጥቅል ከሆነ) የ combo የመጀመሪያ ጥቅል፣ ወደ `en` በነባሪነት የተቀመጠው) የተቀመጠ `autoDetect` (በነባሪ) አሁንም ተፈጻሚ ይሆናል። የ Caveman ግቤት ሞተር የደንብ-ጥቅል ቋንቋውን በተለየ መልኩ — በጽሑፍ ክፍል ይመርጣል እና በራስ-አግኝቶ ጠፍቶ በ `enabledPacks` ላይ ተዘግቷል።
 
 × ቋንቋ ማትሪክስ በ `tests/unit/compression/output-styles-i18n-matrix.test.ts` ተሰክቷል፡ እያንዳንዱ ካታሎግ ዘይቤ በፈተናው `BASELINE_LANGUAGES` ውስጥ መግባት ያስፈልገዋል። የአካባቢ-ጋቴድ ያልሆነ ዘይቤ pt-BR ትርጉም መላክ አለበት (አካባቢያዊ-gated `terse-cjk` ከዚህ ህግ ነፃ ነው) በ `KNOWN_ENGLISH_ONLY` ውስጥ ካልተዘረዘረ በስተቀር፣ ምንም አይነት ትርጉም የሌላቸው ቅጦች ብቻ ሊይዝ ይችላል — ምንም አይነት ትርጉም ያለው የተዘረዘረ ዘይቤ ፈተናውን ወድቋል። እና አንድ ስታይል `BASELINE_LANGUAGES` መግቢያው የዘረዘረውን ቋንቋ ሲያጣ ፈተናውን ይወድቃል። ቅጥ ለመጨመር [EXTENDING_COMPRESSION.md](./EXTENDING_COMPRESSION.md#adding-an-output-style) ን ይመልከቱ።
 
 ### የመሳሪያ ውጤት መጨናነቅ
 
-`compressToolResult()` በ `open-sse/services/compression/toolResultCompressor.ts` የመሳሪያ ውጤት ጽሑፍን ይጭናል።** 5 ስልቶች** . በዚህ ቅደም ተከተል ይሞክራቸዋል፣ እና የመጀመሪያው የነቃ ስልት ከይዘቱ ጋር የሚዛመድበትን ውጤት ይወስናል፡
+`compressToolResult()` በ `open-sse/services/compression/toolResultCompressor.ts` የመሳሪያ ውጤት ጽሑፍን ይጨመቃል** 5 ስልቶች** . በዚህ ቅደም ተከተል ይሞክራቸዋል፣ እና የመጀመሪያው የነቃ ስልት ከይዘቱ ጋር የሚዛመድበትን ውጤት ይወስናል፡
 
 1. **`fileContent`** የ 3 ወይም ከዚያ በላይ መስመሮች ይዘት ቢያንስ አንድ መስመር፣ መሪ መግባቱን ችላ በማለት በ `import `፣ `export `፣ `function `፣ `class `፣ `const `፣ `let `፣ `var ` ወይም `return ` (ቁልፍ ቃሉ እና ቦታ) ፣ ወይም በ `if`፣ `for` ወይም `while` በ `(` ወይም ` (` የተከተለ ፣ መካከለኛው 2 እና የመጨረሻ 2 ያለው።
 2. **`grepSearch`** : ቅርጹ ቢያንስ አንድ መስመር ያለው ይዘት `<path>:<digits>:`, ከመጀመሪያው ኮሎን በፊት ያለው ጽሑፍ ምንም ነጭ ቦታ የሌለው, እነዚያን መስመሮች ብቻ የሚይዝ, ቢበዛ 30, ተጨማሪ ተጨማሪ ግጥሚያዎች እና የተጣጣሙ ፋይሎች ዝርዝር ይቆጥራሉ; ሁሉም ሌላ መስመር ተጥሏል. ስልቱን ለመቀስቀስ አንድ እንደዚህ አይነት መስመር በቂ ነው፣ ስለዚህ እንደ `12:30:45` ባሉ የጊዜ ማህተም የሚጀምር የምዝግብ ማስታወሻ መስመርም ይቆጥራል።

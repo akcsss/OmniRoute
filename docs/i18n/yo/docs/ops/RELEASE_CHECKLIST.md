@@ -59,9 +59,19 @@ Firanṣẹ `npm-publish.yml` sori oludije ref pẹlu `dry_run=true` lati fọw�
 
 **Docker Hub `latest` (beere lori gbogbo atẹjade SemVer iduroṣinṣin):** iṣan-iṣẹ `docker-publish` gbọdọ tag** mejeeji** `X.Y.Z` ati, nigbati `should-promote-latest.sh` gba eyi ni iduroṣinṣin SemVer ti o ga julọ, `:latest` pẹlu awọn** kanna Daijesti** . Lẹhin iṣẹ naa: Hub `latest` daijesti dọgbadọgba SemVer daijesti tuntun ati gbigbe `last_updated`. Maṣe fi `:latest` silẹ lori kikọ agbalagba lakoko awọn akọsilẹ itusilẹ sọrọ nipa awọn atunṣe ti o wa lori git nikan. Kọ quickstarts lo `:latest`; GitOps yẹ ki o tọju pinni `X.Y.Z`. Wo [awọn ikanni itusilẹ Docker](../guides/DOCKER_GUIDE.md#release-channels) ati #10317.
 
-**ibi ipamọ agbari Docker Hub (`cheaperinference/omniroute`):** Docker Hub ko le gbe ibi ipamọ kan laarin awọn aaye orukọ, nitorinaa `diegosouzapw/omniroute` tọju itan-akọọlẹ fifa rẹ ati gbogbo itusilẹ, ati iṣẹ `mirror-org-dockerhub` ti awọn ẹda `docker-publish` ẹya kọọkan ti o tu silẹ (ati `:latest` nigbati igbega) lati `ghcr.io/cheaper-inference/omniroute` si ibi ipamọ agbari. O nilo awọn asiri `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` ; laisi wọn iṣẹ naa duro alawọ ewe pẹlu ikilọ "Docker Hub org" ikilọ ati pe awọn iforukọsilẹ miiran ṣe atẹjade ni deede. Lati ṣe atẹjade ẹya ti o tu silẹ nibẹ nigbamii, ṣiṣe** Awọn iṣe → Digi Docker aworan si Docker Hub org → Ṣiṣe bisesenlo** pẹlu `version=X.Y.Z` (ati `promote_latest` fun ẹya iduroṣinṣin to ga julọ): o daakọ awọn aworan ti o wa, ko si atunṣe. Akopọ Docker Hub ti ibi ipamọ yẹn ti ṣeto nipasẹ ọwọ: awọn API ti o ṣatunkọ o kọ Awọn ami Wiwọle Wiwọle Ẹgbẹ.
+**ibi ipamọ agbari Docker Hub (`cheaperinference/omniroute`):** Docker Hub ko le gbe ibi ipamọ kan laarin awọn aaye orukọ, nitorinaa `diegosouzapw/omniroute` tọju itan-akọọlẹ fifa rẹ ati gbogbo itusilẹ, ati iṣẹ `mirror-org-dockerhub` ti awọn ẹda `docker-publish` ẹya kọọkan ti o tu silẹ (ati `:latest` nigbati igbega) lati `ghcr.io/cheaper-inference/omniroute` si ibi ipamọ agbari. O nilo awọn asiri `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` ; laisi wọn iṣẹ naa duro alawọ ewe pẹlu ikilọ "Docker Hub org" ikilọ ati pe awọn iforukọsilẹ miiran ṣe atẹjade ni deede. Lati ṣe atẹjade ẹya ti o tu silẹ nibẹ nigbamii, ṣiṣe** Awọn iṣe → Digi Docker aworan si Docker Hub org → Ṣiṣe bisesenlo** pẹlu `version=X.Y.Z` (ati `promote_latest` fun ẹya iduroṣinṣin to ga julọ): o daakọ awọn aworan ti o wa, ko si atunṣe. Akopọ Docker Hub ti ibi ipamọ yẹn ti ṣeto nipasẹ ọwọ: awọn API ti o ṣatunkọ o kọ Awọn ami Wiwọle Wiwọle Ẹgbẹ. Lẹẹmọ awọn akoonu ti `deploy/dockerhub/README.md`, faili kanna ti atẹjade iṣan-iṣẹ nfi ranṣẹ si `diegosouzapw/omniroute`.
 
 Ṣiṣan iṣẹ-ṣiṣe kanna tun ṣe idaako gbogbo itusilẹ si package GHCR package `ghcr.io/diegosouzapw/omniroute` titi di ọdun 2027-06-30, nitorinaa awọn fifi sori ẹrọ tun pin si rẹ tọju imudojuiwọn; atọka rẹ gbejade "yi lọ si `ghcr.io/cheaper-inference/omniroute`" apejuwe. O nilo aṣiri `GHCR_LEGACY_TOKEN` (àmi iwọle ti ara ẹni Ayebaye ti `diegosouzapw` pẹlu `write:packages`); laisi rẹ pe iṣẹ fo pẹlu ikilọ "Legacy GHCR digi ti o fo".
+
+### Aworan oludije fun itusilẹ tutunini
+
+`docker-publish` skips titari si ẹka itusilẹ ni kete ti o dawọ jijẹ ẹka aiyipada. Ṣaaju fifi aami si, ṣiṣe pẹlu ọwọ** aworan oludije Docker** pẹlu `ref` ti ṣeto si ẹka idasilẹ tio tutunini tabi ṣiṣe ni kikun SHA. Sisan-iṣẹ naa kọ aworan naa, iwọle-awọn idanwo ẹfin ati awọn bọtini iwọle, ati nipasẹ aiyipada tọju aworan naa bi iṣẹ-ṣiṣe ọjọ-3 kan laisi titẹjade.
+
+### DigitalOcean Oja aworan
+
+Ni kete ti iṣan-iṣẹ ba de ẹka aiyipada, [ṣiṣiṣẹ aworan ibi ọja DigitalOcean](../../.github/workflows/digitalocean-marketplace.yml) le tẹle aṣeyọri kan** Ṣe atẹjade si ibudo Docker** ṣiṣe fun aami iduro. Oniyipada ibi ipamọ `DO_MARKETPLACE_AUTO` ṣe aifọwọyi si fifiranṣẹ afọwọṣe nikan nigbati aito tabi `off`. Lo `build` fun fọtoyiya aworan ati idanwo ẹfin HTTPS tabi `submit` lati tun fi fọto ti a ti ni idanwo ranṣẹ fun atunyẹwo. Laifọwọyi nṣiṣẹ awọn ẹya foo pẹlu aworan ti o wa tẹlẹ.
+
+Firanṣẹ pẹlu ọwọ pẹlu ẹya itusilẹ lati tunkọ. Awọn aiyipada `submit=false` kọ ati ẹfin-idanwo; `submit=true` tun fi silẹ. Awọn okunfa mejeeji nilo awọn idawọle ti o baamu fun aami itusilẹ ati `cheaperinference/omniroute:latest`. Wo [ohun elo aworan](../../deploy/digitalocean/README.md) fun awọn iwe-ẹri ati ijẹrisi atokọ.
 
 ## Ọ̀nà-Yíyára Hotfix (àmì `hotfix`)
 
@@ -93,7 +103,7 @@ kọjá laifọwọ́yi, láìsí àmì kankan.
 - [ ] Gbogbo awọn ohun Linear/issue ti o ṣi silẹ fun ẹya yii ti wa ni pipade tabi titari si ibi-iṣẹlẹ atẹle
 - [ ] CI alawọ ewe lori ẹka `release/vX.Y.0`
 - [ ] Ko si awọn ami `TODO(release)` ninu koodu: `grep -r "TODO(release)" src/ open-sse/`
-- [ ] aworan ipilẹ Docker titi di oni (lọwọlọwọ `node:24.15.0-trixie-slim`)
+- [ ] aworan ipilẹ Docker `runtime-os` titi di oni ( `cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd` lọwọlọwọ)
 
 ### Ẹya & Changelog
 
@@ -134,12 +144,12 @@ kọjá laifọwọ́yi, láìsí àmì kankan.
 Awọn kio Husky n gbe ni `.husky/` ati ṣiṣe laifọwọyi lori awọn iṣẹ git.
 
 - **ṣaaju ṣiṣe:** `npx lint-staged + node scripts/check/check-docs-sync.mjs + npm run check:any-budget:t11`
-- **titari tẹlẹ:** fast deterministic ibode — `npm run check:any-budget:t11 && npm run check:tracked-artifacts` (mu ṣiṣẹ 2026-06-13). Mọọmọ yọkuro `test:unit` (lọra; bo nipasẹ iṣẹ CI `test-unit` ).
+- **titari tẹlẹ:** fast deterministic ibode — `npm run check:any-budget:t11 && npm run check:tracked-artifacts` (mu ṣiṣẹ 2026-06-13). Mọọmọ yọkuro `test:unit` (lọra; ti a bo nipasẹ iṣẹ CI `test-unit` ).
   - Ṣiṣe `npm run test:unit` pẹlu ọwọ ṣaaju titari awọn ẹka itusilẹ.
 
 Ti kio kan ba kuna: ṣatunṣe ọran ti o wa labẹ, maṣe fori pẹlu `--no-verify`.
 
-### Awọn igbimọ ti aṣa
+### Awọn adehun ti aṣa
 
 Gbogbo awọn ifasilẹ-itumọ gbọdọ tẹle ọna kika `type(scope): subject`.
 
@@ -231,7 +241,7 @@ npm run build:release
 - [ ] `npm run build:release` se aseyori ati `dist/BUILD_SHA` == `git rev-parse --short HEAD`
 - [ ] `npm run check:pack-artifact` clean — no `app.__qa_backup`, `scripts/scratch`, `package-lock.json`, tabi aloku agbegbe miiran
 - [ ] `dist/server.js` wa lẹhin kikọ
-- [ ] Iyan ẹfin akoko-isinmi ti agbegbe: `npm run dev:candidate -- validate` lẹhin bata bata `npm run dev:candidate -- build` bọọlu tarball ti o wa lori `DATA_DIR` ti o ya sọtọ ati sọwedowo `/api/health` + `/v1/models` (wo [Ipapa Golden Path](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
+- [ ] Iyan ẹfin akoko-isinmi ti agbegbe: `npm run dev:candidate -- validate` lẹhin awọn bata bata `npm run dev:candidate -- build` bọọlu tarball ti o kun lori `DATA_DIR` ti o ya sọtọ ati ṣayẹwo `/api/health` + `/v1/models` (wo [Ipapa Golden Path](CONTRIBUTION_GOLDEN_PATH.md#local-candidate-loop) )
 
 ### Ifi aami & Tu silẹ
 
@@ -263,7 +273,7 @@ npm run build:release
   - Daju `/api/monitoring/health` pada `CLOSED` Circuit breakers
   - Jẹrisi idahun awọn gbigbe MCP (`/mcp` HTTP, `/mcp-sse` SSE)
 
-### Ifiweranṣẹ lẹhin
+### Itusilẹ lẹhin
 
 - [ ] Ṣiṣe `/capture-release-evidences-cc` ( olorijori koodu Claude )
   - Mu WebP screenshots/recordings ti awọn ẹya tuntun
